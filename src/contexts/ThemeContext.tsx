@@ -66,8 +66,8 @@ export const DEFAULT_THEME: ThemeConfig = {
   },
   buttons: {
     primary: {
-      shape: 'pill',
-      radius: '9999px',
+      shape: 'rounded',
+      radius: '10px',
       fill: 'gradient',
       outlineThickness: '0px',
       outlineColor: '#EC222C',
@@ -78,8 +78,8 @@ export const DEFAULT_THEME: ThemeConfig = {
       hoverText: '#ffffff',
     },
     secondary: {
-      shape: 'pill',
-      radius: '9999px',
+      shape: 'rounded',
+      radius: '10px',
       fill: 'outline',
       outlineThickness: '1.5px',
       outlineColor: '#C81143',
@@ -115,11 +115,20 @@ export const DEFAULT_THEME: ThemeConfig = {
 export const CLUBE_SOHO_OFFICIAL_PRESET = {
   id: 'clube_soho_neon_fire_pink',
   name: 'Clube Soho (Neon Vermelho Fogo & Rosa Queimado)',
-  description: 'Identidade oficial Clube Soho com degradê neon Vermelho Fogo (#EC222C) e Rosa Pink Queimado (#C81143 / #9E1644), toques de Roxo (#49286E) e Laranja Chama (#F69315), fundo escuro e botões arredondados.',
+  description: 'Identidade oficial Clube Soho com degradê neon Vermelho Fogo (#EC222C) e Rosa Pink Queimado (#C81143 / #9E1644), toques de Roxo (#49286E) e Laranja Chama (#F69315), fundo escuro e botões quadrados com bordas levemente arredondadas.',
   theme: DEFAULT_THEME,
 };
 
-const THEME_STORAGE_KEY = 'clube_soho_theme_soho_v2';
+const THEME_STORAGE_KEY = 'clube_soho_theme_soho_v3';
+
+const sanitizeButtonRadius = (btn?: Partial<ThemeConfig['buttons']['primary']>, fallback = DEFAULT_THEME.buttons.primary) => {
+  const merged = { ...fallback, ...(btn || {}) };
+  if (!merged.radius || merged.radius === '9999px' || merged.shape === 'pill') {
+    merged.shape = 'rounded';
+    merged.radius = '10px';
+  }
+  return merged;
+};
 
 const isLegacyOrangeTheme = (data?: Partial<ThemeConfig> | null): boolean => {
   if (!data) return false;
@@ -157,7 +166,10 @@ const getStoredTheme = (): ThemeConfig => {
         ...parsed,
         colors: { ...DEFAULT_THEME.colors, ...parsed.colors },
         fonts: { ...DEFAULT_THEME.fonts, ...parsed.fonts },
-        buttons: { ...DEFAULT_THEME.buttons, ...parsed.buttons },
+        buttons: {
+          primary: sanitizeButtonRadius(parsed.buttons?.primary, DEFAULT_THEME.buttons.primary),
+          secondary: sanitizeButtonRadius(parsed.buttons?.secondary, DEFAULT_THEME.buttons.secondary),
+        },
         boxes: parsed.boxes ? { ...DEFAULT_THEME.boxes, ...parsed.boxes } : DEFAULT_THEME.boxes,
         background: parsed.background ? { ...DEFAULT_THEME.background, ...parsed.background } : DEFAULT_THEME.background,
       };
@@ -187,7 +199,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             ...DEFAULT_THEME,
             ...data,
             fonts: { ...DEFAULT_THEME.fonts, ...data.fonts },
-            buttons: { ...DEFAULT_THEME.buttons, ...data.buttons },
+            buttons: {
+              primary: sanitizeButtonRadius(data.buttons?.primary, DEFAULT_THEME.buttons.primary),
+              secondary: sanitizeButtonRadius(data.buttons?.secondary, DEFAULT_THEME.buttons.secondary),
+            },
             colors: { ...DEFAULT_THEME.colors, ...data.colors },
             boxes: data.boxes ? { ...DEFAULT_THEME.boxes, ...data.boxes } : DEFAULT_THEME.boxes,
           };
@@ -279,10 +294,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.style.setProperty('--theme-box-border', theme.boxes.borderThickness === '0px' ? 'none' : `${theme.boxes.borderThickness} solid transparent`);
     }
 
-    // Apply Button styling (rounded buttons with fire-red -> burned neon pink gradient)
+    // Apply Button styling (square buttons with softly rounded corners)
     if (theme.buttons) {
       if (theme.buttons.primary) {
-        root.style.setProperty('--theme-btn-primary-radius', theme.buttons.primary.radius || '9999px');
+        const primaryRadius = theme.buttons.primary.radius && theme.buttons.primary.radius !== '9999px' ? theme.buttons.primary.radius : '10px';
+        root.style.setProperty('--theme-btn-primary-radius', primaryRadius);
         root.style.setProperty('--theme-btn-primary-border', theme.buttons.primary.border || 'none');
         root.style.setProperty('--theme-btn-primary-bg', theme.buttons.primary.bg || theme.colors.primary);
         root.style.setProperty('--theme-btn-primary-text', theme.buttons.primary.text || '#ffffff');
@@ -290,7 +306,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         root.style.setProperty('--theme-btn-primary-hover-text', theme.buttons.primary.hoverText || '#ffffff');
       }
       if (theme.buttons.secondary) {
-        root.style.setProperty('--theme-btn-secondary-radius', theme.buttons.secondary.radius || '9999px');
+        const secondaryRadius = theme.buttons.secondary.radius && theme.buttons.secondary.radius !== '9999px' ? theme.buttons.secondary.radius : '10px';
+        root.style.setProperty('--theme-btn-secondary-radius', secondaryRadius);
         root.style.setProperty('--theme-btn-secondary-border', theme.buttons.secondary.border || '1.5px solid transparent');
         root.style.setProperty('--theme-btn-secondary-bg', theme.buttons.secondary.bg || 'transparent');
         root.style.setProperty('--theme-btn-secondary-text', theme.buttons.secondary.text || '#ffffff');

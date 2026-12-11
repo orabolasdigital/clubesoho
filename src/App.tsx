@@ -86,6 +86,11 @@ function ScrollToTop() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const isAdminOrPdv =
+      pathname.startsWith('/pdv') ||
+      pathname.startsWith('/painel') ||
+      pathname.startsWith('/admin');
+    document.body.classList.toggle('is-admin-or-pdv', isAdminOrPdv);
   }, [pathname]);
 
   return null;

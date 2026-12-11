@@ -285,19 +285,19 @@ export default function AdminLayoutConfig({ onBack, activeTabId }: { onBack: () 
                    
                    <label className="block text-xs text-gray-500 mb-2">Formato (Bordas)</label>
                    <select 
-                     value={theme.buttons.primary.shape} 
+                     value={theme.buttons.primary.shape === 'pill' ? 'rounded' : theme.buttons.primary.shape} 
                      onChange={(e) => {
                        const shape = e.target.value;
                        let radius = '0px';
-                       if (shape === 'rounded') radius = '8px';
-                       if (shape === 'pill') radius = '9999px';
+                       if (shape === 'rounded') radius = '10px';
+                       if (shape === 'soft') radius = '14px';
                        setTheme({...theme, buttons: {...theme.buttons, primary: {...theme.buttons.primary, shape, radius}}});
                      }}
                      className="w-full bg-black/50 border border-white/10 p-2 text-white mb-4"
                    >
                      <option value="straight">Reto (0px)</option>
-                     <option value="rounded">Arredondado (8px)</option>
-                     <option value="pill">Curvado / Pílula</option>
+                     <option value="rounded">Quadrado c/ Bordas Arredondadas (10px)</option>
+                     <option value="soft">Bordas Suaves (14px)</option>
                    </select>
 
                    <label className="block text-xs text-gray-500 mb-2">Preenchimento</label>
@@ -343,19 +343,19 @@ export default function AdminLayoutConfig({ onBack, activeTabId }: { onBack: () 
                    
                    <label className="block text-xs text-gray-500 mb-2">Formato (Bordas)</label>
                    <select 
-                     value={theme.buttons.secondary.shape} 
+                     value={theme.buttons.secondary.shape === 'pill' ? 'rounded' : theme.buttons.secondary.shape} 
                      onChange={(e) => {
                        const shape = e.target.value;
                        let radius = '0px';
-                       if (shape === 'rounded') radius = '8px';
-                       if (shape === 'pill') radius = '9999px';
+                       if (shape === 'rounded') radius = '10px';
+                       if (shape === 'soft') radius = '14px';
                        setTheme({...theme, buttons: {...theme.buttons, secondary: {...theme.buttons.secondary, shape, radius}}});
                      }}
                      className="w-full bg-black/50 border border-white/10 p-2 text-white mb-4"
                    >
                      <option value="straight">Reto (0px)</option>
-                     <option value="rounded">Arredondado (8px)</option>
-                     <option value="pill">Curvado / Pílula</option>
+                     <option value="rounded">Quadrado c/ Bordas Arredondadas (10px)</option>
+                     <option value="soft">Bordas Suaves (14px)</option>
                    </select>
 
                    <label className="block text-xs text-gray-500 mb-2">Preenchimento</label>
@@ -697,8 +697,8 @@ export default function AdminLayoutConfig({ onBack, activeTabId }: { onBack: () 
                     body: { family: 'Inter, sans-serif', weight: '400', style: 'normal' }
                   },
                   buttons: {
-                    primary: { shape: 'pill', radius: '9999px', fill: 'solid', outlineThickness: '0px', outlineColor: '#0052cc', border: 'none', bg: '#0052cc', text: '#ffffff', hoverBg: '#ff003c', hoverText: '#ffffff' },
-                    secondary: { shape: 'pill', radius: '9999px', fill: 'solid', outlineThickness: '1px', outlineColor: '#0052cc', border: '1px solid #0052cc', bg: 'transparent', text: '#0052cc', hoverBg: '#0052cc', hoverText: '#ffffff' }
+                    primary: { shape: 'rounded', radius: '10px', fill: 'solid', outlineThickness: '0px', outlineColor: '#0052cc', border: 'none', bg: '#0052cc', text: '#ffffff', hoverBg: '#ff003c', hoverText: '#ffffff' },
+                    secondary: { shape: 'rounded', radius: '10px', fill: 'solid', outlineThickness: '1px', outlineColor: '#0052cc', border: '1px solid #0052cc', bg: 'transparent', text: '#0052cc', hoverBg: '#0052cc', hoverText: '#ffffff' }
                   },
                   background: { type: 'dark', value: '#0a0f1d' }
                 })}

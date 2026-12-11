@@ -77,14 +77,14 @@
   --theme-box-bg: #0c070b;
   --theme-box-border: 1.5px solid transparent;
 
-  --theme-btn-primary-radius: 9999px;
+  --theme-btn-primary-radius: 10px;
   --theme-btn-primary-border: none;
   --theme-btn-primary-bg: #EC222C;
   --theme-btn-primary-text: #ffffff;
   --theme-btn-primary-hover-bg: #C81143;
   --theme-btn-primary-hover-text: #ffffff;
 
-  --theme-btn-secondary-radius: 9999px;
+  --theme-btn-secondary-radius: 10px;
   --theme-btn-secondary-border: 1.5px solid transparent;
   --theme-btn-secondary-bg: transparent;
   --theme-btn-secondary-text: #ffffff;
@@ -277,9 +277,9 @@ body:not(.pdv-light-mode) .global-responsive-modal {
   opacity: 0.72;
 }
 
-/* Botões vazados arredondados com borda degradê neon Vermelho Fogo -> Rosa Queimado */
+/* Botões vazados com bordas levemente arredondadas e borda degradê neon Vermelho Fogo -> Rosa Queimado */
 .neon-btn-outline {
-  border-radius: var(--theme-btn-secondary-radius, 9999px) !important;
+  border-radius: var(--theme-btn-secondary-radius, 10px) !important;
   border: 1.5px solid transparent !important;
   background-color: transparent !important;
   background-image: var(--surface-outline-btn-bg), var(--neon-border-gradient) !important;
@@ -306,9 +306,9 @@ body:not(.pdv-light-mode) :is(div, section, article, aside, form):is([class~="bo
   box-shadow: var(--neon-glow) !important;
 }
 
-/* Aplicação global automática em BOTÕES VAZADOS ARREDONDADOS */
+/* Aplicação global automática em BOTÕES VAZADOS COM BORDAS LEVEMENTE ARREDONDADAS */
 body:not(.pdv-light-mode) :is(button, a):is([class~="border"], [class~="border-2"]):is([class~="bg-transparent"], [class~="bg-black"], [class~="bg-rg-black"], [class*="bg-black/"], [class*="bg-[#0a0a0a]"], [class*="bg-[#050505]"], [class*="bg-[#1c1a8f]/10"], [class*="bg-[#3b4cff]/10"]):not([class~="border-transparent"]):not([class~="border-0"]):not([class~="border-none"]):not([class~="rounded-full"]):not([class*="border-green"]):not([class*="border-emerald"]):not([class*="border-rg-success"]):not(.no-neon) {
-  border-radius: var(--theme-btn-secondary-radius, 9999px) !important;
+  border-radius: var(--theme-btn-secondary-radius, 10px) !important;
   border-color: transparent !important;
   background-color: transparent !important;
   background-image: var(--surface-outline-btn-bg), var(--neon-border-gradient) !important;
@@ -324,12 +324,12 @@ body:not(.pdv-light-mode) :is(button, a):is([class~="border"], [class~="border-2
   color: #ffffff !important;
 }
 
-/* 11. BOTÕES SÓLIDOS PRINCIPAIS (ARREDONDADOS COM DEGRADÊ NEON VERMELHO FOGO -> ROSA QUEIMADO) */
+/* 11. BOTÕES SÓLIDOS PRINCIPAIS (QUADRADOS COM BORDAS LEVEMENTE ARREDONDADAS E DEGRADÊ NEON) */
 .btn-rg,
 a.btn-rg,
 button.btn-principal,
 .cta-button {
-  border-radius: var(--theme-btn-primary-radius, 9999px) !important;
+  border-radius: var(--theme-btn-primary-radius, 10px) !important;
   border: none !important;
   background: var(--neon-fill-gradient) !important;
   color: #ffffff !important;
@@ -352,7 +352,7 @@ button.btn-principal:hover,
 :is(button, a)[class~="bg-[#EC222C]"],
 :is(button, a)[class~="bg-red-600"],
 :is(button, a)[class~="!bg-red-600"] {
-  border-radius: var(--theme-btn-primary-radius, 9999px) !important;
+  border-radius: var(--theme-btn-primary-radius, 10px) !important;
   background-image: var(--neon-fill-gradient) !important;
   box-shadow: var(--neon-glow-btn) !important;
 }
@@ -365,10 +365,15 @@ button.btn-principal:hover,
   box-shadow: var(--neon-glow-btn-hover) !important;
 }
 
-/* Botões quadrados com bordas arredondadas no Balcão PDV (tipo de entrada, operador, dias) */
+/* Botões quadrados com bordas arredondadas no Balcão PDV e Painel de Controles (sem pílula 9999px) */
 button.pdv-square-btn,
 .pdv-square-btn {
-  border-radius: 14px !important;
+  border-radius: 12px !important;
+}
+
+body.is-admin-or-pdv button:not(.keep-circle):not([role="switch"]),
+body.is-admin-or-pdv a[class*="px-"][class*="py-"]:not(.keep-circle) {
+  border-radius: 10px !important;
 }
 
 /* 12. ESTILO E FORMATO DE BOXES / MODAIS / CARDS ESPECIAIS (SEM SOMBREAMENTO) */
@@ -545,7 +550,7 @@ button.pdv-square-btn,
   /* ADMIN CONTROL PANEL BUTTONS */
   .btn-admin-primary {
     border: 1.5px solid transparent !important;
-    border-radius: 9999px !important;
+    border-radius: var(--theme-btn-secondary-radius, 10px) !important;
     background-image: var(--surface-outline-btn-bg), var(--neon-border-gradient) !important;
     background-origin: border-box !important;
     background-clip: padding-box, border-box !important;
@@ -561,7 +566,7 @@ button.pdv-square-btn,
   }
   .btn-admin-secondary {
     border: none !important;
-    border-radius: 9999px !important;
+    border-radius: var(--theme-btn-primary-radius, 10px) !important;
     background: var(--neon-fill-gradient) !important;
     color: #ffffff !important;
     box-shadow: var(--neon-glow-btn) !important;
@@ -917,12 +922,12 @@ input, textarea { -webkit-user-select: auto; user-select: auto; }
   animation: imageSubtleZoom 10s infinite ease-in-out;
 }
 
-/* Botão sólido destaque: degradê neon Vermelho Fogo -> Rosa Pink Queimado arredondado */
+/* Botão sólido destaque: degradê neon Vermelho Fogo -> Rosa Pink Queimado com bordas levemente arredondadas */
 .btn-ingresso-destaque {
   background: var(--neon-fill-gradient);
   color: #ffffff;
   border: none;
-  border-radius: 9999px !important;
+  border-radius: var(--theme-btn-primary-radius, 10px) !important;
   box-shadow: var(--neon-glow-btn) !important;
   transition: all 0.3s ease;
 }
@@ -932,9 +937,9 @@ input, textarea { -webkit-user-select: auto; user-select: auto; }
   box-shadow: var(--neon-glow-btn-hover) !important;
 }
 
-/* Botão vazado (contorno): linha degradê neon Vermelho Fogo -> Rosa Queimado arredondado */
+/* Botão vazado (contorno): linha degradê neon Vermelho Fogo -> Rosa Queimado com bordas levemente arredondadas */
 .btn-ingresso-hover {
-  border-radius: 9999px !important;
+  border-radius: var(--theme-btn-secondary-radius, 10px) !important;
   border: 1.5px solid transparent !important;
   background-color: transparent !important;
   background-image: var(--surface-outline-btn-bg), var(--neon-border-gradient) !important;

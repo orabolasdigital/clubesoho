@@ -28,16 +28,16 @@ export function Button({
   const variantClasses = {
     primary: "btn-rg text-white",
     secondary: "neon-btn-outline text-[#e0d6df]",
-    success: "border border-rg-success bg-rg-black text-rg-success hover:bg-rg-success hover:text-white rounded-full no-neon",
-    danger: "border border-[#EC222C] bg-rg-black text-[#EC222C] hover:bg-[#EC222C] hover:text-white rounded-full no-neon",
+    success: "border border-rg-success bg-rg-black text-rg-success hover:bg-rg-success hover:text-white rounded-[10px] no-neon",
+    danger: "border border-[#EC222C] bg-rg-black text-[#EC222C] hover:bg-[#EC222C] hover:text-white rounded-[10px] no-neon",
     outline: "neon-btn-outline text-white",
-    ghost: "border border-transparent bg-transparent text-[#EC222C] hover:bg-[#14070e] hover:text-white rounded-full no-neon",
+    ghost: "border border-transparent bg-transparent text-[#EC222C] hover:bg-[#14070e] hover:text-white rounded-[10px] no-neon",
   };
 
   const sizeClasses = {
-    sm: "min-h-[40px] px-4 py-2 text-xs rounded-full",
-    md: "min-h-[46px] px-6 py-2.5 text-sm rounded-full",
-    lg: "min-h-[52px] px-7 py-3.5 text-base font-bold rounded-full",
+    sm: "min-h-[40px] px-4 py-2 text-xs rounded-[10px]",
+    md: "min-h-[46px] px-6 py-2.5 text-sm rounded-[10px]",
+    lg: "min-h-[52px] px-7 py-3.5 text-base font-bold rounded-[10px]",
   };
 
   const widthClass = fullWidth ? "w-full" : "";
