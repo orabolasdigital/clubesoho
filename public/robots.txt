@@ -1,0 +1,76 @@
+# Robots.txt for Clube Soho (https://clubesoho.com.br)
+# Otimizado para Buscadores (Google, Bing, Apple) e Modelos de IA / LLMs (GEO / LLMO)
+
+User-agent: *
+Allow: /
+Allow: /sobre
+Allow: /agenda
+Allow: /interativos
+Allow: /galeria
+Allow: /locacao
+Allow: /guias
+Allow: /guias/
+Allow: /regras
+Allow: /cardapio
+Allow: /massagem
+Allow: /loja
+Allow: /promocoes
+Allow: /voucher
+Allow: /membros
+Allow: /privacidade
+Allow: /politicas
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+
+# Proteger rotas restritas, checkout e painéis internos
+Disallow: /painel
+Disallow: /pdv
+Disallow: /checkout
+Disallow: /aprovado
+Disallow: /pendente
+Disallow: /falhou
+Disallow: /api/
+
+# Liberação explícita para buscadores e rastreadores de IA (SEO / GEO / LLMO)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+# Sitemap oficial Clube Soho
+Sitemap: https://clubesoho.com.br/sitemap.xml
