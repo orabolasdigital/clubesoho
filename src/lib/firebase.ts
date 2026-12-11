@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { initializeFirestore, getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
 // @ts-ignore
@@ -29,13 +29,24 @@ const firebaseConfig = {
 };
 
 const dbId = hasExplicitEnvConfig
-  ? (metaEnv.VITE_FIREBASE_DATABASE_ID || "")
-  : (cfg.firestoreDatabaseId || cfg.databaseId || metaEnv.VITE_FIREBASE_DATABASE_ID || "");
+  ? (metaEnv.VITE_FIREBASE_DATABASE_ID || "(default)")
+  : (cfg.firestoreDatabaseId || cfg.databaseId || metaEnv.VITE_FIREBASE_DATABASE_ID || "(default)");
 
 const app = initializeApp(firebaseConfig);
-export const db = (dbId && dbId !== "(default)")
-  ? initializeFirestore(app, { experimentalAutoDetectLongPolling: true }, dbId)
-  : initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+const firestoreSettings = {
+  experimentalForceLongPolling: true,
+  experimentalLongPollingOptions: { timeoutSeconds: 15 },
+};
+
+let dbInstance;
+try {
+  dbInstance = initializeFirestore(app, firestoreSettings, dbId);
+} catch {
+  dbInstance = getFirestore(app, dbId);
+}
+
+export const db = dbInstance;
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 

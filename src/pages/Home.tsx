@@ -754,17 +754,17 @@ export function Home() {
                   playsInline
                   preload="auto"
                   disablePictureInPicture
-                  className="w-full h-full object-cover opacity-75 brightness-[0.9] contrast-[1.08] saturate-[1.12]"
+                  className="w-full h-full object-cover opacity-55 brightness-[0.65] contrast-[1.08] saturate-[1.08]"
                 />
-                {/* Degradê cromático suave na identidade do Clube Soho com transição limpa para o fundo */}
+                {/* Degradê cromático suave na identidade do Clube Soho com camada escura para melhor contraste */}
                 <div
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      'linear-gradient(135deg, rgba(73,40,110,0.34) 0%, rgba(200,17,67,0.22) 48%, rgba(246,147,21,0.14) 76%, rgba(5,5,7,0.48) 100%)',
+                      'linear-gradient(135deg, rgba(73,40,110,0.34) 0%, rgba(200,17,67,0.20) 48%, rgba(246,147,21,0.10) 76%, rgba(5,5,7,0.65) 100%)',
                   }}
                 ></div>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/55 via-[#180714]/25 to-[#050507] pointer-events-none"></div>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/75 via-[#08050a]/60 to-[#050507] pointer-events-none"></div>
             </div>
         ) : (
             <div className="absolute top-0 left-0 w-full h-[100vh] min-h-[800px] z-[1] overflow-hidden" style={{ backgroundImage: `url(${bannerUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
@@ -772,10 +772,10 @@ export function Home() {
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      'linear-gradient(135deg, rgba(73,40,110,0.34) 0%, rgba(200,17,67,0.22) 48%, rgba(246,147,21,0.14) 76%, rgba(5,5,7,0.48) 100%)',
+                      'linear-gradient(135deg, rgba(73,40,110,0.34) 0%, rgba(200,17,67,0.20) 48%, rgba(246,147,21,0.10) 76%, rgba(5,5,7,0.65) 100%)',
                   }}
                 ></div>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/55 via-[#180714]/25 to-[#050507] pointer-events-none"></div>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/75 via-[#08050a]/60 to-[#050507] pointer-events-none"></div>
             </div>
         )}
 
