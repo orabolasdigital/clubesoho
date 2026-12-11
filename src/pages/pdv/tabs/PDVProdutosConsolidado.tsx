@@ -1,7 +1,7 @@
 import { processProductImageAutoTransparent } from '../../../utils/imageTransparency';
 import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Plus, Trash, MagnifyingGlass, Warning, FloppyDisk, DownloadSimple, UploadSimple, LockKeyOpen, CheckCircle, Pencil, Copy } from '@phosphor-icons/react';
-import { collection, query, getDocs, getDoc, doc, setDoc, deleteDoc, updateDoc } from 'firebase/firestore';
+import { collection, query, getDocs, getDoc, doc, setDoc, deleteDoc, updateDoc } from "../../../lib/pdvDb";
 import { db } from '../../../lib/firebase';
 import { getMetricasEstoqueSazonal, MESES_NOMES } from '../../../data/historicoProdutosBar';
 import { ImageInput } from '../../../components/admin/ImageInput';

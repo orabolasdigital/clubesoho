@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, getDocs, doc, setDoc, deleteDoc, orderBy, addDoc } from 'firebase/firestore';
+import { collection, query, getDocs, doc, setDoc, deleteDoc, orderBy, addDoc } from "../../lib/pdvDb";
 import { ref as storageRef, uploadString, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../../lib/firebase';
 import { CustomWysiwyg } from './CustomWysiwyg';

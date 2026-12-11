@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Door, Package, LockKey, Backpack, Wind, Plus, Trash, MagnifyingGlass, X, Gear, IdentificationCard, WhatsappLogo, EnvelopeSimple, Warning, CheckCircle, ClockCountdown, Receipt, ArrowsLeftRight } from '@phosphor-icons/react';
-import { collection, doc, getDocs, getDoc, setDoc, query, where, updateDoc, writeBatch, onSnapshot, addDoc } from 'firebase/firestore';
+import { collection, doc, getDocs, getDoc, setDoc, query, where, updateDoc, writeBatch, onSnapshot, addDoc } from "../../../lib/pdvDb";
 import { db } from '../../../lib/firebase';
 import { PDVCrmSearchModal } from './PDVCrmSearchModal';
 import { registrarAuditoria } from '../utils/auditoria';
@@ -774,7 +774,7 @@ export function PDVEntrada({ setActiveTab, setActiveComandaId, eventoCaixa, caix
        return;
     }
     if (window.confirm("Remover este armário?")) {
-      const { deleteDoc, doc: d } = await import('firebase/firestore');
+      const { deleteDoc, doc: d } = await import("../../../lib/pdvDb");
       await deleteDoc(d(db, 'pdv_armarios', id));
       fetchArmarios(true);
     }
@@ -789,7 +789,7 @@ export function PDVEntrada({ setActiveTab, setActiveComandaId, eventoCaixa, caix
      const { from: fromArm, to: toArm, displacementLocker } = confirmTransfer;
      try {
         setLoading(true);
-        const { updateDoc, addDoc, collection, doc, getDoc } = await import('firebase/firestore');
+        const { updateDoc, addDoc, collection, doc, getDoc } = await import("../../../lib/pdvDb");
         
         // 0. Verify destination locker
         const destArmDoc = await getDoc(doc(db, 'pdv_armarios', toArm.id));

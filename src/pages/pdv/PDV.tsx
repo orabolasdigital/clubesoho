@@ -270,7 +270,7 @@ export function PDV() {
     let unsubscribe: () => void;
     (async () => {
       try {
-        const { doc, onSnapshot } = await import("firebase/firestore");
+        const { doc, onSnapshot } = await import("../../lib/pdvDb");
         const { db } = await import("../../lib/firebase");
         unsubscribe = onSnapshot(doc(db, "admin_config", "pdv_caixa_atual"), (snap) => {
           if (snap.exists()) {
@@ -309,7 +309,7 @@ export function PDV() {
               setValorInicialCaixa((prev: number) => prev === 0 ? prev : 0);
 
               // Conciliação de segurança: com o caixa fechado, nenhuma comanda pode ficar aberta e nenhum armário pode ficar ocupado
-              import("firebase/firestore").then(async ({ collection, query, where, getDocs, updateDoc }) => {
+              import("../../lib/pdvDb").then(async ({ collection, query, where, getDocs, updateDoc }) => {
                 try {
                   const qOpen = query(collection(db, "comandas"), where("status", "in", ["aberta", "reservado", "reserva"]));
                   const snapOpen = await getDocs(qOpen);
@@ -358,7 +358,7 @@ export function PDV() {
             setValorInicialCaixa((prev: number) => prev === 0 ? prev : 0);
 
             // Conciliação de segurança caso o doc não exista
-            import("firebase/firestore").then(async ({ collection, query, where, getDocs, updateDoc }) => {
+            import("../../lib/pdvDb").then(async ({ collection, query, where, getDocs, updateDoc }) => {
               try {
                 const qArmOcupado = query(collection(db, "pdv_armarios"), where("status", "==", "ocupado"));
                 const snapArm = await getDocs(qArmOcupado);
@@ -397,7 +397,7 @@ export function PDV() {
     isAutoClosingRef.current = true;
 
     try {
-      const { doc, getDoc, setDoc, getDocs, collection, query, where, updateDoc } = await import('firebase/firestore');
+      const { doc, getDoc, setDoc, getDocs, collection, query, where, updateDoc } = await import("../../lib/pdvDb");
       const { db } = await import('../../lib/firebase');
       
       const obsTexto = "Fechamento automático executado pelo SISTEMA. O prazo para fechamento de caixa é de até 6h após o horário de fechamento estipulado para o evento, não sendo permitido o fechamento em dia posterior.";
@@ -803,7 +803,7 @@ export function PDV() {
       }
 
       try {
-        const { doc, getDoc } = await import('firebase/firestore');
+        const { doc, getDoc } = await import("../../lib/pdvDb");
         const { db } = await import('../../lib/firebase');
 
         let limiteHoras = 6;

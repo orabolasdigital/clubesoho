@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../lib/firebase';
-import { collection, getDocs, updateDoc, doc, addDoc, serverTimestamp, deleteDoc, writeBatch } from 'firebase/firestore';
+import { collection, getDocs, updateDoc, doc, addDoc, serverTimestamp, deleteDoc, writeBatch } from "../../lib/pdvDb";
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Tabs } from '../ui/Tabs';
@@ -133,7 +133,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
 
   const fetchTags = async () => {
     try {
-      const { getDoc } = await import('firebase/firestore');
+      const { getDoc } = await import("../../lib/pdvDb");
       const d = await getDoc(doc(db, 'crm_config', 'settings'));
       let dbTags: string[] = [];
       if (d.exists() && d.data().tags) {
@@ -153,7 +153,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
     }
     const newTags = Array.from(new Set([...tagOptions, cleanAdd]));
     try {
-      const { setDoc } = await import('firebase/firestore');
+      const { setDoc } = await import("../../lib/pdvDb");
       await setDoc(doc(db, 'crm_config', 'settings'), { tags: newTags }, { merge: true });
       setTagOptions(newTags);
       setNewTagInput('');
@@ -167,7 +167,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
     if (!window.confirm(`Deseja remover a tag "${tagToDelete}" globalmente?`)) return;
     const newTags = tagOptions.filter(t => t !== tagToDelete);
     try {
-      const { setDoc } = await import('firebase/firestore');
+      const { setDoc } = await import("../../lib/pdvDb");
       await setDoc(doc(db, 'crm_config', 'settings'), { tags: newTags }, { merge: true });
       setTagOptions(newTags);
       showNotice('A tag foi removida.');
@@ -1153,7 +1153,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
     // 1. Update Global Options
     const newTags = tagOptions.map(t => t === oldTag ? newTagValue : t);
     try {
-      const { setDoc, getDoc } = await import('firebase/firestore');
+      const { setDoc, getDoc } = await import("../../lib/pdvDb");
       
       // Retrieve existing aliases if any
       const settingsSnap = await getDoc(doc(db, 'crm_config', 'settings'));
@@ -1955,7 +1955,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
                                  try {
                                    const newVal = !c.concluido;
                                    setContacts(prev => prev.map(p => p.id === c.id ? { ...p, concluido: newVal } : p));
-                                   const dbModule = await import('firebase/firestore');
+                                   const dbModule = await import("../../lib/pdvDb");
                                    await dbModule.updateDoc(dbModule.doc(db, 'crm_contatos', c.id!), { concluido: newVal });
                                  } catch (err) {}
                               }} className={`w-6 h-6 inline-flex items-center justify-center rounded border ${c.concluido ? 'bg-emerald-500/20 border-emerald-500 text-emerald-500 shadow-sm shadow-emerald-500/50' : 'border-white/20 text-transparent hover:bg-white/5'}`}>
@@ -2005,7 +2005,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
                                  try {
                                    const newVal = !c.concluido;
                                    setContacts(prev => prev.map(p => p.id === c.id ? { ...p, concluido: newVal } : p));
-                                   const dbModule = await import('firebase/firestore');
+                                   const dbModule = await import("../../lib/pdvDb");
                                    await dbModule.updateDoc(dbModule.doc(db, 'crm_contatos', c.id!), { concluido: newVal });
                                  } catch (err) {}
                               }} className={`w-6 h-6 inline-flex items-center justify-center rounded border ${c.concluido ? 'bg-emerald-500/20 border-emerald-500 text-emerald-500 shadow-sm shadow-emerald-500/50' : 'border-white/20 text-transparent hover:bg-white/5'}`}>
@@ -2120,7 +2120,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
                       onChange={async (e) => {
                         const newStatus = e.target.value;
                         setSelectedContact(prev => prev ? { ...prev, status: newStatus } : null);
-                        const { doc, updateDoc, serverTimestamp } = await import('firebase/firestore');
+                        const { doc, updateDoc, serverTimestamp } = await import("../../lib/pdvDb");
                         await updateDoc(doc(db, 'crm_contatos', selectedContact.id!), { 
                           status: newStatus,
                           updatedAt: serverTimestamp()

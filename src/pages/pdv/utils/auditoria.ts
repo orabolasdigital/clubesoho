@@ -1,4 +1,4 @@
-import { addDoc, collection } from 'firebase/firestore';
+import { addDoc, collection } from "../../../lib/pdvDb";
 import { db } from '../../../lib/firebase';
 
 export type AuditActionType =

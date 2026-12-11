@@ -6,7 +6,7 @@ import {
   deleteDoc,
   doc,
   onSnapshot,
-} from "firebase/firestore";
+} from "../../../lib/pdvDb";
 import { db } from "../../../lib/firebase";
 import { Trash, Plus, Warning } from "@phosphor-icons/react";
 import {

@@ -10,7 +10,7 @@ import {
   generateFechamentoPDF,
   generateFechamentoExcel,
 } from "../../../../lib/fechamentoExport";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc, updateDoc } from "../../../../lib/pdvDb";
 import { db } from "../../../../lib/firebase";
 
 import { parseDateAny } from '../../../../utils/dateUtils';

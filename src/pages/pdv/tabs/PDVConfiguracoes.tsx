@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, Trash, FloppyDisk, LockKey, Users, UserList, Archive, CheckCircle } from '@phosphor-icons/react';
-import { doc, getDoc, setDoc, getDocs, query, collection, deleteDoc, writeBatch, deleteField } from 'firebase/firestore';
+import { doc, getDoc, setDoc, getDocs, query, collection, deleteDoc, writeBatch, deleteField } from "../../../lib/pdvDb";
 import { db } from '../../../lib/firebase';
 import { PDVProdutosConsolidado } from './PDVProdutosConsolidado';
 import { PDVDrive } from './PDVDrive';
@@ -461,7 +461,7 @@ Ingressos Especiais</h3>
                       if (window.confirm("ATENÇÃO: Recriar reseta o status de todos os armários no banco. Deseja prosseguir?")) {
                         setLoading(true);
                         try {
-                           const { getDocs, deleteDoc, setDoc, doc, collection } = await import('firebase/firestore');
+                           const { getDocs, deleteDoc, setDoc, doc, collection } = await import("../../../lib/pdvDb");
                            const snap = await getDocs(collection(db, 'pdv_armarios'));
                            for (const d of snap.docs) { await deleteDoc(d.ref); }
                            let count = 1;

@@ -3102,9 +3102,164 @@ app.post("/api/admin/import-local-guides", async (req, res) => {
   }
 });
 
+const resolveAdminFieldValues = async (db: any, input: any): Promise<any> => {
+  let FieldValueMod: any = null;
+  if (!db?.isClientFallback) {
+    try {
+      const mod = await import("firebase-admin/firestore");
+      FieldValueMod = mod.FieldValue;
+    } catch {
+      FieldValueMod = null;
+    }
+  } else {
+    try {
+      const mod = await import("firebase/firestore");
+      FieldValueMod = {
+        serverTimestamp: mod.serverTimestamp,
+        delete: mod.deleteField,
+        arrayUnion: mod.arrayUnion,
+        arrayRemove: mod.arrayRemove,
+        increment: mod.increment,
+      };
+    } catch {
+      FieldValueMod = null;
+    }
+  }
+
+  const walk = (val: any): any => {
+    if (val === null || val === undefined) return val;
+    if (Array.isArray(val)) return val.map(walk);
+    if (typeof val === "object") {
+      if (val.__op === "serverTimestamp") {
+        return new Date().toISOString();
+      }
+      if (val.__op === "deleteField") {
+        return FieldValueMod?.delete ? FieldValueMod.delete() : null;
+      }
+      if (val.__op === "arrayUnion") {
+        const items = Array.isArray(val.values) ? val.values.map(walk) : [];
+        return FieldValueMod?.arrayUnion ? FieldValueMod.arrayUnion(...items) : items;
+      }
+      if (val.__op === "arrayRemove") {
+        const items = Array.isArray(val.values) ? val.values.map(walk) : [];
+        return FieldValueMod?.arrayRemove ? FieldValueMod.arrayRemove(...items) : [];
+      }
+      if (val.__op === "increment") {
+        const n = Number(val.value || 0);
+        return FieldValueMod?.increment ? FieldValueMod.increment(n) : n;
+      }
+      const out: Record<string, any> = {};
+      for (const [k, v] of Object.entries(val)) {
+        if (v !== undefined) {
+          out[k] = walk(v);
+        }
+      }
+      return out;
+    }
+    return val;
+  };
+
+  return walk(input);
+};
+
+const evaluateFilterInMemory = (item: any, filter: { field: string; op: string; value: any }): boolean => {
+  const getNested = (obj: any, path: string) =>
+    path.split(".").reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
+  const actual = getNested(item, filter.field);
+  const expected = filter.value;
+  switch (filter.op) {
+    case "==":
+      return actual === expected;
+    case "!=":
+      return actual !== expected;
+    case "<":
+      return actual !== undefined && actual < expected;
+    case "<=":
+      return actual !== undefined && actual <= expected;
+    case ">":
+      return actual !== undefined && actual > expected;
+    case ">=":
+      return actual !== undefined && actual >= expected;
+    case "in":
+      return Array.isArray(expected) && expected.includes(actual);
+    case "not-in":
+      return Array.isArray(expected) && !expected.includes(actual);
+    case "array-contains":
+      return Array.isArray(actual) && actual.includes(expected);
+    case "array-contains-any":
+      return Array.isArray(actual) && Array.isArray(expected) && actual.some((x: any) => expected.includes(x));
+    default:
+      return true;
+  }
+};
+
+app.post("/api/admin/query", async (req, res) => {
+  try {
+    const { collectionName, filters = [], orderBys = [], limitCount, adminUsername, adminPassword } = req.body;
+    if (!collectionName || typeof collectionName !== "string") {
+      return res.status(400).json({ error: "collectionName é obrigatório" });
+    }
+    const admin = await getFirebaseAdmin();
+    const db = await getFirestoreDB(admin);
+    const user = await authorizeAdmin(db, adminUsername, adminPassword);
+    if (!user) {
+      return res.status(403).json({ error: "Acesso administrativo negado" });
+    }
+
+    let items: any[] = [];
+    const safeFilters = Array.isArray(filters) ? filters : [];
+    const safeOrders = Array.isArray(orderBys) ? orderBys : [];
+    const safeLimit = typeof limitCount === "number" && limitCount > 0 ? Math.min(limitCount, 2000) : null;
+
+    try {
+      let q: any = db.collection(collectionName);
+      for (const f of safeFilters) {
+        if (f && typeof f.field === "string" && typeof f.op === "string") {
+          q = q.where(f.field, f.op, f.value);
+        }
+      }
+      if (safeLimit && safeOrders.length === 0) {
+        q = q.limit(safeLimit);
+      }
+      const snap = await q.get();
+      snap.forEach((d: any) => items.push({ id: d.id, ...d.data() }));
+    } catch (queryErr: any) {
+      // Fallback seguro em memória caso falte índice composto no Firestore
+      console.warn(`[ADMIN QUERY] Fallback em memória para ${collectionName}:`, queryErr?.message || queryErr);
+      const snap = await db.collection(collectionName).get();
+      snap.forEach((d: any) => items.push({ id: d.id, ...d.data() }));
+      items = items.filter((it) => safeFilters.every((f: any) => evaluateFilterInMemory(it, f)));
+    }
+
+    if (safeOrders.length > 0) {
+      items.sort((a, b) => {
+        for (const o of safeOrders) {
+          const av = a[o.field];
+          const bv = b[o.field];
+          if (av === bv) continue;
+          const dir = o.direction === "desc" ? -1 : 1;
+          if (av === undefined || av === null) return 1 * dir;
+          if (bv === undefined || bv === null) return -1 * dir;
+          return av < bv ? -1 * dir : 1 * dir;
+        }
+        return 0;
+      });
+    }
+
+    if (safeLimit && items.length > safeLimit) {
+      items = items.slice(0, safeLimit);
+    }
+
+    return res.json({ success: true, items, data: items });
+  } catch (e: any) {
+    console.error("Erro em /api/admin/query:", e);
+    return res.status(500).json({ error: e.message });
+  }
+});
+
 app.post("/api/admin/save", async (req, res) => {
   try {
-    const { collectionName, docId, payload, adminUsername, adminPassword } = req.body;
+    const { collectionName, docId, payload, merge, adminUsername, adminPassword } = req.body;
     
     if (!collectionName) {
       return res.status(400).json({ error: "collectionName é obrigatório" });
@@ -3120,8 +3275,11 @@ app.post("/api/admin/save", async (req, res) => {
     
     console.log(`[ADMIN SAVE] Usuário ${user.name || adminUsername} salvando em ${collectionName}/${docId || 'novo-doc'}`);
     
-    const cleanPayload = { ...payload };
-    cleanPayload.updatedAt = new Date().toISOString();
+    const resolved = await resolveAdminFieldValues(db, { ...(payload || {}) });
+    const cleanPayload: any = { ...resolved };
+    if (!cleanPayload.updatedAt) {
+      cleanPayload.updatedAt = new Date().toISOString();
+    }
     cleanPayload.updatedBy = user.name || adminUsername;
     
     if (collectionName === "admin_users" && cleanPayload.password) {
@@ -3132,9 +3290,10 @@ app.post("/api/admin/save", async (req, res) => {
     }
     
     let targetRef;
+    const useMerge = merge === undefined ? true : Boolean(merge);
     if (docId) {
       targetRef = db.collection(collectionName).doc(docId);
-      await targetRef.set(cleanPayload, { merge: true });
+      await targetRef.set(cleanPayload, useMerge ? { merge: true } : undefined);
     } else {
       targetRef = await db.collection(collectionName).add(cleanPayload);
     }
@@ -3143,6 +3302,73 @@ app.post("/api/admin/save", async (req, res) => {
   } catch (e: any) {
     console.error("Erro no salvamento administrativo:", e);
     res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/admin/update", async (req, res) => {
+  try {
+    const { collectionName, docId, payload, adminUsername, adminPassword } = req.body;
+    if (!collectionName || !docId) {
+      return res.status(400).json({ error: "collectionName e docId são obrigatórios" });
+    }
+    const admin = await getFirebaseAdmin();
+    const db = await getFirestoreDB(admin);
+    const user = await authorizeAdmin(db, adminUsername, adminPassword);
+    if (!user) {
+      return res.status(403).json({ error: "Acesso administrativo negado" });
+    }
+
+    const cleanPayload = await resolveAdminFieldValues(db, { ...(payload || {}) });
+    const targetRef = db.collection(collectionName).doc(docId);
+    try {
+      await targetRef.update(cleanPayload);
+    } catch (updErr: any) {
+      // Se o documento ainda não existir, faz merge seguro
+      if (updErr?.code === 5 || String(updErr?.message || "").toLowerCase().includes("no document to update")) {
+        await targetRef.set(cleanPayload, { merge: true });
+      } else {
+        throw updErr;
+      }
+    }
+    return res.json({ success: true, id: docId });
+  } catch (e: any) {
+    console.error("Erro em /api/admin/update:", e);
+    return res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/admin/batch", async (req, res) => {
+  try {
+    const { operations, adminUsername, adminPassword } = req.body;
+    if (!Array.isArray(operations)) {
+      return res.status(400).json({ error: "operations deve ser uma lista" });
+    }
+    const admin = await getFirebaseAdmin();
+    const db = await getFirestoreDB(admin);
+    const user = await authorizeAdmin(db, adminUsername, adminPassword);
+    if (!user) {
+      return res.status(403).json({ error: "Acesso administrativo negado" });
+    }
+
+    const batch = db.batch();
+    for (const op of operations) {
+      if (!op || !op.collectionName || !op.docId) continue;
+      const docRef = db.collection(op.collectionName).doc(op.docId);
+      if (op.type === "delete") {
+        batch.delete(docRef);
+      } else if (op.type === "update") {
+        const cleanPayload = await resolveAdminFieldValues(db, { ...(op.payload || {}) });
+        batch.set(docRef, cleanPayload, { merge: true });
+      } else if (op.type === "set") {
+        const cleanPayload = await resolveAdminFieldValues(db, { ...(op.payload || {}) });
+        batch.set(docRef, cleanPayload, op.merge ? { merge: true } : undefined);
+      }
+    }
+    await batch.commit();
+    return res.json({ success: true, count: operations.length });
+  } catch (e: any) {
+    console.error("Erro em /api/admin/batch:", e);
+    return res.status(500).json({ error: e.message });
   }
 });
 

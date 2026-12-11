@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../lib/firebase';
-import { doc, getDoc, setDoc, collection, getDocs, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, getDocs, updateDoc } from "../../lib/pdvDb";
 import { Tabs } from '../ui/Tabs';
 import { Button } from '../ui/Button';
 import { ImageInput } from './ImageInput';

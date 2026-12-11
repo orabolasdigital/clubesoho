@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { UploadSimple, FolderOpen, Image as ImageIcon, VideoCamera, FileAudio, FileText, Trash, Plus, CheckCircle, WarningCircle, X } from '@phosphor-icons/react';
-import { doc, getDocs, setDoc, query, collection, deleteDoc, addDoc, serverTimestamp, orderBy } from 'firebase/firestore';
+import { doc, getDocs, setDoc, query, collection, deleteDoc, addDoc, serverTimestamp, orderBy } from "../../../lib/pdvDb";
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { db, storage } from '../../../lib/firebase';
 

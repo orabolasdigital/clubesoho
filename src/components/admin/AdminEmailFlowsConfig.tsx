@@ -5,7 +5,7 @@ import { AutomationsFlowEditor } from './automations/AutomationsFlowEditor';
 import { Tabs } from '../ui/Tabs';
 import { AdminHeader } from './ui/AdminHeader';
 import { db } from '../../lib/firebase';
-import { collection, getDocs, doc, setDoc, getDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, setDoc, getDoc } from "../../lib/pdvDb";
 
 const TABS = [
   'Dashboard', 'Notificações', 'Eventos', 'Agendamentos', 'Loja', 'Balcão', 

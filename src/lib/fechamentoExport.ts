@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import { collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc } from "./pdvDb";
 import { db } from "./firebase";
 import { BRAND_LOGOS } from "../data/assets";
 
@@ -714,7 +714,7 @@ async function getReportData(relatorio: any, isFinalizing = false) {
        try {
           const prevMonth = new Date(dataAbertura.getFullYear(), dataAbertura.getMonth(), 0);
           const prevStr = prevMonth.toISOString().slice(0, 7);
-          const { addDoc } = await import("firebase/firestore");
+          const { addDoc } = await import("./pdvDb");
           await addDoc(collection(db, "admin_notifications"), {
              title: "Resumo Tributário Mensal",
              message: `Resumo tributário mensal (${prevStr}) disponível para conferência e envio à contabilidade.`,

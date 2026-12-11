@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash, FloppyDisk, Pencil, Copy, Eye, EyeSlash, ArrowsClockwise } from '@phosphor-icons/react';
 import { db } from '../../../lib/firebase';
-import { collection, getDocs, doc, setDoc, deleteDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, setDoc, deleteDoc } from "../../../lib/pdvDb";
 import { getOfficialPromotions } from '../../../utils/promocoes';
 
-const ALL_WEEK_DAYS = ['Segunda', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const ALL_WEEK_DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 const DEPRECATED_IDS = new Set([
   'promo_club_fist',
   'promo_all_leather',
   'promo_semanada',
   'promo_desafio_noite',
   'promo_voucher_consuma',
+  'promo_replay',
+  'promo_novatos',
+  'promo_first_time',
+  'promo_upgrade_boy',
 ]);
 const DEPRECATED_NAMES = new Set([
   'CLUB FIST',
@@ -18,6 +22,10 @@ const DEPRECATED_NAMES = new Set([
   'SEMANADA',
   'DESAFIO DA NOITE',
   'VOUCHER CONSUMA',
+  'REPLAY',
+  'NOVATOS',
+  'FIRST TIME',
+  'UPGRADE BOY',
 ]);
 
 function buildDefaultPDVPromos() {
@@ -92,7 +100,7 @@ export function PDVPromocoesManager() {
   const handleSyncOfficialPromos = async () => {
     if (
       !window.confirm(
-        'Deseja sincronizar as 7 promoções oficiais vigentes (Replay em destaque, Novatos R$ 45, First Time R$ 35, Upgrade Boy, VIP Niver, Junte e Ganhe e Top Membro) no banco de dados?'
+        'Deseja sincronizar as promoções oficiais vigentes do Clube Soho (Primeira Hora R$ 35, Residência de DJs, Seja um Interativo, VIP Aniversário, Junte e Ganhe e Top Membros) no banco de dados?'
       )
     ) {
       return;

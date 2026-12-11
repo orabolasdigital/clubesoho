@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../lib/firebase';
-import { doc, getDoc, setDoc, collection, getDocs, updateDoc, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, getDocs, updateDoc, writeBatch } from "../../lib/pdvDb";
 import { AdminHeader } from './ui/AdminHeader';
 
 const PREDEFINED_TAGS: Record<string, string> = {

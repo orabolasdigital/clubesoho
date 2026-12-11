@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '../../lib/firebase';
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { Table, Thead, Tbody, Tr, Th, Td } from '../ui/Table';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -226,24 +224,40 @@ export function AdminAcessosConfig({ onBack }: { onBack: () => void }) {
          visualizador: [],
       };
 
-      if (formData.role && formData.role !== 'custom' && roleDefaults[formData.role]) {
-         formData.accessLevels = roleDefaults[formData.role];
+      const roleLabels: Record<string, string> = {
+         suporte: 'Suporte',
+         proprietario: 'Administrador',
+         admin: 'Administrador',
+         editor: 'Editor (Conteúdo)',
+         atendimento: 'Atendimento/CRM',
+         visualizador: 'Visualizador',
+         custom: 'Personalizado',
+      };
+
+      const payloadToSave = JSON.parse(JSON.stringify(formData));
+      if (payloadToSave.role && payloadToSave.role !== 'custom' && roleDefaults[payloadToSave.role]) {
+         payloadToSave.accessLevels = roleDefaults[payloadToSave.role];
+      }
+      if (payloadToSave.role && roleLabels[payloadToSave.role]) {
+         payloadToSave.roleLabel = roleLabels[payloadToSave.role];
       }
 
-      if (editingId) {
-         const payload = JSON.parse(JSON.stringify(formData));
-         await adminSave('admin_users', editingId, payload);
-      } else {
-         const payload = JSON.parse(JSON.stringify(formData));
-         await adminSave('admin_users', null, { ...payload, createdAt: new Date().toISOString() });
+      const saveRes = editingId
+         ? await adminSave('admin_users', editingId, payloadToSave)
+         : await adminSave('admin_users', null, { ...payloadToSave, createdAt: new Date().toISOString() });
+
+      if (!saveRes?.success) {
+         alert(`Erro ao salvar usuário: ${saveRes?.error || 'Falha de comunicação com o banco de dados.'}`);
+         return;
       }
+
       setOpenDrawer(false);
       setEditingId(null);
       setFormData({ name: '', email: '', password: '', role: 'custom', accessLevels: [] });
       fetchUsers();
-    } catch(e) {
+    } catch(e: any) {
       console.error(e);
-      alert("Erro ao salvar usuário.");
+      alert(`Erro ao salvar usuário: ${e?.message || 'Tente novamente.'}`);
     }
   };
 
@@ -319,10 +333,30 @@ export function AdminAcessosConfig({ onBack }: { onBack: () => void }) {
     { id: 'paginas', label: 'Páginas' }
   ];
 
-  const currentUsername = sessionStorage.getItem("adminUsername");
-  const isGlobalAdmin = currentUsername === "orabolasdigital" || currentUsername === "suporte";
-  const sessionUser = users.find(u => u.email === currentUsername || u.name === currentUsername);
-  const hasConfig = isGlobalAdmin || sessionUser?.accessLevels?.includes('configuracoes');
+  const normalizeLoginKey = (val?: string | null) =>
+    String(val || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+
+  const currentUsername = sessionStorage.getItem("adminUsername") || sessionStorage.getItem("adminDisplayName") || "";
+  const normalizedCurrent = normalizeLoginKey(currentUsername);
+  const isGlobalAdmin =
+    normalizedCurrent === "orabolasdigital" ||
+    normalizedCurrent === "suporte" ||
+    normalizedCurrent === "sergio" ||
+    normalizedCurrent === "evaldo" ||
+    normalizedCurrent === "ewaldo";
+  const sessionUser = users.find(
+    (u) => normalizeLoginKey(u.email) === normalizedCurrent || normalizeLoginKey(u.name) === normalizedCurrent
+  );
+  const hasConfig =
+    isGlobalAdmin ||
+    sessionUser?.role === 'admin' ||
+    sessionUser?.role === 'suporte' ||
+    sessionUser?.role === 'proprietario' ||
+    sessionUser?.accessLevels?.includes('configuracoes');
 
   return (
     <div className="bg-[#050505] min-h-screen flex flex-col h-full w-full">

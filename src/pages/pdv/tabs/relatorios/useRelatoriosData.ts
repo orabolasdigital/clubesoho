@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { collection, query, getDocs, limit } from 'firebase/firestore';
+import { collection, query, getDocs, limit } from "../../../../lib/pdvDb";
 import { db } from '../../../../lib/firebase';
 import { parseDateAny } from '../../../../utils/dateUtils';
 import { 

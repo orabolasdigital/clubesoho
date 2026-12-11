@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, getDocs, doc, setDoc, deleteDoc } from 'firebase/firestore';
+import { collection, query, getDocs, doc, setDoc, deleteDoc } from "../../lib/pdvDb";
 import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../../lib/firebase';
 import { CaretLeft, Plus, Trash, PencilSimple, Image as ImageIcon, X, CalendarBlank, UploadSimple, CopySimple, ArrowsClockwise } from '@phosphor-icons/react';

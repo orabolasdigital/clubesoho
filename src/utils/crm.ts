@@ -1,5 +1,5 @@
 import { db } from '../lib/firebase';
-import { collection, query, getDocs, doc, setDoc, updateDoc, addDoc, serverTimestamp, where, limit } from 'firebase/firestore';
+import { collection, query, getDocs, doc, setDoc, updateDoc, addDoc, serverTimestamp, where, limit } from "../lib/pdvDb";
 import { isBlockedEmail, isBlockedPhone, isBlockedCPF, isBlockedName } from './formValidation';
 
 export interface CRMContact {

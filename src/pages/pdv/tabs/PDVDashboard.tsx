@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Target, Wallet, TrendUp, Receipt, Users, Monitor, UserPlus, Star, CaretUp, CaretDown, CheckCircle, Warning, Clock, Ticket, BeerBottle, Money, Tag, MagnifyingGlass, X, WhatsappLogo, Phone, Envelope, Printer, Article, UserCircle, Package, ArrowLeft, ArrowRight, CaretLeft, CaretRight, Calendar, CalendarBlank } from '@phosphor-icons/react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc } from "../../../lib/pdvDb";
 import { db } from '../../../lib/firebase';
 import { useDashboardData } from './dashboard/useDashboardData';
 import { PDVHistoricoMetricas } from './dashboard/PDVHistoricoMetricas';
@@ -123,7 +123,7 @@ export function PDVDashboard({ caixaAberto, horaAbertura, eventoCaixa, setActive
   const handleOpenClientProfile = async (c: any) => {
     setLoadingContact(true);
     try {
-      const { collection, query, where, getDocs, limit, doc, getDoc } = await import('firebase/firestore');
+      const { collection, query, where, getDocs, limit, doc, getDoc } = await import("../../../lib/pdvDb");
       let contactMatch: any = null;
 
       // 1. Se tiver crmDocId
@@ -206,7 +206,7 @@ export function PDVDashboard({ caixaAberto, horaAbertura, eventoCaixa, setActive
   const handleOpenContactProfile = async (ing: any) => {
     setLoadingContact(true);
     try {
-      const { collection, query, where, getDocs, limit } = await import('firebase/firestore');
+      const { collection, query, where, getDocs, limit } = await import("../../../lib/pdvDb");
       const termName = (ing.clienteNome || '').trim();
       const termEmail = (ing.clienteEmail || ing.email || '').trim().toLowerCase();
       const termPhone = (ing.clienteWhatsapp || ing.whatsapp || ing.telefone || '').replace(/\D/g, '');

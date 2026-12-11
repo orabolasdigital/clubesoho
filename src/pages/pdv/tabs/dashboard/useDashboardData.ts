@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { getDocs, query, collection, doc, getDoc, updateDoc, where, limit } from 'firebase/firestore';
+import { getDocs, query, collection, doc, getDoc, updateDoc, where, limit } from "../../../../lib/pdvDb";
 import { db } from '../../../../lib/firebase';
 import { isAndersonProprietario } from '../../../../utils/crm';
 import { 

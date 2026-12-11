@@ -365,6 +365,12 @@ button.btn-principal:hover,
   box-shadow: var(--neon-glow-btn-hover) !important;
 }
 
+/* Botões quadrados com bordas arredondadas no Balcão PDV (tipo de entrada, operador, dias) */
+button.pdv-square-btn,
+.pdv-square-btn {
+  border-radius: 14px !important;
+}
+
 /* 12. ESTILO E FORMATO DE BOXES / MODAIS / CARDS ESPECIAIS (SEM SOMBREAMENTO) */
 .card-consent,
 .popup-content,
@@ -1845,6 +1851,18 @@ svg[viewBox="0 0 24 24"][fill="none"]:not(.recharts-surface):not(.no-icon-grad):
 
 svg[viewBox="0 0 24 24"]:not(.lucide):not([fill="none"]):not(.recharts-surface):not(.no-icon-grad):not([data-icon-keep="true"]) {
   fill: url(#rg-global-icon-grad-24) !important;
+}
+
+/* Ícones dentro de botões coloridos principais devem ser sempre brancos para contraste */
+:is(button, a):is([class~="bg-[#d10a0a]"], [class~="!bg-[#d10a0a]"], [class~="bg-[#EC222C]"], [class~="bg-red-600"], .btn-rg) svg[viewBox="0 0 256 256"]:not(.recharts-surface),
+:is(button, a):is([class~="bg-[#d10a0a]"], [class~="!bg-[#d10a0a]"], [class~="bg-[#EC222C]"], [class~="bg-red-600"], .btn-rg) svg[viewBox="0 0 256 256"]:not(.recharts-surface) :is(path, circle, rect, polygon, polyline) {
+  fill: #ffffff !important;
+  color: #ffffff !important;
+}
+
+:is(button, a):is([class~="bg-[#d10a0a]"], [class~="!bg-[#d10a0a]"], [class~="bg-[#EC222C]"], [class~="bg-red-600"], .btn-rg) :is(svg.lucide, svg[viewBox="0 0 24 24"][fill="none"]):not(.recharts-surface) :is(path, circle, rect, polygon, polyline, line) {
+  stroke: #ffffff !important;
+  fill: none !important;
 }
 
 /* ==========================================================================

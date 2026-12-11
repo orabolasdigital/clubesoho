@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from "../../lib/pdvDb";
 import { db } from '../../lib/firebase';
 import { adminList, adminSave } from '../../utils/adminApi';
 import { OFFICIAL_MASSAGES, OfficialMassageItem } from '../../data/officialSchedule';

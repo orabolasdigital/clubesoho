@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { PDVEspelhamento } from './tabs/PDVEspelhamento';
 import { MonitorPlay } from '@phosphor-icons/react';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot } from "../../lib/pdvDb";
 import { db } from '../../lib/firebase';
 
 function ClockTime() {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Wallet, VideoCamera, Handshake, Star, Warning, LockKeyOpen, LockKey, CalendarBlank, MagnifyingGlass, ArrowLeft, ArrowRight, CheckCircle, FloppyDisk, DownloadSimple, Article, Phone, House, UsersThree, Clock, Plus, Trash, CreditCard, CurrencyDollar, UserPlus } from '@phosphor-icons/react';
-import { collection, query, getDocs, doc, setDoc, addDoc, where, limit, onSnapshot, writeBatch } from 'firebase/firestore';
+import { collection, query, getDocs, doc, setDoc, addDoc, where, limit, onSnapshot, writeBatch } from "../../../lib/pdvDb";
 import { db } from '../../../lib/firebase';
 import { generateFechamentoPDF, generateFechamentoExcel } from '../../../lib/fechamentoExport';
 import { registrarAuditoria } from '../utils/auditoria';
@@ -170,6 +170,8 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
   const [filterLowStockOnly, setFilterLowStockOnly] = useState(true);
   const [searchStockTerm, setSearchStockTerm] = useState('');
   const [globalCaixa, setGlobalCaixa] = useState<any>(null);
+  const [isOpeningCaixa, setIsOpeningCaixa] = useState(false);
+  const [caixaFeedbackError, setCaixaFeedbackError] = useState<string | null>(null);
 
   // STATES EXCLUSIVOS DO MODO LOCAÇÃO DO ESPAÇO
   const [tipoTurno, setTipoTurno] = useState<'evento' | 'locacao'>('evento');
@@ -340,7 +342,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
   };
 
   useEffect(() => {
-     import('firebase/firestore').then(({ doc, onSnapshot }) => {
+     import("../../../lib/pdvDb").then(({ doc, onSnapshot }) => {
         const unsub = onSnapshot(doc(db, "admin_config", "pdv_caixa_atual"), (snap) => {
            if (snap.exists() && snap.data().aberto) {
               setGlobalCaixa(snap.data());
@@ -529,7 +531,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
   useEffect(() => {
     (async () => {
       try {
-        const { doc, getDoc } = await import('firebase/firestore');
+        const { doc, getDoc } = await import("../../../lib/pdvDb");
         const snap = await getDoc(doc(db, 'site-content', 'location'));
         if (snap.exists()) {
           const data = snap.data();
@@ -748,7 +750,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
 
     // Verificar se há comandas abertas de turnos anteriores
     try {
-      const { collection, getDocs, query, where } = await import('firebase/firestore');
+      const { collection, getDocs, query, where } = await import("../../../lib/pdvDb");
       const qComandas = query(collection(db, 'comandas'), where('status', '==', 'aberta'));
       const snapComandas = await getDocs(qComandas);
       if (!snapComandas.empty) {
@@ -760,7 +762,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
         const msg = `Atenção: Existem comanda(s) em aberto no sistema:\n\n${detalhesAbertas}\n\nDeseja cancelar estas comandas pendentes automaticamente para poder abrir o caixa agora? Clique em OK para cancelar e abrir, ou Cancelar para ir conferir.`;
         const limparAuto = window.confirm(msg);
         if (limparAuto) {
-          const { writeBatch: wbClean } = await import('firebase/firestore');
+          const { writeBatch: wbClean } = await import("../../../lib/pdvDb");
           const batchClean = wbClean(db);
           snapComandas.docs.forEach(d => batchClean.delete(d.ref));
           await batchClean.commit();
@@ -786,7 +788,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
         .map(d => ({ id: d.id, ...d.data() as any }))
         .filter(a => a.categoria === 'Armário' && a.status === 'livre');
 
-      const { doc, setDoc, updateDoc, writeBatch } = await import('firebase/firestore');
+      const { doc, setDoc, updateDoc, writeBatch } = await import("../../../lib/pdvDb");
       const batch = writeBatch(db);
 
       const participantesAlocados: any[] = [];
@@ -894,7 +896,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
       await setDoc(doc(db, 'admin_config', 'pdv_caixa_atual'), {
         aberto: true,
         isLocacao: true,
-        horaAbertura: new Date(),
+        horaAbertura: new Date().toISOString(),
         funcionario: funcionario,
         valorInicial: valTroco,
         evento: eventoObj
@@ -939,35 +941,38 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
     if (tipoTurno === 'locacao') {
       return handleAbrirCaixaLocacao();
     }
+    setCaixaFeedbackError(null);
     if (!funcionario || funcionario === 'novo') {
-      alert("Selecione o funcionário responsável pela abertura.");
+      setCaixaFeedbackError("Selecione o responsável pela abertura do caixa.");
       return;
     }
     if (!eventoSelecionado) {
-      alert("Selecione o evento do dia para abrir o caixa.");
+      setCaixaFeedbackError("Selecione o evento do dia para abrir o caixa.");
       return;
     }
     if (!dataEdicaoEvento) {
-      alert("Selecione a data/edição do evento antes de abrir o caixa.");
+      setCaixaFeedbackError("Selecione a data/edição do evento antes de abrir o caixa.");
       return;
     }
     const val = parseFloat(valorInicial || '0');
     if (isNaN(val)) {
-       alert("Valor inválido");
+       setCaixaFeedbackError("Valor inicial inválido.");
        return;
     }
 
     const evt = eventos.find((e: any) => e.id === eventoSelecionado);
 
     if (globalCaixa?.aberto) {
-      alert("O caixa deste evento já está aberto no sistema!");
       const cleanTitle = cleanEventTitle(evt?.title || '');
       onAbrirCaixa(Number(globalCaixa.valorInicial || 0), globalCaixa.funcionario || funcionario, globalCaixa.evento || { ...evt, title: cleanTitle, edicaoTag: tagEdicaoSelecionada || '', date: dataEdicaoEvento || dataAberturaBase });
       return;
     }
 
+    setIsOpeningCaixa(true);
     try {
-      const { collection, getDocs, query, where } = await import('firebase/firestore');
+
+    try {
+      const { collection, getDocs, query, where } = await import("../../../lib/pdvDb");
       const qComandas = query(collection(db, 'comandas'), where('status', '==', 'aberta'));
       const snapComandas = await getDocs(qComandas);
       if (!snapComandas.empty) {
@@ -992,7 +997,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
     }
 
     // SALVAR ESTOQUES DE FORMA AUTOMÁTICA
-    const { doc, updateDoc } = await import('firebase/firestore');
+    const { doc, updateDoc } = await import("../../../lib/pdvDb");
     for (const p of produtosDB) {
        const inp = document.getElementById(`est-${p.id}`) as HTMLInputElement;
        if (inp) {
@@ -1137,25 +1142,28 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
        date: dataEdicaoEvento || dataAberturaBase
     };
     
+    const horaAberturaIso = new Date().toISOString();
     // REGISTRAR NO BANCO QUE O CAIXA ESTÁ ABERTO
     try {
-        const { doc, setDoc } = await import('firebase/firestore');
+        const { doc, setDoc } = await import("../../../lib/pdvDb");
         await setDoc(doc(db, 'admin_config', 'pdv_caixa_atual'), {
            aberto: true,
-           horaAbertura: new Date(),
+           horaAbertura: horaAberturaIso,
            funcionario: funcionario,
            evento: eventoParaSalvar,
            valorInicial: val
         });
         setGlobalCaixa({
            aberto: true,
-           horaAbertura: new Date().toISOString(),
+           horaAbertura: horaAberturaIso,
            funcionario: funcionario,
            evento: eventoParaSalvar,
            valorInicial: val
         });
-    } catch(errCaixa) {
+    } catch(errCaixa: any) {
         console.error("Erro ao registrar abertura global do caixa:", errCaixa);
+        setCaixaFeedbackError(errCaixa?.message || "Erro ao sincronizar abertura do caixa com o banco de dados. Tente novamente.");
+        return;
     }
 
     // LOG ABERTURA DE CAIXA NA AUDITORIA
@@ -1165,19 +1173,22 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
             edicaoTag: tagEdicaoSelecionada || '',
             funcionario: funcionario,
             valorInicial: val,
-            dataAbertura: new Date().toISOString(),
+            dataAbertura: horaAberturaIso,
         }, funcionario);
     } catch(errLog) {
         console.error('[Auditoria] Erro ao registrar abertura de caixa:', errLog);
     }
 
     onAbrirCaixa(val, funcionario, eventoParaSalvar);
+    } finally {
+      setIsOpeningCaixa(false);
+    }
   };
 
   const handleUpdateEstoque = async (prodId: string, novoEstoqueVal: number) => {
      setSavingEstoqueId(prodId);
      try {
-        const { doc, updateDoc } = await import('firebase/firestore');
+        const { doc, updateDoc } = await import("../../../lib/pdvDb");
         await updateDoc(doc(db, 'pdv_produtos', prodId), { estoqueAtual: Number(novoEstoqueVal) });
         setProdutosDB(prev => prev.map(p => p.id === prodId ? { ...p, estoqueAtual: Number(novoEstoqueVal) } : p));
      } catch (err) {
@@ -1439,8 +1450,9 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
                           return (
                             <button 
                                key={f.id}
+                               type="button"
                                onClick={() => setFuncionario(mNome)}
-                               className={`border p-4 rounded font-oswald uppercase tracking-widest transition-all text-sm flex flex-col items-center justify-center gap-2 ${funcionario === mNome ? 'border-[#d10a0a] bg-[#d10a0a]/15 text-[#d10a0a] font-bold shadow-[0_0_15px_rgba(242,34,136,0.1)]' : (isLight ? 'border-2 border-[#d10a0a]/30 text-slate-800 bg-white hover:bg-indigo-50/50 hover:border-[#d10a0a]' : 'border-white/10 text-white bg-black/45 hover:bg-white/5 hover:border-gray-500')}`}
+                               className={`pdv-square-btn no-neon border-2 p-4 rounded-xl font-oswald uppercase tracking-widest transition-all text-sm flex flex-col items-center justify-center gap-2 cursor-pointer ${funcionario === mNome ? 'border-[#d10a0a] bg-[#d10a0a]/20 text-white font-bold shadow-[0_0_15px_rgba(236,34,44,0.28)]' : (isLight ? 'border-[#d10a0a]/30 text-slate-800 bg-white hover:bg-rose-50/50 hover:border-[#d10a0a]' : 'border-white/15 text-white bg-black/50 hover:bg-white/5 hover:border-[#d10a0a]/60')}`}
                             >
                                <span>{mNome}</span>
                             </button>
@@ -1500,19 +1512,21 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
 
                            <div className="mb-6">
                               <label className="block font-oswald uppercase tracking-widest text-xs text-gray-400 mb-2">Filtrar por dia da semana</label>
-                              <div className="grid grid-cols-5 gap-2 mb-6">
+                              <div className="grid grid-cols-7 gap-2 mb-6">
                                  {[
+                                   { id: 0, label: 'Dom' },
+                                   { id: 1, label: 'Seg' },
+                                   { id: 2, label: 'Ter' },
                                    { id: 3, label: 'Qua' },
                                    { id: 4, label: 'Qui' },
                                    { id: 5, label: 'Sex' },
-                                   { id: 6, label: 'Sáb' },
-                                   { id: 0, label: 'Dom' }
+                                   { id: 6, label: 'Sáb' }
                                  ].map(d => (
                                     <button
                                        key={d.id}
                                        type="button"
                                        onClick={() => { setDiaSemanaSelecionado(d.id); }}
-                                       className={`p-2 rounded border font-oswald uppercase tracking-widest text-xs transition-colors ${diaSemanaSelecionado === d.id ? 'bg-[#d10a0a] text-white border-[#d10a0a] font-bold' : (isLight ? 'bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400' : 'bg-[#0a0a0a] text-white border-white/10 hover:border-gray-400')}`}
+                                       className={`pdv-square-btn no-neon p-2 rounded-xl border font-oswald uppercase tracking-widest text-xs transition-colors cursor-pointer ${diaSemanaSelecionado === d.id ? 'bg-[#d10a0a] text-white border-[#d10a0a] font-bold' : (isLight ? 'bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400' : 'bg-[#0a0a0a] text-white border-white/15 hover:border-gray-400')}`}
                                     >
                                        {d.label}
                                     </button>
@@ -1537,7 +1551,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
                                           key={evt.id} 
                                           type="button"
                                           onClick={() => handleSelectEventoCard(evt)}
-                                          className={`p-3.5 rounded-lg flex items-center justify-between transition-all text-left relative cursor-pointer ${
+                                          className={`pdv-square-btn no-neon p-3.5 rounded-xl flex items-center justify-between transition-all text-left relative cursor-pointer ${
                                              hasHighlightBorder
                                                 ? 'border-2 border-[#d10a0a] bg-[#0a0a0a] text-white shadow-md'
                                                 : 'border border-white/10 bg-[#0a0a0a] text-white hover:border-white/30 hover:bg-white/5'
@@ -1595,7 +1609,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
                                                    key={d}
                                                    type="button"
                                                    onClick={() => handleSelectDataEdicao(d)}
-                                                   className={`p-3 rounded-lg border text-center transition-all flex flex-col items-center justify-center cursor-pointer ${
+                                                   className={`pdv-square-btn no-neon p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-center cursor-pointer ${
                                                       isSelected
                                                          ? 'bg-[#d10a0a] text-white border-[#d10a0a] font-black shadow-md'
                                                          : isToday
@@ -2443,18 +2457,27 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
                               </table>
                            </div>
 
+                           {caixaFeedbackError && (
+                              <div className="mt-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/50 text-red-300 text-xs font-barlow font-semibold">
+                                 ⚠️ {caixaFeedbackError}
+                              </div>
+                           )}
+
                            <div className="flex justify-between gap-3 mt-8 border-t border-white/10 pt-4">
                               <button
+                                 type="button"
                                  onClick={() => setStepAbertura('valor_inicial')}
                                  className={`font-oswald font-bold uppercase tracking-widest text-sm px-6 py-3 rounded transition-all flex items-center gap-2 border ${isLight ? "bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200" : "bg-white/10 text-white hover:bg-white/20 border-transparent"}`}
                               >
                                  <ArrowLeft size={16} /> Voltar
                               </button>
                               <button 
+                                type="button"
+                                disabled={isOpeningCaixa}
                                 onClick={handleConfirmaAbertura}
-                                className="bg-[#d10a0a] hover:bg-[#b00808] text-white font-oswald font-bold text-base uppercase px-8 py-3 rounded transition-colors flex items-center gap-3 shadow-md cursor-pointer"
+                                className="bg-[#d10a0a] hover:bg-[#b00808] disabled:opacity-60 text-white font-oswald font-bold text-base uppercase px-8 py-3 rounded transition-colors flex items-center gap-3 shadow-md cursor-pointer"
                               >
-                                <Wallet size={18} /> Abrir Caixa com Sucesso
+                                <Wallet size={18} /> {isOpeningCaixa ? 'Abrindo Caixa...' : 'Abrir Caixa com Sucesso'}
                               </button>
                            </div>
                   </div>
@@ -2868,7 +2891,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
                            return;
                         }
                         try {
-                           const { doc, setDoc, getDocs, collection, query, where, updateDoc } = await import('firebase/firestore');
+                           const { doc, setDoc, getDocs, collection, query, where, updateDoc } = await import("../../../lib/pdvDb");
                            const dataFechamentoIso = new Date().toISOString();
 
                            // 1. Fechar todas as comandas pendentes como Crédito

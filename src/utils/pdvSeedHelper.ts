@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from "../lib/pdvDb";
 import { db } from '../lib/firebase';
 import { DEFAULT_MENU_DATA } from '../data/defaultMenu';
 import { adminGet, adminList, adminSave } from './adminApi';

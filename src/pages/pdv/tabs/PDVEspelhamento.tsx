@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { doc, onSnapshot, collection, query, where, getDocs } from 'firebase/firestore';
+import { doc, onSnapshot, collection, query, where, getDocs } from "../../../lib/pdvDb";
 import { db } from '../../../lib/firebase';
 import { Receipt, CheckCircle, Ticket, MonitorPlay, Users, Lockers, Bank, Money, CurrencyDollar, CreditCard } from '@phosphor-icons/react';
 import { BRAND_LOGOS } from '../../../data/assets';

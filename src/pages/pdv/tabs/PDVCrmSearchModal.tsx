@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { X, MagnifyingGlass, User, WhatsappLogo, EnvelopeSimple, IdentificationCard, Ticket, Storefront, Globe, Star, Tag, Cake, Crown, Percent, Target, ArrowsLeftRight, CheckCircle, Warning, UserCheck } from '@phosphor-icons/react';
-import { collection, query, where, getDocs, getDoc, setDoc, doc, updateDoc, addDoc, arrayUnion, writeBatch } from 'firebase/firestore';
+import { collection, query, where, getDocs, getDoc, setDoc, doc, updateDoc, addDoc, arrayUnion, writeBatch } from "../../../lib/pdvDb";
 import { db } from '../../../lib/firebase';
 import { ValidatedInput } from '../../../components/ValidatedInput';
 import { validateName, validateSobrenome, validatePhone, formatPhone, validateEmail, validateCPF, formatName, formatCPF } from '../../../lib/validations';
 import { arePhonesEquivalent, areCpfsEquivalent, areEmailsEquivalent, areNamesEquivalent, isAndersonProprietario, isStaffOrBlockedAdminContact, isVipVitalicio } from '../../../utils/crm';
-import { getActiveReplayVip, isReplayUsableToday, getSaoPauloDayOfWeek, getSaoPauloHour, isReplayQualifyingDay } from '../../../utils/promocoes';
+import { getSaoPauloDayOfWeek, getSaoPauloHour } from '../../../utils/promocoes';
 
 const checkIsVoucherExpired = (validityStr: string | undefined): boolean => {
   if (!validityStr || validityStr.trim() === '') return false;
@@ -110,7 +110,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
     }
   }, [eventoCaixa]);
   const [subTipoVip, setSubTipoVip] = useState('convidado');
-  const [subTipoPromo, setSubTipoPromo] = useState('DESAFIO');
+  const [subTipoPromo, setSubTipoPromo] = useState('PRIMEIRA HORA');
   const [codigoSite, setCodigoSite] = useState('');
   const [dataNasc, setDataNasc] = useState('');
   const [dbPromos, setDbPromos] = useState<any[]>([]);
@@ -772,17 +772,22 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
     }
     
     if (tipoIngresso === 'promo') {
-       const cleanSub = (subTipoPromo || '').toUpperCase();
-       const matchedPromo = (dbPromos || []).find((p: any) => (p.nome || '').toUpperCase() === cleanSub);
+       const cleanSub = (subTipoPromo || '').toUpperCase().trim();
+       const matchedPromo = (dbPromos || []).find((p: any) => (p.nome || '').toUpperCase().trim() === cleanSub);
        if (matchedPromo && matchedPromo.valor !== undefined && matchedPromo.valor >= 0) {
           return Number(matchedPromo.valor);
        }
-       if (cleanSub === 'REPLAY') return 0;
-       if (cleanSub === 'NOVATOS') return 45;
-       if (cleanSub === 'FIRST TIME' || cleanSub === '1ª HORA' || cleanSub === '1A_HORA') return 35;
-       if (cleanSub === 'UPGRADE BOY' || cleanSub === 'DESAFIO DA NOITE' || cleanSub === 'DESAFIO' || cleanSub === 'INTERATIVO') return 0;
-       if (cleanSub === 'VIP NIVER' || cleanSub === 'SEMANADA' || cleanSub === 'JUNTE E GANHE' || cleanSub === 'TOP MEMBRO') return 0;
-       if (subTipoPromo === 'fidelidade') return 35;
+       if (cleanSub === 'PRIMEIRA HORA' || cleanSub === '1ª HORA' || cleanSub === '1A_HORA') return 35;
+       if (
+         cleanSub === 'VIP ANIVERSÁRIO' ||
+         cleanSub === 'VIP ANIVERSARIO' ||
+         cleanSub === 'VIP NIVER' ||
+         cleanSub === 'JUNTE E GANHE' ||
+         cleanSub === 'TOP MEMBROS' ||
+         cleanSub === 'TOP MEMBRO'
+       ) {
+          return 0;
+       }
        return configuredDoor !== null ? configuredDoor : defaultDoor;
     }
     
@@ -1087,51 +1092,60 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
     const formattedEmail = email.trim().toLowerCase();
     const formattedCpf = docType === 'cpf' ? (formatCPF(cpf.trim()) || cpf.trim()) : cpf.trim();
 
-    const newLeadRef = doc(collection(db, 'leads'));
-    const cliData = {
-       name: fullName,
-       whatsapp: formattedPhone,
-       email: formattedEmail,
-       cpf: formattedCpf,
-       documento: formattedCpf,
-       docType,
-       tags: ['BALCAO'],
-       createdAt: new Date().toISOString(),
-       source: 'PDV'
-    };
-    await setDoc(newLeadRef, cliData);
-
     try {
-      const { addOrUpdateCRMContact } = await import('../../../utils/crm');
-      await addOrUpdateCRMContact(
-        {
-          nome: formattedNome,
-          sobrenome: formattedSobrenome,
-          whatsapp: formattedPhone,
-          email: formattedEmail,
-          documento: formattedCpf,
-          tags: ['BALCAO']
-        },
-        'PDV',
-        'Cadastro rápido efetuado no caixa do PDV.'
-      );
-    } catch (err) {
-      console.error("Erro ao sincronizar cadastro PDV com CRM:", err);
+      const newLeadRef = doc(collection(db, 'leads'));
+      const cliData = {
+         name: fullName,
+         whatsapp: formattedPhone,
+         email: formattedEmail,
+         cpf: formattedCpf,
+         documento: formattedCpf,
+         docType,
+         tags: ['BALCAO'],
+         createdAt: new Date().toISOString(),
+         source: 'PDV'
+      };
+      await setDoc(newLeadRef, cliData);
+
+      let crmDocId = newLeadRef.id;
+      try {
+        const { addOrUpdateCRMContact } = await import('../../../utils/crm');
+        const crmCreated = await addOrUpdateCRMContact(
+          {
+            nome: formattedNome,
+            sobrenome: formattedSobrenome,
+            whatsapp: formattedPhone,
+            email: formattedEmail,
+            documento: formattedCpf,
+            tags: ['BALCAO']
+          },
+          'PDV',
+          'Cadastro rápido efetuado no caixa do PDV.'
+        );
+        if (crmCreated?.id) crmDocId = crmCreated.id;
+      } catch (err) {
+        console.error("Erro ao sincronizar cadastro PDV com CRM:", err);
+      }
+
+      setSelectedClient({ id: crmDocId, ...cliData, source: crmDocId !== newLeadRef.id ? 'crm_contatos' : 'leads' });
+      setIsNewlyCreatedClient(true);
+      setClientVisitsCount(0);
+      setClientVisits90Days(0);
+      setHasStarVisits(false);
+      setFormErrors({});
+      setDuplicateClientMatch(null);
+      setConflictModalMatch(null);
+      if (isVipVitalicio({ nome: formattedNome, sobrenome: formattedSobrenome, email: formattedEmail, whatsapp: formattedPhone, cpf: formattedCpf })) {
+        setTipoIngresso('vip');
+        setSubTipoVip('vitalicio');
+      }
+      setView('ingresso');
+    } catch (err: any) {
+      console.error("Erro ao cadastrar novo cliente no PDV:", err);
+      setFormErrors({
+        general: `Não foi possível salvar o novo cadastro no Firestore: ${err?.message || 'Tente novamente.'}`
+      });
     }
-    
-    setSelectedClient({ id: newLeadRef.id, ...cliData });
-    setIsNewlyCreatedClient(true);
-    setClientVisitsCount(0);
-    setClientVisits90Days(0);
-    setHasStarVisits(false);
-    setFormErrors({});
-    setDuplicateClientMatch(null);
-    setConflictModalMatch(null);
-    if (isVipVitalicio({ nome: formattedNome, sobrenome: formattedSobrenome, email: formattedEmail, whatsapp: formattedPhone, cpf: formattedCpf })) {
-      setTipoIngresso('vip');
-      setSubTipoVip('vitalicio');
-    }
-    setView('ingresso');
   };
 
   const handleConfirmClient = async (e: any) => {
@@ -1152,9 +1166,9 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
     const hasEmail = !!email.trim();
     const hasCpf = !!cpf.trim();
 
-    if (!hasPhone && !hasCpf) {
+    if (!hasPhone && !hasEmail && !hasCpf) {
       setFormErrors({
-        general: "É expressamente obrigatório informar o WhatsApp ou o CPF do cliente para poder avançar e abrir a comanda."
+        general: "É expressamente obrigatório informar ao menos WhatsApp, E-mail ou CPF do cliente para poder avançar e abrir a comanda."
       });
       return;
     }
@@ -1459,41 +1473,19 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
      }
      
      if (tipoIngresso === 'promo') {
-         const cleanSub = (subTipoPromo || '').toUpperCase();
+         const cleanSub = (subTipoPromo || '').toUpperCase().trim();
          const dayOfWeek = getSaoPauloDayOfWeek();
          const curHour = getSaoPauloHour();
 
-         if (cleanSub === 'REPLAY') {
-            const activeReplay = getActiveReplayVip(selectedClient);
-            if (!activeReplay) {
-              alert('Este cliente não possui VIP Replay ativo no cadastro (válido apenas após compra de Sexta, Sábado ou Domingo para a próxima Segunda-feira).');
-              return;
-            }
-            if (!isReplayUsableToday(activeReplay)) {
-              alert(`O VIP Replay deste cliente é válido exclusivamente na Segunda-feira (${activeReplay.validade}).`);
-              return;
-            }
-         } else if (cleanSub === 'FIRST TIME' || cleanSub === '1ª HORA' || cleanSub === '1A_HORA' || cleanSub === 'FIDELIDADE') {
-            const isSun = dayOfWeek === 0 || eventoCaixa?.date?.includes('Domingo');
-            const isMon = dayOfWeek === 1 || eventoCaixa?.date?.includes('Segunda');
-
-            if (!isSun && !isMon) {
-              alert('Promoção First Time (R$ 35) disponível apenas aos Domingos e Segundas-feiras, das 16h às 18h.');
+         if (cleanSub === 'PRIMEIRA HORA' || cleanSub === '1ª HORA' || cleanSub === '1A_HORA') {
+            const isSegAQui = [1, 2, 3, 4].includes(dayOfWeek);
+            if (!isSegAQui) {
+              alert('Promoção Primeira Hora (R$ 35) disponível apenas de Segunda a Quinta-feira, das 16h às 18h.');
               return;
             }
             if (curHour < 16 || curHour >= 18) {
-              alert('Promoção First Time (R$ 35) válida apenas das 16h às 18h (2 horas de duração).');
+              alert('Promoção Primeira Hora (R$ 35) válida apenas das 16h às 18h.');
               return;
-            }
-         } else if (cleanSub === 'NOVATOS') {
-            const isFriOrSat = dayOfWeek === 5 || dayOfWeek === 6 || eventoCaixa?.date?.includes('Sexta') || eventoCaixa?.date?.includes('Sábado');
-            if (!isFriOrSat) {
-               alert('Promoção Novatos (R$ 45) disponível apenas às Sextas-feiras e Sábados.');
-               return;
-            }
-            if (selectedClient && !isNewlyCreatedClient) {
-               alert('A promoção Novatos (R$ 45) é exclusiva para quem NÃO possui cadastro prévio nem pelo site e nem no balcão PDV (primeiro cadastro).');
-               return;
             }
          }
      }
@@ -1741,7 +1733,10 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
     const capBase = Number(eventoCaixa?.capacidadeBase || eventoCaixa?.locacaoData?.capacidadeBase || 6);
     const isParticipanteExtra = isLocacao && (openLocacaoCount >= capBase);
 
-    const isAniversarianteVal = (tipoIngresso === 'promo' && subTipoPromo?.toLowerCase().includes('aniversar')) || (tipoIngresso === 'vip' && subTipoVip === 'aniversariante');
+    const isAniversarianteVal =
+      (tipoIngresso === 'promo' &&
+        (subTipoPromo?.toLowerCase().includes('anivers') || subTipoPromo?.toLowerCase().includes('niver'))) ||
+      (tipoIngresso === 'vip' && subTipoVip === 'aniversariante');
     const isVipVal = tipoIngresso === 'vip' || tipoIngresso.includes('cortesia') || subTipoVip?.toLowerCase().includes('cortesia');
     const isAntecipadoVal = tipoIngresso === 'site' || !!codigoSite;
     const isPromoVal = tipoIngresso === 'promo';
@@ -1910,29 +1905,6 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
        });
     }
 
-    // Se o cliente utilizou o VIP da Promoção REPLAY na segunda-feira, dar baixa imediata no cadastro
-    if (tipoIngresso === 'promo' && (subTipoPromo || '').toUpperCase() === 'REPLAY' && clienteId && clienteId.length > 5 && selectedClient?.source === 'crm_contatos') {
-       const activeReplayUsed = getActiveReplayVip(selectedClient);
-       if (activeReplayUsed) {
-          const usedAtISO = new Date().toISOString();
-          const updatedReplayVouchers = (selectedClient.vouchers || []).map((v: any) => {
-             if (v?.promoId === 'promo_replay' && v?.validMondayYMD === activeReplayUsed.validMondayYMD) {
-                return { ...v, status: 'Utilizado', usedAt: usedAtISO };
-             }
-             return v;
-          });
-          batch.update(doc(db, 'crm_contatos', clienteId), {
-             replayVip: { ...activeReplayUsed, status: 'Utilizado', usedAt: usedAtISO },
-             vouchers: updatedReplayVouchers,
-             historico: arrayUnion({
-                date: usedAtISO,
-                description: `VIP Replay (${activeReplayUsed.code}) utilizado na entrada de Segunda-feira.`,
-                canal: 'PDV'
-             })
-          });
-       }
-    }
-
     try {
        await batch.commit();
        console.log("Comanda aberta e armários atualizados de forma atômica!");
@@ -1986,30 +1958,6 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
             idempotencyKey: `pdv_cadastro_${comandaRef.id}`
           })
         }).catch(e => console.error("Erro ao disparar fluxo pdv_cadastro:", e));
-      }
-
-      // Promoção REPLAY automática no balcão: cliente cadastrado comprando ingresso pago (balcão ou site) em Sex/Sáb/Dom ganha VIP para a próxima Segunda-feira + e-mail automático
-      const isPaidReplayQualifying =
-        !isLocacao &&
-        !isVitalicio &&
-        (tipoIngresso === 'balcao' || tipoIngresso === 'site' || (tipoIngresso === 'promo' && ['NOVATOS', 'FIRST TIME'].includes((subTipoPromo || '').toUpperCase())));
-
-      const eventDateForReplay = eventoCaixa?.date || new Date();
-      if (isPaidReplayQualifying && isReplayQualifyingDay(eventDateForReplay)) {
-        fetch('/api/pdv/grant-replay', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contactId: selectedClient?.source === 'crm_contatos' ? selectedClient.id : undefined,
-            email: emailToUse || '',
-            phone: clienteWhatsapp,
-            document: clienteCpf,
-            name: clienteNome,
-            eventDate: typeof eventDateForReplay === 'string' ? eventDateForReplay : new Date().toISOString(),
-            eventTitle: eventoCaixa?.title || 'Balcão PDV',
-            canal: tipoIngresso === 'site' ? 'site' : 'balcao'
-          })
-        }).catch(errReplay => console.error("Erro ao processar Promoção Replay no PDV:", errReplay));
       }
 
       // Sincronizar com Google Planilhas via backend (Ingressos - Origem: Balcão)
@@ -2070,9 +2018,14 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                        className="w-full bg-black border border-white/20 p-4 pl-12 text-white font-barlow focus:border-[#d10a0a] outline-none rounded"
                      />
                   </div>
-                  <button type="button" onClick={() => setView('new')} className="bg-[#d10a0a] text-white border border-[#d10a0a] flex items-center justify-center px-4 py-4 rounded hover:bg-[#b00808] transition-colors shadow-lg cursor-pointer" title="Cadastrar Novo Cliente">
-                     <User size={24} />
-                     <span className="ml-1 font-oswald md:font-alfa font-bold font-bold text-xl uppercase leading-none">+</span>
+                  <button
+                    type="button"
+                    onClick={() => setView('new')}
+                    className="pdv-square-btn no-neon bg-[#d10a0a] text-white border border-[#d10a0a] flex items-center justify-center px-4 py-4 rounded-xl hover:bg-[#b00808] transition-colors shadow-lg cursor-pointer"
+                    title="Cadastrar Novo Cliente"
+                  >
+                     <User size={24} weight="bold" color="#ffffff" className="no-icon-grad text-white" data-icon-keep="true" />
+                     <span className="ml-1 font-oswald md:font-alfa font-bold text-xl text-white uppercase leading-none">+</span>
                   </button>
                </div>
 
@@ -2248,9 +2201,9 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                   <button type="button" onClick={() => { setFormErrors({}); setView('search'); }} className="flex-1 bg-white/5 text-white font-oswald uppercase tracking-widest py-3 rounded hover:bg-white/10 transition-colors">Voltar</button>
                   <button 
                     type="submit" 
-                    disabled={isCheckingDuplicates || !nome.trim() || (!whatsapp.replace(/\D/g, '').length && !cpf.replace(/\D/g, '').length)}
+                    disabled={isCheckingDuplicates || !nome.trim() || (!whatsapp.replace(/\D/g, '').length && !email.trim().length && !cpf.trim().length)}
                     className={`flex-1 font-oswald font-bold text-lg uppercase py-3 rounded transition-all flex items-center justify-center gap-2 ${
-                      nome.trim() && (whatsapp.replace(/\D/g, '').length >= 10 || cpf.replace(/\D/g, '').length >= 11 || (docType === 'passaporte' && cpf.trim().length >= 4))
+                      nome.trim() && (whatsapp.replace(/\D/g, '').length >= 10 || email.trim().includes('@') || cpf.replace(/\D/g, '').length >= 11 || (docType === 'passaporte' && cpf.trim().length >= 4))
                         ? 'bg-[#d10a0a] text-white hover:bg-[#b00808] cursor-pointer shadow-[0_0_15px_rgba(209,10,10,0.4)]'
                         : 'bg-white/10 text-gray-500 cursor-not-allowed opacity-50'
                     }`}
@@ -2259,7 +2212,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                   </button>
                </div>
                <p className="text-[11px] text-gray-400 font-barlow italic text-center mt-2">
-                  * É obrigatório informar o Nome e pelo menos WhatsApp ou CPF/Documento para abrir comanda.
+                  * É obrigatório informar Nome, Sobrenome e pelo menos WhatsApp, E-mail ou CPF/Documento para cadastrar.
                </p>
             </form>
           )}
@@ -2418,9 +2371,9 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                   <button type="button" onClick={() => { setFormErrors({}); setView('search'); }} className="flex-1 bg-white/5 text-white font-oswald uppercase tracking-widest py-3 rounded hover:bg-white/10 transition-colors">Voltar</button>
                   <button 
                     type="submit" 
-                    disabled={isCheckingDuplicates || !nome.trim() || (!whatsapp.replace(/\D/g, '').length && !cpf.replace(/\D/g, '').length)}
+                    disabled={isCheckingDuplicates || !nome.trim() || (!whatsapp.replace(/\D/g, '').length && !email.trim().length && !cpf.trim().length)}
                     className={`flex-1 font-oswald font-bold text-lg uppercase py-3 rounded transition-all flex items-center justify-center gap-2 ${
-                      nome.trim() && (whatsapp.replace(/\D/g, '').length >= 10 || cpf.replace(/\D/g, '').length >= 11 || (docType === 'passaporte' && cpf.trim().length >= 4))
+                      nome.trim() && (whatsapp.replace(/\D/g, '').length >= 10 || email.trim().includes('@') || cpf.replace(/\D/g, '').length >= 11 || (docType === 'passaporte' && cpf.trim().length >= 4))
                         ? 'bg-[#d10a0a] text-white hover:bg-[#b00808] cursor-pointer shadow-[0_0_15px_rgba(209,10,10,0.4)]'
                         : 'bg-white/10 text-gray-500 cursor-not-allowed opacity-50'
                     }`}
@@ -2429,7 +2382,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                   </button>
                </div>
                <p className="text-[11px] text-gray-400 font-barlow italic text-center mt-2">
-                  * É obrigatório confirmar o Nome e pelo menos WhatsApp ou CPF para abrir a comanda.
+                  * É obrigatório confirmar o Nome e pelo menos WhatsApp, E-mail ou CPF para abrir a comanda.
                </p>
             </form>
           )}
@@ -2642,65 +2595,6 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                      </div>
                   )}
 
-                 {/* Benefício REPLAY VIP Automático (Vinculado ao Cadastro) */}
-                 {(() => {
-                    const activeReplay = getActiveReplayVip(selectedClient);
-                    if (!activeReplay) return null;
-                    const usableToday = isReplayUsableToday(activeReplay);
-                    const isReplaySelected = tipoIngresso === 'promo' && (subTipoPromo || '').toUpperCase() === 'REPLAY';
-
-                    return (
-                       <div className={`border-2 p-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 my-4 ${
-                          usableToday
-                             ? 'bg-gradient-to-r from-[#1c0912] via-[#110710] to-emerald-950/40 border-[#d10a0a] shadow-[0_0_25px_rgba(209, 10, 10,0.3)]'
-                             : 'bg-gradient-to-r from-[#1a0a00] to-black border-[#d10a0a]/50'
-                       }`}>
-                          <div className="flex items-center gap-3">
-                             <div className="w-12 h-12 rounded-full bg-[#d10a0a]/20 border-2 border-[#d10a0a] flex items-center justify-center text-[#d10a0a] shrink-0 text-2xl">
-                                🔥
-                             </div>
-                             <div>
-                                <div className="flex items-center gap-2 flex-wrap">
-                                   <span className="font-oswald uppercase tracking-wider text-[#d10a0a] font-black text-sm">
-                                      PROMOÇÃO REPLAY • VIP SEGUNDA-FEIRA
-                                   </span>
-                                   <span className={`text-[10px] font-oswald font-black px-2 py-0.5 rounded uppercase tracking-wider ${
-                                      usableToday ? 'bg-emerald-500 text-white' : 'bg-[#d10a0a]/20 text-[#d10a0a] border border-[#d10a0a]/40'
-                                   }`}>
-                                      {usableToday ? 'DISPONÍVEL HOJE' : `VÁLIDO SEGUNDA ${activeReplay.validade}`}
-                                   </span>
-                                </div>
-                                <p className="font-barlow text-gray-200 text-xs mt-1">
-                                   Código <strong className="font-mono text-white">{activeReplay.code}</strong> • Automático no cadastro ({activeReplay.origemEvento || 'Fim de semana'}). Não cumulativo.
-                                </p>
-                             </div>
-                          </div>
-                          {usableToday ? (
-                             <button
-                                type="button"
-                                onClick={() => {
-                                   setTipoIngresso('promo');
-                                   setSubTipoPromo('REPLAY');
-                                   setVoucherValidado(false);
-                                   setInputCodigoVoucher('');
-                                }}
-                                className={`px-4 py-2.5 rounded-lg font-oswald uppercase text-xs font-black tracking-wider transition-all shrink-0 cursor-pointer ${
-                                   isReplaySelected
-                                      ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-[0_0_15px_rgba(16,185,129,0.4)] ring-2 ring-emerald-400'
-                                      : 'bg-[#d10a0a] hover:bg-[#b00808] text-white shadow-md active:scale-95'
-                                }`}
-                             >
-                                {isReplaySelected ? '✓ VIP REPLAY ATIVADO (R$ 0,00)' : 'UTILIZAR VIP REPLAY (R$ 0,00)'}
-                             </button>
-                          ) : (
-                             <div className="px-3 py-1.5 rounded bg-white/5 border border-white/10 text-gray-300 font-oswald uppercase text-[10px] tracking-wider shrink-0">
-                                Agendado p/ {activeReplay.validade}
-                             </div>
-                          )}
-                       </div>
-                    );
-                 })()}
-
                  {/* Benefício VIP - Top 30 Clientes Faturamento (Halloween 31/Outubro) */}
                  {(selectedClient?.isTop30 || selectedClient?.top30Ranking || selectedClient?.vipHalloween31Out || selectedClient?.ingressoVip31Out) && (
                     <div className="bg-gradient-to-r from-purple-950/80 via-[#1a0a2a] to-amber-950/40 border-2 border-amber-500/60 p-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 my-4 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
@@ -2788,7 +2682,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                      <button
                        type="button"
                        onClick={() => setTipoIngresso('balcao')}
-                       className={`p-4 rounded border-2 flex flex-col items-center justify-center gap-2 transition-colors ${tipoIngresso === 'balcao' ? 'bg-[#d10a0a]/20 border-[#d10a0a] text-[#d10a0a]' : 'bg-black border-white/10 text-gray-400 hover:border-white/30 hover:text-white'}`}
+                       className={`pdv-square-btn no-neon aspect-square min-h-[104px] p-4 rounded-xl border-2 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer ${tipoIngresso === 'balcao' ? 'bg-[#d10a0a]/20 border-[#d10a0a] text-[#d10a0a]' : 'bg-black border-white/15 text-gray-300 hover:border-white/40 hover:text-white'}`}
                      >
                        <Storefront size={32} weight={tipoIngresso === 'balcao' ? 'fill' : 'regular'} />
                        <span className="font-oswald font-bold text-sm uppercase">Balcão</span>
@@ -2796,7 +2690,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                      <button
                        type="button"
                        onClick={() => setTipoIngresso('site')}
-                       className={`p-4 rounded border-2 flex flex-col items-center justify-center gap-2 transition-colors ${tipoIngresso === 'site' ? 'bg-blue-500/20 border-blue-500 text-blue-400' : 'bg-black border-white/10 text-gray-400 hover:border-white/30 hover:text-white'}`}
+                       className={`pdv-square-btn no-neon aspect-square min-h-[104px] p-4 rounded-xl border-2 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer ${tipoIngresso === 'site' ? 'bg-blue-500/20 border-blue-500 text-blue-400' : 'bg-black border-white/15 text-gray-300 hover:border-white/40 hover:text-white'}`}
                      >
                        <Globe size={32} weight={tipoIngresso === 'site' ? 'fill' : 'regular'} />
                        <span className="font-oswald font-bold text-sm uppercase">Site</span>
@@ -2804,7 +2698,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                      <button
                        type="button"
                        onClick={() => { setTipoIngresso('vip'); setSubTipoVip('convidado'); }}
-                       className={`p-4 rounded border-2 flex flex-col items-center justify-center gap-2 transition-colors ${tipoIngresso === 'vip' ? 'bg-purple-500/20 border-purple-500 text-purple-400' : 'bg-black border-white/10 text-gray-400 hover:border-white/30 hover:text-white'}`}
+                       className={`pdv-square-btn no-neon aspect-square min-h-[104px] p-4 rounded-xl border-2 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer ${tipoIngresso === 'vip' ? 'bg-purple-500/20 border-purple-500 text-purple-400' : 'bg-black border-white/15 text-gray-300 hover:border-white/40 hover:text-white'}`}
                      >
                        <Star size={32} weight={tipoIngresso === 'vip' ? 'fill' : 'regular'} />
                        <span className="font-oswald font-bold text-sm uppercase">VIP</span>
@@ -2812,13 +2706,15 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                      <button
                        type="button"
                        onClick={() => {
-                         const activeRep = getActiveReplayVip(selectedClient);
+                         const dow = getSaoPauloDayOfWeek();
+                         const hr = getSaoPauloHour();
+                         const primeiraHoraAgora = [1, 2, 3, 4].includes(dow) && hr >= 16 && hr < 18;
                          setTipoIngresso('promo');
-                         setSubTipoPromo(isReplayUsableToday(activeRep) ? 'REPLAY' : 'NOVATOS');
+                         setSubTipoPromo(primeiraHoraAgora ? 'PRIMEIRA HORA' : 'VIP ANIVERSÁRIO');
                          setVoucherValidado(false);
                          setInputCodigoVoucher('');
                        }}
-                       className={`p-4 rounded border-2 flex flex-col items-center justify-center gap-2 transition-colors ${tipoIngresso === 'promo' ? 'bg-green-500/20 border-green-500 text-green-400' : 'bg-black border-white/10 text-gray-400 hover:border-white/30 hover:text-white'}`}
+                       className={`pdv-square-btn no-neon aspect-square min-h-[104px] p-4 rounded-xl border-2 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer ${tipoIngresso === 'promo' ? 'bg-green-500/20 border-green-500 text-green-400' : 'bg-black border-white/15 text-gray-300 hover:border-white/40 hover:text-white'}`}
                      >
                        <Tag size={32} weight={tipoIngresso === 'promo' ? 'fill' : 'regular'} />
                        <span className="font-oswald font-bold text-sm uppercase">Promo</span>
@@ -2835,7 +2731,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                            key={v}
                            type="button"
                            onClick={() => setSubTipoVip(v)}
-                           className={`p-3 rounded border flex flex-col items-center justify-center gap-1 transition-colors ${subTipoVip === v ? 'bg-purple-500/20 border-purple-500 text-purple-400' : 'bg-black border-white/10 text-gray-400 hover:border-white/30 hover:text-white'}`}
+                           className={`pdv-square-btn no-neon p-3 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${subTipoVip === v ? 'bg-purple-500/20 border-purple-500 text-purple-400' : 'bg-black border-white/15 text-gray-300 hover:border-white/40 hover:text-white'}`}
                          >
                            {v === 'aniversariante' ? <Cake size={24} /> : <Crown size={24} />}
                            <span className="font-oswald uppercase whitespace-nowrap text-xs">{v.replace('_', ' ')}</span>
@@ -2853,7 +2749,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                        <div>
                          <strong className="font-oswald uppercase tracking-wider block text-amber-400">Regra de Ingresso Promocional:</strong>
                          <span className="font-barlow text-[11px] text-amber-200/90 leading-tight block">
-                           Promoções de entrada reduzida (Novatos R$ 45 ou First Time R$ 35) não são cumulativas com outros benefícios promocionais.
+                           A promoção Primeira Hora (R$ 35,00 de Segunda a Quinta, das 16h às 18h) não é cumulativa com outros benefícios promocionais.
                          </span>
                        </div>
                      </div>
@@ -2864,45 +2760,20 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                          const eventTitle = (eventoCaixa?.title || '').toUpperCase();
                          const dayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
                          const todayName = dayNames[dayIndex];
-                         const activeReplayClient = getActiveReplayVip(selectedClient);
-                         const replayReadyToday = isReplayUsableToday(activeReplayClient);
 
                          const promoCandidates = [
                             {
-                              id: 'promo_replay',
-                              nome: 'REPLAY',
-                              valor: 0,
-                              desc: activeReplayClient
-                                ? `VIP Segunda (${activeReplayClient.validade}), automático no cadastro`
-                                : 'VIP automático na Segunda p/ quem comprou Sex, Sáb ou Dom (não cumulativo)',
-                              isAvailable: replayReadyToday
-                            },
-                            {
-                              id: 'promo_novatos',
-                              nome: 'NOVATOS',
-                              valor: 45,
-                              desc: 'R$ 45,00 Sexta e Sábado, exclusivo 1º cadastro (sem cadastro prévio site/balcão)',
-                              isAvailable: (todayName === 'Sexta' || todayName === 'Sábado') && (!selectedClient || !!isNewlyCreatedClient)
-                            },
-                            {
-                              id: 'promo_first_time',
-                              nome: 'FIRST TIME',
+                              id: 'promo_primeira_hora',
+                              nome: 'PRIMEIRA HORA',
                               valor: 35,
-                              desc: 'R$ 35,00 Domingos e Segundas, das 16h às 18h (cadastro direto no balcão)',
-                              isAvailable: (todayName === 'Domingo' || todayName === 'Segunda') && (currentHour >= 16 && currentHour < 18)
-                            },
-                            {
-                              id: 'promo_upgrade_boy',
-                              nome: 'UPGRADE BOY',
-                              valor: 0,
-                              desc: 'Interativo da noite com cadastro via WhatsApp (com cachê)',
-                              isAvailable: true
+                              desc: 'R$ 35,00 de Segunda a Quinta, das 16h às 18h (direto no balcão)',
+                              isAvailable: ['Segunda', 'Terça', 'Quarta', 'Quinta'].includes(todayName) && currentHour >= 16 && currentHour < 18
                             },
                             {
                               id: 'promo_vip_niver',
-                              nome: 'VIP NIVER',
+                              nome: 'VIP ANIVERSÁRIO',
                               valor: 0,
-                              desc: 'Entrada Cortesia de Aniversário (± 3 dias)',
+                              desc: 'Entrada Cortesia de Aniversário (± 3 dias com documento)',
                               isAvailable: true
                             },
                             {
@@ -2914,7 +2785,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                             },
                             {
                               id: 'promo_top_membro',
-                              nome: 'TOP MEMBRO',
+                              nome: 'TOP MEMBROS',
                               valor: 0,
                               desc: 'Top 10 consumidores dos últimos 90 dias (último sábado do mês)',
                               isAvailable: todayName === 'Sábado'
@@ -2922,7 +2793,22 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
 
                           dbPromos.forEach((p: any) => {
                             const pNameUpper = (p.nome || '').toUpperCase().trim();
-                            const deprecatedNames = ['LEATHERS', 'ALL LEATHER', 'CLUB FIST', 'SEMANADA', 'DESAFIO DA NOITE', 'VOUCHER CONSUMA'];
+                            const deprecatedNames = [
+                              'REPLAY',
+                              'NOVATOS',
+                              'FIRST TIME',
+                              'UPGRADE BOY',
+                              'RESIDÊNCIA DE DJS',
+                              'RESIDENCIA DE DJS',
+                              'SEJA UM INTERATIVO',
+                              'INTERATIVO',
+                              'LEATHERS',
+                              'ALL LEATHER',
+                              'CLUB FIST',
+                              'SEMANADA',
+                              'DESAFIO DA NOITE',
+                              'VOUCHER CONSUMA'
+                            ];
                             if (deprecatedNames.includes(pNameUpper)) return;
 
                             let avail = p.status === 'Ativa';
@@ -2933,7 +2819,13 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                               avail = avail && p.eventosDisponiveis.some((ev: string) => eventTitle.includes(ev.toUpperCase()));
                             }
 
-                            const existing = promoCandidates.find(c => c.nome.toUpperCase() === pNameUpper);
+                            const existing = promoCandidates.find(
+                              c =>
+                                c.id === p.id ||
+                                c.nome.toUpperCase() === pNameUpper ||
+                                (c.id === 'promo_vip_niver' && (pNameUpper === 'VIP NIVER' || pNameUpper === 'VIP ANIVERSARIO')) ||
+                                (c.id === 'promo_top_membro' && pNameUpper === 'TOP MEMBRO')
+                            );
                             if (existing) {
                               if (p.status === 'Inativa') existing.isAvailable = false;
                               if (p.valor !== undefined && Number(p.valor) > 0) existing.valor = Number(p.valor);
@@ -2959,11 +2851,11 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                                onClick={() => {
                                  setSubTipoPromo(p.nome);
                                }}
-                               className={`p-3 rounded border text-left flex flex-col justify-between transition-all ${
+                               className={`pdv-square-btn no-neon p-3 rounded-xl border-2 text-left flex flex-col justify-between transition-all ${
                                  isSelected
                                    ? 'bg-green-500/20 border-green-500 text-green-400 shadow-[0_0_12px_rgba(34,197,94,0.3)]'
                                    : p.isAvailable
-                                     ? 'bg-black border-white/10 text-gray-300 hover:border-white/30 hover:text-white'
+                                     ? 'bg-black border-white/15 text-gray-300 hover:border-white/40 hover:text-white cursor-pointer'
                                      : 'bg-white/5 border-white/5 text-gray-600 cursor-not-allowed opacity-60'
                                }`}
                              >

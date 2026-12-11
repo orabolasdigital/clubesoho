@@ -34,7 +34,7 @@ import {
   arrayUnion,
   writeBatch,
   onSnapshot,
-} from "firebase/firestore";
+} from "../../../lib/pdvDb";
 import { db } from "../../../lib/firebase";
 import { isVipVitalicio } from '../../../utils/crm';
 
@@ -726,7 +726,7 @@ export function PDVFechamento({
 
       // LOG DE AUDITORIA DE FECHAMENTO DE CAIXA
       try {
-        const { addDoc, collection } = await import("firebase/firestore");
+        const { addDoc, collection } = await import("../../../lib/pdvDb");
         await addDoc(collection(db, "pdv_logs"), {
           tipoAcao: "fechamento_caixa",
           usuario: funcionarioCaixa || sessionStorage.getItem("adminUsername") || "Operador PDV",
@@ -1308,7 +1308,7 @@ export function PDVFechamento({
         // 4. Se whatsappMsg alterado ou CRM acumulado
         if (comanda.clienteId && comanda.clienteId.length > 5) {
           try {
-            const { increment } = await import("firebase/firestore");
+            const { increment } = await import("../../../lib/pdvDb");
             const updates: any = {};
             if (cSubtotal > 0) updates.valorTotalConsumo = increment(cSubtotal);
             if (whatsappMsg && whatsappMsg !== comanda.clienteWhatsapp)
@@ -1348,7 +1348,7 @@ export function PDVFechamento({
         // Rule: Se whatsappMsg foi alterado e atualizar o consumo
         if (comanda.clienteId && comanda.clienteId.length > 5) {
           try {
-            const { increment } = await import("firebase/firestore");
+            const { increment } = await import("../../../lib/pdvDb");
             const updates: any = {};
             if (cSubtotal > 0) updates.valorTotalConsumo = increment(cSubtotal);
             if (whatsappMsg && whatsappMsg !== comanda.clienteWhatsapp)
