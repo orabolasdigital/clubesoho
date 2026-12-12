@@ -922,6 +922,45 @@ input, textarea { -webkit-user-select: auto; user-select: auto; }
   animation: imageSubtleZoom 10s infinite ease-in-out;
 }
 
+/* Avatar circular com borda animada giratória para DJ / Interativo da noite */
+@keyframes djRingSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.dj-ring-animated {
+  position: relative;
+  border-radius: 9999px;
+  padding: 3px;
+  overflow: hidden;
+  box-shadow: 0 0 22px rgba(236, 34, 44, 0.45), 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+.dj-ring-animated::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(
+    from 0deg,
+    #F69315 0deg,
+    #EC222C 90deg,
+    #C81143 180deg,
+    #9E1644 250deg,
+    #49286E 310deg,
+    #F69315 360deg
+  );
+  animation: djRingSpin 4s linear infinite;
+  z-index: 0;
+}
+.dj-ring-animated > .dj-ring-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: #050507;
+  border: 2px solid #050507;
+}
+
 /* Botão sólido destaque: degradê neon Vermelho Fogo -> Rosa Pink Queimado com bordas levemente arredondadas */
 .btn-ingresso-destaque {
   background: var(--neon-fill-gradient);

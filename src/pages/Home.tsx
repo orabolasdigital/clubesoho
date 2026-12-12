@@ -884,17 +884,14 @@ export function Home() {
                     {/* Feixe de luz luminoso na cor do evento */}
                     <div className="absolute inset-0 pointer-events-none flashlight-glow hidden md:block z-10"></div>
 
-                    {/* SELO OFICIAL CLUBE DOS CUECAS PARA EVENTOS DE SEXTA, SÁBADO E DOMINGO */}
+                    {/* LOGO OFICIAL CLUBE DOS CUECAS (SOMENTE LOGO, FUNDO TRANSPARENTE) */}
                     {isClubeDosCuecasEvent(bannerData?.rawEvent || bannerData, bannerData?.dateYMD || bannerData?.date) && (
-                        <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 bg-black/85 backdrop-blur-md border border-[#C81143]/70 rounded-full px-3 py-1.5 shadow-[0_4px_20px_rgba(236,34,44,0.35)]">
+                        <div className="absolute top-4 left-4 md:top-5 md:left-5 z-20 pointer-events-none">
                             <img
                                 src={BRAND_LOGOS.clubeDosCuecas}
                                 alt="Clube dos Cuecas"
-                                className="h-6 w-auto object-contain"
+                                className="h-14 sm:h-16 md:h-20 w-auto object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]"
                             />
-                            <span className="font-oswald text-[10px] font-bold uppercase tracking-widest text-white">
-                                Clube dos Cuecas
-                            </span>
                         </div>
                     )}
 
@@ -923,47 +920,43 @@ export function Home() {
                         </div>
                     </div>
 
-                    {/* INTERATIVOS CONVIDADOS SOBREPOSTOS À IMAGEM DO EVENTO */}
+                    {/* DJ / INTERATIVOS DA NOITE — AVATAR CIRCULAR COM BORDA ANIMADA E NOME/ARROBA SALTADOS */}
                     {bannerInterativos.length > 0 && (
                         <div
                             id="bannerInterativosOverlay"
-                            className="absolute top-4 left-4 right-4 md:top-auto md:bottom-6 md:left-5 md:right-10 z-20 pointer-events-none flex flex-col items-center md:items-start"
+                            className="absolute top-4 left-4 right-4 md:top-auto md:bottom-6 md:left-4 md:right-10 z-20 pointer-events-none flex flex-col items-center justify-center"
                         >
-                            <div className="flex items-end justify-center md:justify-start gap-2 sm:gap-2.5 md:gap-3 w-full">
-                                {bannerInterativos.slice(0, 4).map((person) => {
+                            <div className="flex items-end justify-center gap-5 sm:gap-7 md:gap-8 w-full">
+                                {bannerInterativos.slice(0, 2).map((person) => {
                                     const social = getInterativoSocialDisplay(person);
-                                    const count = bannerInterativos.length;
+                                    const count = Math.min(bannerInterativos.length, 2);
                                     const sizeClass =
                                       count === 1
-                                        ? 'w-28 h-36 sm:w-32 sm:h-40 md:w-44 md:h-56'
-                                        : count === 2
-                                        ? 'w-24 h-32 sm:w-28 sm:h-36 md:w-36 md:h-48'
-                                        : count === 3
-                                        ? 'w-20 h-28 sm:w-24 sm:h-32 md:w-28 md:h-40'
-                                        : 'w-[72px] h-24 sm:w-20 sm:h-28 md:w-24 md:h-36';
+                                        ? 'w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36'
+                                        : 'w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32';
                                     return (
                                         <div
                                             key={person.id}
-                                            className={`relative ${sizeClass} overflow-hidden rounded-[10px] bg-black/90 border-2 shrink-0`}
-                                            style={{ borderColor: 'var(--evento-cor-atual, #d10a0a)' }}
+                                            className="flex flex-col items-center shrink-0"
                                         >
-                                            <img
-                                                src={getInterativoPhotoUrl(person)}
-                                                alt={person.apelido || person.nome}
-                                                onError={(e) => {
-                                                    e.currentTarget.src = BRAND_LOGOS.squareColor;
-                                                }}
-                                                className="w-full h-full object-cover object-top"
-                                            />
-                                            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-1.5 pt-4 pb-1 text-center">
-                                                <div className="font-oswald text-[10px] md:text-[11px] font-bold uppercase tracking-wider text-white truncate leading-tight">
+                                            <div className={`dj-ring-animated ${sizeClass}`}>
+                                                <div className="dj-ring-inner">
+                                                    <img
+                                                        src={getInterativoPhotoUrl(person)}
+                                                        alt={person.apelido || person.nome}
+                                                        onError={(e) => {
+                                                            e.currentTarget.src = BRAND_LOGOS.squareColor;
+                                                        }}
+                                                        className="w-full h-full object-cover object-top"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="-mt-3.5 relative z-20 bg-black/85 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-1 text-center shadow-[0_6px_18px_rgba(0,0,0,0.9)] max-w-[170px]">
+                                                <div className="font-oswald text-[11px] md:text-xs font-bold uppercase tracking-wider text-white truncate leading-tight">
                                                     {person.apelido || person.nome}
                                                 </div>
                                                 {social.handle && (
-                                                    <div
-                                                        className="font-barlow text-[9px] md:text-[10px] font-semibold truncate leading-tight"
-                                                        style={{ color: 'var(--evento-cor-atual, #c40909)' }}
-                                                    >
+                                                    <div className="font-barlow text-[10px] md:text-[11px] font-semibold truncate leading-tight text-[#ffd6a5]">
                                                         {social.handle}
                                                     </div>
                                                 )}

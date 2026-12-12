@@ -920,15 +920,22 @@ export function initHomeLogic() {
               w.RAW_INTERATIVOS
           );
           const cardInterativosHtml = cardInterativos.length > 0
-              ? `<div class="absolute bottom-3 left-3 right-3 z-20 flex items-end justify-center gap-1.5 pointer-events-none">
-                  ${cardInterativos.slice(0, 4).map((p) => {
+              ? `<div class="absolute bottom-2 left-2 right-2 z-20 flex items-end justify-center gap-3 pointer-events-none">
+                  ${cardInterativos.slice(0, 2).map((p) => {
                       const pImg = escapeHtml(getInterativoPhotoUrl(p));
                       const pName = escapeHtml(p.apelido || p.nome || '');
-                      const sz = cardInterativos.length <= 2 ? 'w-14 h-16' : 'w-12 h-14';
-                      return `<div class="relative ${sz} overflow-hidden bg-black border shadow-lg shrink-0" style="border-color: ${evColor}">
-                          <img src="${pImg}" alt="${pName}" onError="this.src='${BRAND_LOGOS.squareColor}'" class="w-full h-full object-cover object-top" />
-                          <div class="absolute inset-x-0 bottom-0 bg-black/80 px-1 py-0.5 text-center">
-                              <span class="block font-oswald text-[8px] uppercase tracking-wider text-white truncate leading-none">${pName}</span>
+                      const social = getInterativoSocialDisplay(p);
+                      const pHandle = social.handle ? escapeHtml(social.handle) : '';
+                      const sz = cardInterativos.length === 1 ? 'w-16 h-16 md:w-20 md:h-20' : 'w-14 h-14 md:w-16 md:h-16';
+                      return `<div class="flex flex-col items-center shrink-0">
+                          <div class="dj-ring-animated ${sz}">
+                              <div class="dj-ring-inner">
+                                  <img src="${pImg}" alt="${pName}" onError="this.src='${BRAND_LOGOS.squareColor}'" class="w-full h-full object-cover object-top" />
+                              </div>
+                          </div>
+                          <div class="-mt-2.5 relative z-20 bg-black/85 backdrop-blur-md border border-white/15 rounded-full px-2.5 py-0.5 text-center shadow-lg max-w-[125px]">
+                              <span class="block font-oswald text-[9px] font-bold uppercase tracking-wider text-white truncate leading-tight">${pName}</span>
+                              ${pHandle ? `<span class="block font-barlow text-[8px] font-semibold text-[#ffd6a5] truncate leading-tight">${pHandle}</span>` : ''}
                           </div>
                       </div>`;
                   }).join('')}
@@ -960,7 +967,7 @@ export function initHomeLogic() {
                               <span id="countdown-car-${event.id}" class="font-oswald text-[9px] text-white tracking-wider uppercase mt-[1px]">--</span>
                           </div>
                       </div>
-                      ${showClubeDosCuecas ? `<div class="absolute top-12 left-3 z-20 inline-flex items-center gap-1.5 bg-black/85 backdrop-blur-sm border border-[#C81143]/70 rounded-full px-2.5 py-1 pointer-events-none shadow-md"><img src="${BRAND_LOGOS.clubeDosCuecas}" alt="Clube dos Cuecas" class="h-4 w-auto object-contain" /><span class="font-oswald text-[9px] font-bold uppercase tracking-widest text-white">Clube dos Cuecas</span></div>` : ''}
+                      ${showClubeDosCuecas ? `<div class="absolute top-12 left-3 z-20 pointer-events-none"><img src="${BRAND_LOGOS.clubeDosCuecas}" alt="Clube dos Cuecas" class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)]" /></div>` : ''}
                       ${cardInterativosHtml}
                       ${special ? `<div class="absolute bottom-6 md:bottom-10 left-1/2 -translate-x-1/2 border px-3 py-1 font-alfa text-[10px] uppercase z-20 whitespace-nowrap rounded-[6px]" style="border-color: ${evColor}; color: #ffffff; background: rgba(2,4,10,0.85)">${special}</div>` : ''}
                   </div>
