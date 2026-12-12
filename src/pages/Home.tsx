@@ -1239,12 +1239,12 @@ export function Home() {
                         <img
                             src={IMAGES.spaces.vestiario}
                             alt="Vestiário e Espaço Bem-Estar Clube Soho"
-                            className="absolute inset-0 w-full h-full object-cover object-center opacity-35 mix-blend-luminosity group-hover:scale-105 transition-transform duration-700"
+                            className="absolute inset-0 w-full h-full object-cover object-center opacity-22 mix-blend-luminosity group-hover:scale-105 transition-transform duration-700"
                             loading="lazy"
                         />
                         <div
                             className="absolute inset-0 pointer-events-none"
-                            style={{ background: 'linear-gradient(115deg, rgba(20,6,28,0.72) 0%, rgba(158,22,68,0.48) 45%, rgba(236,34,44,0.38) 100%)' }}
+                            style={{ background: 'linear-gradient(115deg, rgba(20,6,28,0.45) 0%, rgba(158,22,68,0.28) 45%, rgba(236,34,44,0.18) 100%)' }}
                         />
                         <div className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-[#F69315]/25 blur-3xl pointer-events-none" />
                         <div className="absolute -left-20 -bottom-24 w-80 h-80 rounded-full bg-[#49286E]/45 blur-3xl pointer-events-none" />
@@ -1260,16 +1260,16 @@ export function Home() {
                                 MASSAGEM
                             </h2>
                             <p className="font-barlow text-white/95 text-sm sm:text-base md:text-lg leading-relaxed max-w-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-                                Relaxe com atendimento discreto e profissional dentro do Clube Soho. Massagem Relaxante, Desportiva, Esfoliante e Ventosaterapia com agendamento rápido pelo site.
+                                Aproveite o serviço de massagem no Clube Soho com <strong>Júnior Félix</strong>, massagista da casa. Massagem Relaxante, Desportiva, Esfoliante e Ventosaterapia com atendimento discreto e agendamento rápido pelo site.
                             </p>
                         </div>
 
-                        {/* Massagista Júnior Félix centralizado, alinhado à base e saltando para fora do topo */}
-                        <div className="lg:col-span-3 relative flex flex-col items-center justify-end self-end order-3 lg:order-2">
+                        {/* Massagista Júnior Félix maior, cropado na altura dos braços, alinhado à base e saltando no topo */}
+                        <div className="lg:col-span-3 relative flex flex-col items-center justify-start self-end order-3 lg:order-2 h-[310px] sm:h-[350px] lg:h-[395px] lg:-mt-16 overflow-hidden">
                             <img
                                 src="https://static.wixstatic.com/media/02c8e0_6bdf18d6672146a98e8437fd92a71f92~mv2.png"
                                 alt="Júnior Félix — Massoterapeuta Clube Soho"
-                                className="h-[290px] sm:h-[330px] lg:h-[390px] w-auto max-w-none object-contain object-bottom lg:-mt-16 drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)] pointer-events-none select-none transition-transform duration-500 group-hover:scale-[1.03]"
+                                className="h-[415px] sm:h-[470px] lg:h-[530px] w-auto max-w-none object-contain object-top drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)] pointer-events-none select-none transition-transform duration-500 group-hover:scale-[1.03]"
                                 loading="lazy"
                             />
                             <a
