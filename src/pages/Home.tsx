@@ -1187,11 +1187,11 @@ export function Home() {
                     className="relative block w-full overflow-hidden rounded-2xl border border-[#EC222C]/60 shadow-[0_0_45px_rgba(200,17,67,0.35)] group transition-all duration-300 hover:shadow-[0_0_60px_rgba(236,34,44,0.5)]"
                     style={{ background: 'linear-gradient(135deg, #49286E 0%, #9E1644 38%, #C81143 72%, #EC222C 100%)' }}
                 >
-                    {/* Imagem de fundo semi-transparente sobre o degradê colorido */}
+                    {/* Imagem de fundo do vestiário sobre o degradê colorido */}
                     <img
-                        src={IMAGES.spaces.massagem}
-                        alt="Sala de Massagem Clube Soho"
-                        className="absolute inset-0 w-full h-full object-cover object-center opacity-28 mix-blend-luminosity group-hover:scale-105 transition-transform duration-700"
+                        src={IMAGES.spaces.vestiario}
+                        alt="Vestiário e Espaço Bem-Estar Clube Soho"
+                        className="absolute inset-0 w-full h-full object-cover object-center opacity-35 mix-blend-luminosity group-hover:scale-105 transition-transform duration-700"
                         loading="lazy"
                     />
                     {/* Scrim luminoso para destacar o texto com contraste perfeito */}
@@ -1205,23 +1205,34 @@ export function Home() {
                     <div className="relative z-10 p-8 sm:p-12 md:p-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 min-h-[280px] md:min-h-[320px]">
                         <div className="max-w-2xl text-left">
                             <span className="inline-block font-oswald text-xs md:text-sm font-bold uppercase tracking-[0.25em] text-[#ffd6a5] mb-3 drop-shadow">
-                                SEGUNDA A QUINTA • A PARTIR DAS 15H
+                                ATENDIMENTO PROFISSIONAL • CLUBE SOHO
                             </span>
                             <h2 className="font-alfa text-4xl sm:text-5xl md:text-6xl uppercase tracking-[0.03em] leading-[1.02] mb-4 text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
                                 MASSAGEM
                             </h2>
                             <p className="font-barlow text-white/95 text-sm sm:text-base md:text-lg leading-relaxed max-w-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-                                Relaxe com atendimento discreto e profissional de segunda a quinta-feira dentro do Clube Soho. Massagem Relaxante, Desportiva, Esfoliante e Ventosaterapia com agendamento rápido pelo site.
+                                Relaxe com atendimento discreto e profissional dentro do Clube Soho. Massagem Relaxante, Desportiva, Esfoliante e Ventosaterapia com agendamento rápido pelo site.
                             </p>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-4 shrink-0">
+                        <div className="flex flex-col items-start lg:items-end gap-5 shrink-0">
+                            <div className="flex flex-col items-start lg:items-end text-left lg:text-right bg-black/35 backdrop-blur-md border border-white/20 rounded-2xl px-6 py-4 shadow-[0_8px_28px_rgba(0,0,0,0.35)]">
+                                <span className="font-oswald text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#ffd6a5]">
+                                    SEGUNDA A QUINTA • A PARTIR DAS 15H
+                                </span>
+                                <div className="flex items-baseline gap-2 mt-1">
+                                    <span className="font-oswald text-xs sm:text-sm uppercase tracking-widest text-white/85">
+                                        A PARTIR DE
+                                    </span>
+                                    <span className="font-alfa text-3xl sm:text-4xl text-white tracking-wide drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+                                        R$ 120
+                                    </span>
+                                </div>
+                            </div>
+
                             <span className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full font-oswald text-sm md:text-base font-bold uppercase tracking-widest text-[#9E1644] bg-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] group-hover:scale-[1.03] transition-transform">
                                 <span>AGENDAR MASSAGEM</span>
                                 <i className="ph ph-arrow-right text-lg group-hover:translate-x-1 transition-transform"></i>
-                            </span>
-                            <span className="font-oswald text-xs md:text-sm uppercase tracking-widest text-white/90 drop-shadow">
-                                SEG. A QUI. • A PARTIR DE <strong className="text-[#ffd6a5]">R$ 120</strong>
                             </span>
                         </div>
                     </div>
