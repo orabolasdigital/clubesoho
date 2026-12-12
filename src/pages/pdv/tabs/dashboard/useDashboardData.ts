@@ -950,16 +950,6 @@ export function useDashboardData(caixaAberto: boolean, horaAbertura: Date | null
          .sort((a, b) => b.total - a.total)
          .slice(0, 10);
 
-      if (top10MaisCalculado.length < 10) {
-         top10MaisCalculado = TOP_10_EVENTOS_OFICIAIS.map(e => ({
-            name: e.name,
-            total: e.total,
-            mediaTotal: e.mediaTotal,
-            clientes: e.clientes,
-            mediaClientes: e.mediaClientes,
-            edicoes: e.edicoes
-         }));
-      }
       const top10Mais = top10MaisCalculado;
       const top5Mais = top10Mais.slice(0, 5);
 
@@ -985,9 +975,6 @@ export function useDashboardData(caixaAberto: boolean, horaAbertura: Date | null
          .slice(0, 10)
          .map((c, i) => ({ ...c, posicao: i + 1 }));
 
-      if (top10ClientesCalculado.length < 10) {
-         top10ClientesCalculado = TOP_10_CLIENTES_OFICIAIS;
-      }
       const top10Clientes = top10ClientesCalculado;
       const top5Clientes = top10Clientes.slice(0, 5);
 

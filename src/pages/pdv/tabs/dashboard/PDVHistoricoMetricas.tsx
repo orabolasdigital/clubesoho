@@ -348,16 +348,16 @@ export function PDVHistoricoMetricas({ theme = 'light' }: PDVHistoricoMetricasPr
                       <Flame size={14} weight="fill" /> Quarta-feira
                     </span>
                     <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400">
-                      Hot Men
+                      KARALHOKE
                     </span>
                   </div>
                   <div className="font-oswald text-lg font-bold text-[#d10a0a] mt-2">
                     {formatarBRL(MEDIAS_NOITE_2026.quarta.mediaPorNoite)} <span className="text-xs text-gray-400 font-normal">/noite</span>
                   </div>
                   <div className="text-[11px] font-barlow text-gray-400 mt-1 space-y-0.5">
-                    <div>Público Médio: <strong className="text-white font-medium">~7,3 pessoas</strong></div>
-                    <div>Ticket Médio: <strong className="text-white font-medium">R$ 77,84</strong></div>
-                    <div className="text-[10px] text-gray-500 italic mt-0.5">Herda o público da antiga segunda-feira</div>
+                    <div>Público Médio: <strong className="text-white font-medium">{MEDIAS_NOITE_2026.quarta.mediaPublicoPorNoite} pessoas</strong></div>
+                    <div>Ticket Médio: <strong className="text-white font-medium">{formatarBRL(MEDIAS_NOITE_2026.quarta.ticketMedio)}</strong></div>
+                    <div className="text-[10px] text-gray-500 italic mt-0.5">Aguardando fechamentos do Clube Soho</div>
                     <div className="pt-1 mt-1 border-t border-white/5 flex items-center justify-between text-[10px]">
                       <span className="text-[#d10a0a] font-bold">🎯 Meta Fixa:</span>
                       <strong className="text-[#d10a0a] font-oswald">{formatarBRL(METAS_DIARIAS_CRESCIMENTO_30[3].metaFinanceira)} • {METAS_DIARIAS_CRESCIMENTO_30[3].metaClientes} clis</strong>
@@ -372,16 +372,16 @@ export function PDVHistoricoMetricas({ theme = 'light' }: PDVHistoricoMetricasPr
                       <ShieldStar size={14} weight="fill" /> Quinta-feira
                     </span>
                     <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">
-                      Stank Gear
+                      QUINTAS INTENÇÕES
                     </span>
                   </div>
                   <div className="font-oswald text-lg font-bold text-amber-500 mt-2">
                     {formatarBRL(MEDIAS_NOITE_2026.quinta.mediaPorNoite)} <span className="text-xs text-gray-400 font-normal">/noite</span>
                   </div>
                   <div className="text-[11px] font-barlow text-gray-400 mt-1 space-y-0.5">
-                    <div>Público Médio: <strong className="text-white font-medium">~14,2 pessoas</strong></div>
-                    <div>Ticket Médio: <strong className="text-white font-medium">R$ 83,77</strong></div>
-                    <div className="text-[10px] text-emerald-400 font-medium mt-0.5">+212% de alta vs 2022</div>
+                    <div>Público Médio: <strong className="text-white font-medium">{MEDIAS_NOITE_2026.quinta.mediaPublicoPorNoite} pessoas</strong></div>
+                    <div>Ticket Médio: <strong className="text-white font-medium">{formatarBRL(MEDIAS_NOITE_2026.quinta.ticketMedio)}</strong></div>
+                    <div className="text-[10px] text-gray-500 italic mt-0.5">Aguardando fechamentos do Clube Soho</div>
                     <div className="pt-1 mt-1 border-t border-white/5 flex items-center justify-between text-[10px]">
                       <span className="text-amber-500 font-bold">🎯 Meta Fixa:</span>
                       <strong className="text-amber-400 font-oswald">{formatarBRL(METAS_DIARIAS_CRESCIMENTO_30[4].metaFinanceira)} • {METAS_DIARIAS_CRESCIMENTO_30[4].metaClientes} clis</strong>
@@ -396,16 +396,16 @@ export function PDVHistoricoMetricas({ theme = 'light' }: PDVHistoricoMetricasPr
                       <Wine size={14} weight="fill" /> Sexta-feira
                     </span>
                     <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400">
-                      Temáticas
+                      SEXTA HOT
                     </span>
                   </div>
                   <div className="font-oswald text-lg font-bold text-purple-400 mt-2">
                     {formatarBRL(MEDIAS_NOITE_2026.sexta.mediaPorNoite)} <span className="text-xs text-gray-400 font-normal">/noite</span>
                   </div>
                   <div className="text-[11px] font-barlow text-gray-400 mt-1 space-y-0.5">
-                    <div>Público Médio: <strong className="text-white font-medium">~16,7 pessoas</strong></div>
-                    <div>Ticket Médio: <strong className="text-white font-medium">R$ 89,57</strong></div>
-                    <div className="text-[10px] text-gray-500 italic mt-0.5">Abertura do fim de semana</div>
+                    <div>Público Médio: <strong className="text-white font-medium">{MEDIAS_NOITE_2026.sexta.mediaPublicoPorNoite} pessoas</strong></div>
+                    <div>Ticket Médio: <strong className="text-white font-medium">{formatarBRL(MEDIAS_NOITE_2026.sexta.ticketMedio)}</strong></div>
+                    <div className="text-[10px] text-gray-500 italic mt-0.5">Aguardando fechamentos do Clube Soho</div>
                     <div className="pt-1 mt-1 border-t border-white/5 flex items-center justify-between text-[10px]">
                       <span className="text-purple-400 font-bold">🎯 Meta Fixa:</span>
                       <strong className="text-purple-400 font-oswald">{formatarBRL(METAS_DIARIAS_CRESCIMENTO_30[5].metaFinanceira)} • {METAS_DIARIAS_CRESCIMENTO_30[5].metaClientes} clis</strong>
@@ -417,19 +417,19 @@ export function PDVHistoricoMetricas({ theme = 'light' }: PDVHistoricoMetricasPr
                 <div className={`p-4 rounded-xl border border-[#d10a0a]/50 bg-gradient-to-br from-[#d10a0a]/20 via-transparent to-transparent shadow-md`}>
                   <div className="flex items-center justify-between">
                     <span className="font-oswald text-xs uppercase font-bold text-[#d10a0a] flex items-center gap-1">
-                      <Sparkle size={14} weight="fill" /> Sábado (Pico)
+                      <Sparkle size={14} weight="fill" /> Sábado
                     </span>
                     <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#d10a0a] text-white">
-                       O Gigante
+                       CLUBE DOS CUECAS
                     </span>
                   </div>
                   <div className="font-oswald text-lg font-bold text-[#d10a0a] mt-2">
                     {formatarBRL(MEDIAS_NOITE_2026.sabado.mediaPorNoite)} <span className="text-xs text-gray-400 font-normal">/noite</span>
                   </div>
                   <div className="text-[11px] font-barlow text-gray-300 mt-1 space-y-0.5">
-                    <div>Público Médio: <strong className="text-[#d10a0a] font-bold">~36,7 pessoas</strong></div>
-                    <div>Ticket Médio: <strong className="text-emerald-400 font-bold">R$ 97,20</strong></div>
-                    <div className="text-[10px] text-gray-300 font-bold mt-0.5">46,8% do faturamento da casa</div>
+                    <div>Público Médio: <strong className="text-[#d10a0a] font-bold">{MEDIAS_NOITE_2026.sabado.mediaPublicoPorNoite} pessoas</strong></div>
+                    <div>Ticket Médio: <strong className="text-emerald-400 font-bold">{formatarBRL(MEDIAS_NOITE_2026.sabado.ticketMedio)}</strong></div>
+                    <div className="text-[10px] text-gray-400 italic mt-0.5">Aguardando fechamentos do Clube Soho</div>
                     <div className="pt-1 mt-1 border-t border-white/10 flex items-center justify-between text-[10px]">
                       <span className="text-emerald-400 font-bold">🎯 Meta Fixa:</span>
                       <strong className="text-emerald-400 font-oswald text-xs">{formatarBRL(METAS_DIARIAS_CRESCIMENTO_30[6].metaFinanceira)} • {METAS_DIARIAS_CRESCIMENTO_30[6].metaClientes} clis</strong>
@@ -444,16 +444,16 @@ export function PDVHistoricoMetricas({ theme = 'light' }: PDVHistoricoMetricasPr
                       <Calendar size={14} weight="fill" /> Domingo
                     </span>
                     <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400">
-                      Matinê / Day
+                      DOMINGAYRA
                     </span>
                   </div>
                   <div className="font-oswald text-lg font-bold text-blue-400 mt-2">
                     {formatarBRL(MEDIAS_NOITE_2026.domingo.mediaPorNoite)} <span className="text-xs text-gray-400 font-normal">/noite</span>
                   </div>
                   <div className="text-[11px] font-barlow text-gray-400 mt-1 space-y-0.5">
-                    <div>Público Médio: <strong className="text-white font-medium">~20,4 pessoas</strong></div>
-                    <div>Ticket Médio: <strong className="text-white font-medium">R$ 82,73</strong></div>
-                    <div className="text-[10px] text-blue-400 font-medium mt-0.5">R$ 33,7k em 2026 (Nova Linha)</div>
+                    <div>Público Médio: <strong className="text-white font-medium">{MEDIAS_NOITE_2026.domingo.mediaPublicoPorNoite} pessoas</strong></div>
+                    <div>Ticket Médio: <strong className="text-white font-medium">{formatarBRL(MEDIAS_NOITE_2026.domingo.ticketMedio)}</strong></div>
+                    <div className="text-[10px] text-gray-500 italic mt-0.5">Aguardando fechamentos do Clube Soho</div>
                     <div className="pt-1 mt-1 border-t border-white/5 flex items-center justify-between text-[10px]">
                       <span className="text-blue-400 font-bold">🎯 Meta Fixa:</span>
                       <strong className="text-blue-400 font-oswald">{formatarBRL(METAS_DIARIAS_CRESCIMENTO_30[0].metaFinanceira)} • {METAS_DIARIAS_CRESCIMENTO_30[0].metaClientes} clis</strong>
@@ -967,44 +967,44 @@ export function PDVHistoricoMetricas({ theme = 'light' }: PDVHistoricoMetricasPr
                     </thead>
                     <tbody className="divide-y divide-white/5 font-oswald text-sm">
                       <tr className="hover:bg-white/[0.02]">
-                        <td className="py-2 px-3 font-semibold font-barlow">Quarta-feira (Hot Men)</td>
-                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">5</td>
-                        <td className="py-2 px-3 text-center text-blue-400">1</td>
-                        <td className="py-2 px-3 text-center text-amber-500">2</td>
-                        <td className="py-2 px-3 text-center text-purple-400">1</td>
-                        <td className="py-2 px-3 text-center font-bold">9 clientes</td>
-                      </tr>
-                      <tr className="hover:bg-white/[0.02]">
-                        <td className="py-2 px-3 font-semibold font-barlow">Quinta-feira (Stank Gear)</td>
-                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">10</td>
-                        <td className="py-2 px-3 text-center text-blue-400">3</td>
+                        <td className="py-2 px-3 font-semibold font-barlow">Quarta-feira (KARALHOKE)</td>
+                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">0</td>
+                        <td className="py-2 px-3 text-center text-blue-400">0</td>
                         <td className="py-2 px-3 text-center text-amber-500">0</td>
-                        <td className="py-2 px-3 text-center text-purple-400">1</td>
-                        <td className="py-2 px-3 text-center font-bold">14 clientes</td>
+                        <td className="py-2 px-3 text-center text-purple-400">0</td>
+                        <td className="py-2 px-3 text-center font-bold">0 clientes</td>
                       </tr>
                       <tr className="hover:bg-white/[0.02]">
-                        <td className="py-2 px-3 font-semibold font-barlow">Sexta-feira (Temáticas)</td>
-                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">12</td>
-                        <td className="py-2 px-3 text-center text-blue-400">3</td>
-                        <td className="py-2 px-3 text-center text-amber-500">1</td>
-                        <td className="py-2 px-3 text-center text-purple-400">1</td>
-                        <td className="py-2 px-3 text-center font-bold">17 clientes</td>
+                        <td className="py-2 px-3 font-semibold font-barlow">Quinta-feira (QUINTAS INTENÇÕES)</td>
+                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">0</td>
+                        <td className="py-2 px-3 text-center text-blue-400">0</td>
+                        <td className="py-2 px-3 text-center text-amber-500">0</td>
+                        <td className="py-2 px-3 text-center text-purple-400">0</td>
+                        <td className="py-2 px-3 text-center font-bold">0 clientes</td>
+                      </tr>
+                      <tr className="hover:bg-white/[0.02]">
+                        <td className="py-2 px-3 font-semibold font-barlow">Sexta-feira (SEXTA HOT)</td>
+                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">0</td>
+                        <td className="py-2 px-3 text-center text-blue-400">0</td>
+                        <td className="py-2 px-3 text-center text-amber-500">0</td>
+                        <td className="py-2 px-3 text-center text-purple-400">0</td>
+                        <td className="py-2 px-3 text-center font-bold">0 clientes</td>
                       </tr>
                       <tr className="hover:bg-white/[0.02] bg-[#d10a0a]/5 font-bold">
-                        <td className="py-2 px-3 font-semibold font-barlow text-[#d10a0a]">Sábado (Mega Eventos)</td>
-                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">23</td>
-                        <td className="py-2 px-3 text-center text-blue-400">11</td>
-                        <td className="py-2 px-3 text-center text-amber-500">1</td>
-                        <td className="py-2 px-3 text-center text-purple-400">2</td>
-                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">37 clientes</td>
+                        <td className="py-2 px-3 font-semibold font-barlow text-[#d10a0a]">Sábado (CLUBE DOS CUECAS)</td>
+                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">0</td>
+                        <td className="py-2 px-3 text-center text-blue-400">0</td>
+                        <td className="py-2 px-3 text-center text-amber-500">0</td>
+                        <td className="py-2 px-3 text-center text-purple-400">0</td>
+                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">0 clientes</td>
                       </tr>
                       <tr className="hover:bg-white/[0.02]">
-                        <td className="py-2 px-3 font-semibold font-barlow">Domingo (Matinê/Day)</td>
-                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">14</td>
-                        <td className="py-2 px-3 text-center text-blue-400">4</td>
-                        <td className="py-2 px-3 text-center text-amber-500">1</td>
-                        <td className="py-2 px-3 text-center text-purple-400">1</td>
-                        <td className="py-2 px-3 text-center font-bold">20 clientes</td>
+                        <td className="py-2 px-3 font-semibold font-barlow">Domingo (DOMINGAYRA)</td>
+                        <td className="py-2 px-3 text-center font-bold text-[#d10a0a]">0</td>
+                        <td className="py-2 px-3 text-center text-blue-400">0</td>
+                        <td className="py-2 px-3 text-center text-amber-500">0</td>
+                        <td className="py-2 px-3 text-center text-purple-400">0</td>
+                        <td className="py-2 px-3 text-center font-bold">0 clientes</td>
                       </tr>
                     </tbody>
                   </table>
@@ -1016,10 +1016,10 @@ export function PDVHistoricoMetricas({ theme = 'light' }: PDVHistoricoMetricasPr
                 <Info size={20} className="text-blue-400 shrink-0 mt-0.5" />
                 <div className="space-y-1 text-xs font-barlow text-gray-300">
                   <div className="font-oswald text-xs uppercase tracking-wider text-blue-400 font-bold">
-                    Conciliação de Metas & Canais Oficiais
+                    Conciliação de Metas & Canais Oficiais — Clube Soho
                   </div>
                   <p className="leading-relaxed">
-                    As metas diárias acima calibram automaticamente o painel do PDV quando o caixa está aberto para cada dia da semana. A base oficial conta com <strong>3.306 entradas 100% classificadas</strong> entre Balcão, Site, VIP e Promo, com itens sem classificação prévia devidamente anulados.
+                    Os indicadores acima refletem exclusivamente os dados reais registrados no Balcão PDV e site oficial do Clube Soho. Assim que os primeiros fechamentos forem realizados, o histórico passará a ser consolidado automaticamente.
                   </p>
                 </div>
               </div>

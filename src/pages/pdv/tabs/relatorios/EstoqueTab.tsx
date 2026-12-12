@@ -529,11 +529,11 @@ export function EstoqueTab({ data, onNavigateToBar }: TabProps & { onNavigateToB
                 <thead>
                   <tr className="bg-black/60 border-b border-white/10 text-gray-400 font-oswald uppercase tracking-wider sticky top-0 z-10 backdrop-blur-sm">
                     <th className="py-3 px-4">Produto</th>
-                    <th className="py-3 px-3 text-center">Quarta (Hot Men)</th>
-                    <th className="py-3 px-3 text-center">Quinta (Stank Gear)</th>
-                    <th className="py-3 px-3 text-center text-[#3b4cff]">Sexta (Temáticas)</th>
-                    <th className="py-3 px-3 text-center text-[#d10a0a]">Sábado (Mega Festas)</th>
-                    <th className="py-3 px-3 text-center text-amber-500">Domingo (Matinê/Day)</th>
+                    <th className="py-3 px-3 text-center">Quarta (KARALHOKE)</th>
+                    <th className="py-3 px-3 text-center">Quinta (QUINTAS INTENÇÕES)</th>
+                    <th className="py-3 px-3 text-center text-[#3b4cff]">Sexta (SEXTA HOT)</th>
+                    <th className="py-3 px-3 text-center text-[#d10a0a]">Sábado (CLUBE DOS CUECAS)</th>
+                    <th className="py-3 px-3 text-center text-amber-500">Domingo (DOMINGAYRA)</th>
                     <th className="py-3 px-4 text-right font-bold text-white">Média Semanal Prevista</th>
                   </tr>
                 </thead>
