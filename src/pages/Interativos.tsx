@@ -119,12 +119,19 @@ export function Interativos() {
   const isPersonDj = (person: Interativo) =>
     person.tipo === 'dj' || /^dj\b/i.test((person.apelido || person.nome || '').trim());
 
+  const isPersonInterativo = (person: Interativo) => {
+    const key = `${person.id || ''} ${person.nome || ''} ${person.apelido || ''}`.toLowerCase();
+    if (key.includes('guto') || key.includes('gutto') || key.includes('nicolas')) return true;
+    return !isPersonDj(person);
+  };
+
   const filteredInterativos = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return interativos.filter((person) => {
       const dj = isPersonDj(person);
+      const interativo = isPersonInterativo(person);
       if (tipoFilter === 'dj' && !dj) return false;
-      if (tipoFilter === 'interativo' && dj) return false;
+      if (tipoFilter === 'interativo' && !interativo) return false;
       if (tipoFilter !== 'dj' && posicaoFilter !== 'Todos' && (person.posicao || '') !== posicaoFilter) {
         return false;
       }
@@ -137,7 +144,8 @@ export function Interativos() {
         person.miniBio,
         person.twitter,
         person.instagram,
-        dj ? 'dj' : 'interativo',
+        dj ? 'dj' : '',
+        interativo ? 'interativo' : '',
       ]
         .filter(Boolean)
         .join(' ')
@@ -210,25 +218,11 @@ export function Interativos() {
         keywords="interativos, djs clube soho, casting brasilia, clube dos cuecas, domingayra, sexta hot"
       />
 
-      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-16 flex flex-col items-center">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-8 pt-20 md:pt-24 pb-16 flex flex-col items-center">
         <PromoBannerRenderer page="interativos" position="top" />
 
-        {/* CABEÇALHO */}
-        <div className="text-center max-w-3xl mb-10 md:mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0c070b] border border-[#C81143]/45 text-[#f3bfd0] font-oswald text-xs uppercase tracking-widest mb-4">
-            <UsersThree size={16} weight="bold" className="text-[#EC222C]" />
-            <span>Casting & Line-up Oficial • Clube Soho</span>
-          </div>
-          <h1 className="font-alfa text-4xl sm:text-5xl md:text-6xl bg-gradient-to-r from-[#EC222C] via-[#C81143] to-[#F69315] bg-clip-text text-transparent uppercase tracking-[0.04em] leading-none mb-4">
-            INTERATIVOS & DJS
-          </h1>
-          <p className="font-barlow text-gray-300 text-sm md:text-base leading-relaxed">
-            Conheça os Interativos e DJs que animam as noites do Clube Soho em Brasília. Filtre por categoria e acompanhe os perfis oficiais nas redes sociais.
-          </p>
-        </div>
-
-        {/* BANNER DE INSCRIÇÃO PARA NOVOS INTERATIVOS */}
-        <section className="w-full mb-12 md:mb-14">
+        {/* BANNER PRINCIPAL DE INSCRIÇÃO (DJs & INTERATIVOS) */}
+        <section className="w-full mb-10 md:mb-12">
           <div className="neon-box relative overflow-hidden p-6 sm:p-8 md:p-10">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 md:gap-8 relative z-10">
               <div className="flex-1 space-y-3">
@@ -236,11 +230,11 @@ export function Interativos() {
                   <Sparkle size={14} weight="fill" />
                   <span>Casting Aberto • Avaliação Interna</span>
                 </div>
-                <h2 className="font-alfa text-2xl sm:text-3xl md:text-4xl text-white uppercase tracking-[0.04em] leading-tight">
-                  QUER SER UM INTERATIVO NAS NOSSAS NOITES?
-                </h2>
+                <h1 className="font-alfa text-2xl sm:text-3xl md:text-4xl text-white uppercase tracking-[0.04em] leading-tight">
+                  QUER SER RESIDENTE NA SOHO?
+                </h1>
                 <p className="font-barlow text-gray-300 text-sm md:text-[15px] leading-relaxed max-w-2xl">
-                  Envie seus dados, foto, fetiches e redes sociais através da ficha de inscrição. Nosso time avalia cada perfil internamente e, após a aprovação, sua ficha é publicada aqui no site e fica disponível para escalação nos eventos.
+                  Você pode se inscrever como DJ ou como interativo. Envie seus dados, foto e redes sociais através da ficha de inscrição — nosso time avalia cada perfil internamente e, após a aprovação, sua ficha entra no casting oficial do Clube Soho.
                 </p>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-oswald uppercase tracking-wider text-[#f3bfd0]">
                   <span className="inline-flex items-center gap-1.5">
@@ -275,7 +269,7 @@ export function Interativos() {
               [
                 { id: 'todos', label: `Todos (${interativos.length})` },
                 { id: 'dj', label: `DJs (${interativos.filter(isPersonDj).length})` },
-                { id: 'interativo', label: `Interativos (${interativos.filter((p) => !isPersonDj(p)).length})` },
+                { id: 'interativo', label: `Interativos (${interativos.filter(isPersonInterativo).length})` },
               ] as { id: TipoFilter; label: string }[]
             ).map((tab) => {
               const isActive = tipoFilter === tab.id;
