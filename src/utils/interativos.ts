@@ -114,7 +114,7 @@ export const OFFICIAL_SOHO_DJS: Interativo[] = [
     nome: 'DJ Petter',
     apelido: 'DJ Petter',
     tipo: 'dj',
-    fotoUrl: '',
+    fotoUrl: DJ_MEDIA_ASSETS.petter.primary,
     instagram: '@petter.rogs',
     miniBio: 'DJ convidado com repertório dançante para as pistas do Clube Soho.',
     fetichesHashtags: '#DJ #ClubeSoho #Brasilia #Balada',
@@ -127,7 +127,7 @@ export const OFFICIAL_SOHO_DJS: Interativo[] = [
     nome: 'DJ Lucas',
     apelido: 'DJ Lucas',
     tipo: 'dj',
-    fotoUrl: '',
+    fotoUrl: DJ_MEDIA_ASSETS.lucas.primary,
     instagram: '@dj.lucasantun',
     miniBio: 'DJ convidado trazendo muita energia nas noites do Clube Soho.',
     fetichesHashtags: '#DJ #ClubeSoho #Brasilia #Balada',
@@ -140,7 +140,7 @@ export const OFFICIAL_SOHO_DJS: Interativo[] = [
     nome: 'DJ Itállo',
     apelido: 'DJ Itállo',
     tipo: 'dj',
-    fotoUrl: '',
+    fotoUrl: DJ_MEDIA_ASSETS.itallo.primary,
     instagram: '@itallodawson',
     miniBio: 'DJ convidado com sets marcantes no Clube Soho Brasília.',
     fetichesHashtags: '#DJ #ClubeSoho #Brasilia #Balada',
@@ -153,7 +153,7 @@ export const OFFICIAL_SOHO_DJS: Interativo[] = [
     nome: 'DJ Ventture',
     apelido: 'DJ Ventture',
     tipo: 'dj',
-    fotoUrl: '',
+    fotoUrl: DJ_MEDIA_ASSETS.ventture.primary,
     instagram: '@djventureof',
     miniBio: 'DJ convidado animando a pista do Clube Soho em Brasília.',
     fetichesHashtags: '#DJ #ClubeSoho #Brasilia #Balada',
@@ -501,10 +501,13 @@ export function getInterativoPhotoUrl(
 
   if (key.includes('nicolas')) return DJ_MEDIA_ASSETS.nicolas.primary;
   if (key.includes('bach')) return DJ_MEDIA_ASSETS.bach.primary;
-  if (key.includes('guto')) return DJ_MEDIA_ASSETS.guto.primary;
-  if (key.includes('jr') || key.includes('juniork')) return DJ_MEDIA_ASSETS.juniork.primary;
+  if (key.includes('guto') || key.includes('gutto')) return DJ_MEDIA_ASSETS.guto.primary;
+  if (key.includes('jr') || key.includes('juniork') || key.includes('junior k')) return DJ_MEDIA_ASSETS.juniork.primary;
   if (key.includes('robi')) return DJ_MEDIA_ASSETS.robi.primary;
-  if (key.includes('petson')) return DJ_MEDIA_ASSETS.petson.primary;
+  if (key.includes('petter') || key.includes('petson')) return DJ_MEDIA_ASSETS.petter.primary;
+  if (key.includes('lucas')) return DJ_MEDIA_ASSETS.lucas.primary;
+  if (key.includes('itallo')) return DJ_MEDIA_ASSETS.itallo.primary;
+  if (key.includes('ventture') || key.includes('venture')) return DJ_MEDIA_ASSETS.ventture.primary;
 
   return BRAND_LOGOS.squareColor;
 }
