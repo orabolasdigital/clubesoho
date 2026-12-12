@@ -91,7 +91,7 @@ export const DJ_MEDIA_ASSETS = {
   nicolas: {
     name: 'DJ Nicolas Magalhães',
     handle: '@djnicolasmagalhaes',
-    primary: 'https://static.wixstatic.com/media/02c8e0_8dc67fd755744513bb43e1f9b947cd22~mv2.png',
+    primary: 'https://static.wixstatic.com/media/02c8e0_cd807f08fe95421296b696e1944ced35~mv2.png',
     secondary: 'https://static.wixstatic.com/media/02c8e0_590231b5092f48bcae99e2424f9ff078~mv2.png',
   },
   bach: {

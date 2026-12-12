@@ -97,32 +97,6 @@ export const OFFICIAL_SOHO_DJS: Interativo[] = [
     origem: 'admin',
   },
   {
-    id: 'dj_petson',
-    nome: 'DJ Petson',
-    apelido: 'DJ Petson',
-    tipo: 'dj',
-    fotoUrl: DJ_MEDIA_ASSETS.petson.primary,
-    instagram: '@djpetson',
-    miniBio: 'DJ convidado agitando as noites e pistas do Clube Soho em Brasília.',
-    fetichesHashtags: '#DJ #ClubeSoho #Brasilia #Balada',
-    ativo: true,
-    status: 'aprovado',
-    origem: 'admin',
-  },
-  {
-    id: 'dj_petter',
-    nome: 'DJ Petter',
-    apelido: 'DJ Petter',
-    tipo: 'dj',
-    fotoUrl: DJ_MEDIA_ASSETS.petter.primary,
-    instagram: '@petter.rogs',
-    miniBio: 'DJ convidado com repertório dançante para as pistas do Clube Soho.',
-    fetichesHashtags: '#DJ #ClubeSoho #Brasilia #Balada',
-    ativo: true,
-    status: 'aprovado',
-    origem: 'admin',
-  },
-  {
     id: 'dj_lucas',
     nome: 'DJ Lucas',
     apelido: 'DJ Lucas',
@@ -504,7 +478,6 @@ export function getInterativoPhotoUrl(
   if (key.includes('guto') || key.includes('gutto')) return DJ_MEDIA_ASSETS.guto.primary;
   if (key.includes('jr') || key.includes('juniork') || key.includes('junior k')) return DJ_MEDIA_ASSETS.juniork.primary;
   if (key.includes('robi')) return DJ_MEDIA_ASSETS.robi.primary;
-  if (key.includes('petter') || key.includes('petson')) return DJ_MEDIA_ASSETS.petter.primary;
   if (key.includes('lucas')) return DJ_MEDIA_ASSETS.lucas.primary;
   if (key.includes('itallo')) return DJ_MEDIA_ASSETS.itallo.primary;
   if (key.includes('ventture') || key.includes('venture')) return DJ_MEDIA_ASSETS.ventture.primary;
