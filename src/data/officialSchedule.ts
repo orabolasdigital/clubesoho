@@ -256,19 +256,19 @@ export function getInterativosWindowForDay(dayOfWeek: number): {
   if (dayOfWeek === 5) {
     return {
       isOpen: true,
-      label: 'Bingo + Interativo (19h às 23h)',
-      startHour: '19:00',
+      label: 'DJ + Interativo (21h às 23h)',
+      startHour: '21:00',
       endHour: '23:00',
       count: 2,
-      summary: 'Bingo Recreativo + Interativo',
+      summary: 'Bingo Recreativo + DJ + Interativo',
     };
   }
   if (dayOfWeek === 6) {
     return {
       isOpen: true,
-      label: 'DJ + Interativo (19h às 23h30)',
-      startHour: '19:00',
-      endHour: '23:30',
+      label: 'DJ + Interativo (21h às 23h)',
+      startHour: '21:00',
+      endHour: '23:00',
       count: 3,
       summary: 'Com DJ + Interativo',
     };
@@ -276,11 +276,31 @@ export function getInterativosWindowForDay(dayOfWeek: number): {
   if (dayOfWeek === 0) {
     return {
       isOpen: true,
-      label: 'DJ + Interativo (18h às 21h)',
-      startHour: '18:00',
+      label: 'DJ + Interativo (19h às 21h)',
+      startHour: '19:00',
       endHour: '21:00',
       count: 2,
       summary: 'Com DJ + Interativo',
+    };
+  }
+  if (dayOfWeek === 1 || dayOfWeek === 2) {
+    return {
+      isOpen: false,
+      label: '19h às 21h',
+      startHour: '19:00',
+      endHour: '21:00',
+      count: 0,
+      summary: '',
+    };
+  }
+  if (dayOfWeek === 3 || dayOfWeek === 4) {
+    return {
+      isOpen: false,
+      label: '20h às 22h',
+      startHour: '20:00',
+      endHour: '22:00',
+      count: 0,
+      summary: '',
     };
   }
   return {
@@ -525,7 +545,7 @@ const RADAR_SEGUNDA: OfficialRadarSlot[] = [
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 28, pct: 56, vibe: 'Está esquentando' },
   { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 38, pct: 76, vibe: 'Está quente' },
   { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 50, pct: 100, vibe: 'Está lotado', isInterativos: true },
-  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 42, pct: 84, vibe: 'Agora é a hora' },
+  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 42, pct: 84, vibe: 'Agora é a hora', isInterativos: true },
   { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 22, pct: 44, vibe: 'Reta final' },
 ];
 
@@ -533,9 +553,9 @@ const RADAR_TERCA: OfficialRadarSlot[] = [
   { time: '15h', start_time: '15:00', end_time: '16:00', val: 15, lotacao: 12, pct: 20, vibe: 'Vai começar' },
   { time: '16h', start_time: '16:00', end_time: '17:00', val: 16, lotacao: 22, pct: 37, vibe: 'Clima tranquilo' },
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 34, pct: 57, vibe: 'Está esquentando' },
-  { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 52, pct: 87, vibe: 'Agora é a hora', isInterativos: true },
+  { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 52, pct: 87, vibe: 'Agora é a hora' },
   { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 60, pct: 100, vibe: 'Está lotado', isInterativos: true },
-  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 46, pct: 77, vibe: 'Está quente' },
+  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 46, pct: 77, vibe: 'Está quente', isInterativos: true },
   { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 24, pct: 40, vibe: 'Reta final' },
 ];
 
@@ -543,10 +563,10 @@ const RADAR_QUARTA: OfficialRadarSlot[] = [
   { time: '15h', start_time: '15:00', end_time: '16:00', val: 15, lotacao: 14, pct: 18, vibe: 'Vai começar' },
   { time: '16h', start_time: '16:00', end_time: '17:00', val: 16, lotacao: 24, pct: 30, vibe: 'Clima tranquilo' },
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 38, pct: 48, vibe: 'Está esquentando' },
-  { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 56, pct: 70, vibe: 'Está quente', isInterativos: true },
-  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 72, pct: 90, vibe: 'Agora é a hora', isInterativos: true },
-  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 80, pct: 100, vibe: 'Está lotado' },
-  { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 70, pct: 88, vibe: 'Agora é a hora' },
+  { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 56, pct: 70, vibe: 'Está quente' },
+  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 72, pct: 90, vibe: 'Agora é a hora' },
+  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 80, pct: 100, vibe: 'Está lotado', isInterativos: true },
+  { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 70, pct: 88, vibe: 'Agora é a hora', isInterativos: true },
   { time: '22h', start_time: '22:00', end_time: '23:00', val: 22, lotacao: 42, pct: 53, vibe: 'Reta final' },
 ];
 
@@ -554,10 +574,10 @@ const RADAR_QUINTA: OfficialRadarSlot[] = [
   { time: '15h', start_time: '15:00', end_time: '16:00', val: 15, lotacao: 14, pct: 18, vibe: 'Vai começar' },
   { time: '16h', start_time: '16:00', end_time: '17:00', val: 16, lotacao: 26, pct: 33, vibe: 'Clima tranquilo' },
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 40, pct: 50, vibe: 'Está esquentando' },
-  { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 60, pct: 75, vibe: 'Está quente', isInterativos: true },
-  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 74, pct: 93, vibe: 'Agora é a hora', isInterativos: true },
-  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 80, pct: 100, vibe: 'Está lotado' },
-  { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 68, pct: 85, vibe: 'Agora é a hora' },
+  { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 60, pct: 75, vibe: 'Está quente' },
+  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 74, pct: 93, vibe: 'Agora é a hora' },
+  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 80, pct: 100, vibe: 'Está lotado', isInterativos: true },
+  { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 68, pct: 85, vibe: 'Agora é a hora', isInterativos: true },
   { time: '22h', start_time: '22:00', end_time: '23:00', val: 22, lotacao: 40, pct: 50, vibe: 'Reta final' },
 ];
 
@@ -566,10 +586,10 @@ const RADAR_SEXTA: OfficialRadarSlot[] = [
   { time: '16h', start_time: '16:00', end_time: '17:00', val: 16, lotacao: 32, pct: 32, vibe: 'Clima tranquilo' },
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 50, pct: 50, vibe: 'Está esquentando' },
   { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 68, pct: 68, vibe: 'Está quente' },
-  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 86, pct: 86, vibe: 'Agora é a hora', isInterativos: true },
-  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 100, pct: 100, vibe: 'Está lotado', isInterativos: true },
+  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 86, pct: 86, vibe: 'Agora é a hora' },
+  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 100, pct: 100, vibe: 'Está lotado' },
   { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 92, pct: 92, vibe: 'Está lotado', isInterativos: true },
-  { time: '22h', start_time: '22:00', end_time: '23:00', val: 22, lotacao: 66, pct: 66, vibe: 'Está quente' },
+  { time: '22h', start_time: '22:00', end_time: '23:00', val: 22, lotacao: 66, pct: 66, vibe: 'Está quente', isInterativos: true },
   { time: '23h', start_time: '23:00', end_time: '00:00', val: 23, lotacao: 38, pct: 38, vibe: 'Reta final' },
 ];
 
@@ -578,18 +598,18 @@ const RADAR_SABADO: OfficialRadarSlot[] = [
   { time: '16h', start_time: '16:00', end_time: '17:00', val: 16, lotacao: 45, pct: 30, vibe: 'Clima tranquilo' },
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 72, pct: 48, vibe: 'Está esquentando' },
   { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 98, pct: 65, vibe: 'Está quente' },
-  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 124, pct: 83, vibe: 'Agora é a hora', isInterativos: true },
-  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 142, pct: 95, vibe: 'Está lotado', isInterativos: true },
+  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 124, pct: 83, vibe: 'Agora é a hora' },
+  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 142, pct: 95, vibe: 'Está lotado' },
   { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 150, pct: 100, vibe: 'Está lotado', isInterativos: true },
   { time: '22h', start_time: '22:00', end_time: '23:00', val: 22, lotacao: 144, pct: 96, vibe: 'Está lotado', isInterativos: true },
-  { time: '23h', start_time: '23:00', end_time: '00:00', val: 23, lotacao: 96, pct: 64, vibe: 'Reta final', isInterativos: true },
+  { time: '23h', start_time: '23:00', end_time: '00:00', val: 23, lotacao: 96, pct: 64, vibe: 'Reta final' },
 ];
 
 const RADAR_DOMINGO: OfficialRadarSlot[] = [
   { time: '15h', start_time: '15:00', end_time: '16:00', val: 15, lotacao: 26, pct: 20, vibe: 'Vai começar' },
   { time: '16h', start_time: '16:00', end_time: '17:00', val: 16, lotacao: 52, pct: 40, vibe: 'Está esquentando' },
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 84, pct: 65, vibe: 'Está quente' },
-  { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 112, pct: 86, vibe: 'Agora é a hora', isInterativos: true },
+  { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 112, pct: 86, vibe: 'Agora é a hora' },
   { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 130, pct: 100, vibe: 'Está lotado', isInterativos: true },
   { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 104, pct: 80, vibe: 'Agora é a hora', isInterativos: true },
   { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 54, pct: 42, vibe: 'Reta final' },
@@ -832,7 +852,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       promo: '',
       desafio: 'Bingo Recreativo + Interativo',
       interativosCount: 2,
-      interativosSchedule: '19h às 23h',
+      interativosSchedule: '21h às 23h',
       estimatedAudience: 100,
       color: OFFICIAL_DAY_EVENT_COLORS[5].hex,
       colorName: 'Laranja',
@@ -841,7 +861,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       clubeDosCuecas: true,
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_cf45977f00da4353a3e84aa3853114d6~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_cf45977f00da4353a3e84aa3853114d6~mv2.jpg',
-      description: 'A SEXTA HOT abre oficialmente o fim de semana do Clube dos Cuecas no Clube Soho com a combinação irresistível de diversão, sedução e muita pegação! Sempre com DJ residente convidado e interativos, além do tradicional Bingo Recreativo em uma noite quente e descontraída até a meia-noite.',
+      description: 'A SEXTA HOT abre oficialmente o fim de semana do Clube dos Cuecas no Clube Soho com a combinação irresistível de diversão, sedução e muita pegação! Sempre com DJ residente convidado e interativos das 21h às 23h, além do tradicional Bingo Recreativo em uma noite quente e descontraída até a meia-noite.',
       highlight: 'Pista animada à noite, área de darkroom, corredores e área de bar liberado • Bingo Recreativo.',
       audience: 'Público maduro, fiel e homens em busca de diversão, prêmios e interação.',
       publico: 'Maduros • Tema Bingo • Clube dos Cuecas',
@@ -872,7 +892,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       promo: '',
       desafio: 'Com DJ + Interativo',
       interativosCount: 3,
-      interativosSchedule: '19h às 23h30',
+      interativosSchedule: '21h às 23h',
       estimatedAudience: 150,
       color: OFFICIAL_DAY_EVENT_COLORS[6].hex,
       colorName: 'Vermelho',
@@ -881,7 +901,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       clubeDosCuecas: true,
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_4bf1e8b5448a4b5e941539840ede0c44~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_4bf1e8b5448a4b5e941539840ede0c44~mv2.jpg',
-      description: 'O maior sucesso do Clube Soho em Brasília! Todo sábado o CLUBE DOS CUECAS entrega energia máxima em clima de balada, sempre com DJ residente convidado e interativos, darkroom completo, sling, cabines e pista animada até a meia-noite.',
+      description: 'O maior sucesso do Clube Soho em Brasília! Todo sábado o CLUBE DOS CUECAS entrega energia máxima em clima de balada, sempre com DJ residente convidado e interativos das 21h às 23h, darkroom completo, sling, cabines e pista animada até a meia-noite.',
       highlight: 'Pista animada à noite, área de darkroom, corredores e área de bar liberado.',
       audience: 'Público jovem, animado e frequentadores que curtem balada, DJ e muita interação.',
       publico: 'Jovens • Tema Balada • Clube dos Cuecas',
@@ -912,7 +932,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       promo: '',
       desafio: 'Com DJ + Interativo',
       interativosCount: 2,
-      interativosSchedule: '18h às 21h',
+      interativosSchedule: '19h às 21h',
       estimatedAudience: 130,
       color: OFFICIAL_DAY_EVENT_COLORS[0].hex,
       colorName: 'Rosa',
@@ -921,7 +941,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       clubeDosCuecas: true,
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_6944eb44905842669547af2b9b695517~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_6944eb44905842669547af2b9b695517~mv2.jpg',
-      description: 'A DOMINGAYRA fecha o fim de semana do Clube dos Cuecas em altíssimo astral no Clube Soho! Com clima leve, dançante e de muita paquera, sempre com DJ residente convidado e interativos, bar completo e toda a estrutura da sauna das 15h às 22h.',
+      description: 'A DOMINGAYRA fecha o fim de semana do Clube dos Cuecas em altíssimo astral no Clube Soho! Com clima leve, dançante e de muita paquera, sempre com DJ residente convidado e interativos das 19h às 21h, bar completo e toda a estrutura da sauna das 15h às 22h.',
       highlight: 'Pista animada, área de darkroom, corredores e área de bar liberado.',
       audience: 'Público jovem, animado e quem quer encerrar o domingo com música, paquera e sauna.',
       publico: 'Jovens • Tema Balada • Clube dos Cuecas',

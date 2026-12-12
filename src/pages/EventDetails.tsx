@@ -800,7 +800,7 @@ export function EventDetails() {
           const scheduleText =
             (event as any).interativosSchedule ||
             interativosWin.label ||
-            ((refDow === 5 || refDow === 6) ? '19h às 23h30' : '18h às 21h');
+            ((refDow === 5 || refDow === 6) ? '21h às 23h' : (refDow === 3 || refDow === 4 ? '20h às 22h' : '19h às 21h'));
           const expectedCount =
             (event as any).interativosCount ||
             interativosWin.count ||
