@@ -35,6 +35,8 @@ interface CheckoutModalProps {
 }
 
 const DEFAULT_MP_PUBLIC_KEY = 'APP_USR-4cc3a26f-8a2f-4f99-b4f4-6d7c8120eda1';
+// Compra antecipada online de ingressos temporariamente desabilitada (mude para true para reativar o Mercado Pago)
+const ONLINE_TICKET_PAYMENT_ENABLED = false;
 
 try {
   initMercadoPago(DEFAULT_MP_PUBLIC_KEY, { locale: 'pt-BR' });
@@ -757,7 +759,35 @@ export const CheckoutModal = React.memo(function CheckoutModal({ isOpen, onClose
                   </button>
                 </div>
                 
-                {paymentStatus === 'approved' ? (
+                {!ONLINE_TICKET_PAYMENT_ENABLED ? (
+                    <div className="bg-[#111119] border border-white/10 rounded-2xl p-6 sm:p-8 text-center space-y-4">
+                      <div className="w-14 h-14 mx-auto rounded-full bg-[#EC222C]/15 border border-[#EC222C]/40 flex items-center justify-center">
+                        <i className="ph-fill ph-clock text-3xl text-[#EC222C]"></i>
+                      </div>
+                      <span className="inline-block px-3 py-1 rounded-full bg-white/5 border border-white/10 font-oswald text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd6a5]">
+                        Em breve • Venda Online
+                      </span>
+                      <h3 className="font-oswald font-bold text-xl sm:text-2xl uppercase tracking-wider text-white">
+                        Compra antecipada será ativada em breve
+                      </h3>
+                      <p className="font-barlow text-sm text-gray-300 leading-relaxed max-w-md mx-auto">
+                        Seu cadastro foi recebido! No momento, a compra online de ingressos antecipados ainda está sendo finalizada e será liberada em breve.
+                      </p>
+                      <p className="font-barlow text-xs text-gray-400 max-w-md mx-auto">
+                        Por enquanto, a entrada é adquirida diretamente no balcão do Clube Soho no dia do evento.
+                      </p>
+                      <div className="pt-2">
+                        <Button
+                          onClick={onClose}
+                          variant="primary"
+                          fullWidth
+                          size="lg"
+                        >
+                          ENTENDI
+                        </Button>
+                      </div>
+                    </div>
+                ) : paymentStatus === 'approved' ? (
                     <div className="text-center py-10 text-[#39b54a] font-oswald text-xl uppercase tracking-widest">
                        <i className="ph-fill ph-check-circle text-5xl mb-4"></i>
                        <p>Pagamento Aprovado!</p>
