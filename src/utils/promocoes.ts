@@ -295,19 +295,19 @@ export function getOfficialPromotions(wppNum: string = '5561981630364'): Officia
       id: 'promo_primeira_hora',
       key: 'primeira_hora',
       order: 1,
-      nome: 'Primeira Hora',
-      nomePDV: 'PRIMEIRA HORA',
+      nome: 'Hora Relax',
+      nomePDV: 'HORA RELAX',
       tag: '🔥 DESTAQUE • R$ 35 • SEG A QUI',
       destaque: true,
       descricao:
-        'Chegue cedo de Segunda a Quinta-feira, das 16h às 18h, e pague apenas R$ 35,00 para entrar no Clube Soho! Válido diretamente na recepção dentro do horário promocional. Não cumulativo com outras promoções.',
+        'Aproveite a Hora Relax de Segunda a Quinta-feira, das 15h às 17h (horário mais tranquilo da sauna), e pague apenas R$ 35,00 para entrar no Clube Soho! Após esse horário, vale o valor vigente atual. Válido diretamente na recepção dentro do horário promocional. Não cumulativo com outras promoções.',
       descricaoPDV:
-        'Entrada promocional de R$ 35,00 de Segunda a Quinta-feira, para chegadas das 16h às 18h (direto no balcão).',
+        'Entrada promocional de R$ 35,00 de Segunda a Quinta-feira, das 15h às 17h (direto no balcão). Após esse horário, valor vigente.',
       icon: 'lightning',
       color: '#EC222C',
-      buttonText: 'Consultar Primeira Hora',
+      buttonText: 'Consultar Hora Relax',
       buttonLink: `https://wa.me/${cleanWpp}?text=${encodeURIComponent(
-        'Oi! Gostaria de saber mais sobre a promoção Primeira Hora (R$ 35 de segunda a quinta, das 16h às 18h).'
+        'Oi! Gostaria de saber mais sobre a promoção Hora Relax (R$ 35 de segunda a quinta, das 15h às 17h).'
       )}`,
       status: 'Ativa',
       tipo: 'Balcao',
@@ -315,16 +315,16 @@ export function getOfficialPromotions(wppNum: string = '5561981630364'): Officia
       creditoConcedido: 0,
       diasDisponiveis: ['Segunda', 'Terça', 'Quarta', 'Quinta'],
       eventosDisponiveis: [],
-      horarioInicio: '16:00',
-      horarioFim: '18:00',
+      horarioInicio: '15:00',
+      horarioFim: '17:00',
       itensAutomaticos: [],
       tipoDesconto: 'ValorFixo',
       observacoes:
-        'Válida de Segunda a Quinta-feira para entradas realizadas entre 16h e 18h por R$ 35,00. Não cumulativa.',
+        'Válida de Segunda a Quinta-feira para entradas realizadas entre 15h e 17h por R$ 35,00. Após esse horário, vale o valor vigente atual. Não cumulativa.',
       regras: {
         diasValidos: ['Segunda', 'Terça', 'Quarta', 'Quinta'],
-        horarioInicio: '16:00',
-        horarioFim: '18:00',
+        horarioInicio: '15:00',
+        horarioFim: '17:00',
         cumulativo: false,
       },
       beneficio: {

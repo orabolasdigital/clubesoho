@@ -117,7 +117,7 @@ export function Promocoes() {
         }
         keywords={
           seoConfig?.seoKeywords ||
-          'promoções clube soho, primeira hora, vantagens membros clube soho, descontos brasília'
+          'promoções clube soho, hora relax, vantagens membros clube soho, descontos brasília'
         }
         image={seoConfig?.seoImage}
         ogTitle={seoConfig?.ogTitle || 'Promoções Vigentes | Clube Soho'}
@@ -209,7 +209,7 @@ export function Promocoes() {
                         <div className="mb-4 p-3 rounded-xl bg-black/55 border border-[#EC222C]/40 flex items-center justify-between gap-3">
                           <div className="font-oswald text-xs uppercase tracking-wider text-gray-200 leading-tight">
                             <span className="block text-white font-bold">SEGUNDA A QUINTA</span>
-                            <span className="text-[#f3bfd0]">CHEGANDO DAS 16H ÀS 18H</span>
+                            <span className="text-[#f3bfd0]">CHEGANDO DAS 15H ÀS 17H</span>
                           </div>
                           <span className="font-alfa text-2xl text-white shrink-0">R$ 35</span>
                         </div>

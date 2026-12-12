@@ -100,7 +100,7 @@ export function PDVPromocoesManager() {
   const handleSyncOfficialPromos = async () => {
     if (
       !window.confirm(
-        'Deseja sincronizar as promoções oficiais vigentes do Clube Soho (Primeira Hora R$ 35, Residência de DJs, Seja um Interativo, VIP Aniversário, Junte e Ganhe e Top Membros) no banco de dados?'
+        'Deseja sincronizar as promoções oficiais vigentes do Clube Soho (Hora Relax R$ 35, Residência de DJs, Seja um Interativo, VIP Aniversário, Junte e Ganhe e Top Membros) no banco de dados?'
       )
     ) {
       return;

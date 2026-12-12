@@ -736,9 +736,9 @@ export function initHomeLogic() {
       }
 
       if (day === 1) {
-          promoHTML += makePromoItem('ph ph-microphone-stage text-[#2563eb]', 'Promoção da Primeira Hora', 'Karaokê + Rodadas de cerveja e refri liberada das 19h às 20h', 'text-[#2563eb]');
+          promoHTML += makePromoItem('ph ph-microphone-stage text-[#2563eb]', 'Promoção Hora Relax (15h às 17h)', 'Karaokê + Rodadas de cerveja e refri liberada das 19h às 20h', 'text-[#2563eb]');
       } else if (day === 2 || day === 3 || day === 4) {
-          promoHTML += makePromoItem('ph ph-beer-stein text-[#39b54a]', 'Promoção da Primeira Hora', 'Happy Hour especial das 18h às 20h', 'text-[#39b54a]');
+          promoHTML += makePromoItem('ph ph-beer-stein text-[#39b54a]', 'Promoção Hora Relax (15h às 17h)', 'Happy Hour especial das 18h às 20h', 'text-[#39b54a]');
       }
 
       if (promoHTML !== "") {

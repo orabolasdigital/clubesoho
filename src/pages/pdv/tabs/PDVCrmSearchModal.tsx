@@ -2749,7 +2749,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                        <div>
                          <strong className="font-oswald uppercase tracking-wider block text-amber-400">Regra de Ingresso Promocional:</strong>
                          <span className="font-barlow text-[11px] text-amber-200/90 leading-tight block">
-                           A promoção Primeira Hora (R$ 35,00 de Segunda a Quinta, das 16h às 18h) não é cumulativa com outros benefícios promocionais.
+                           A promoção Hora Relax (R$ 35,00 de Segunda a Quinta, das 15h às 17h) não é cumulativa com outros benefícios promocionais. Após esse horário, aplica-se o valor vigente da entrada.
                          </span>
                        </div>
                      </div>
@@ -2764,10 +2764,10 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                          const promoCandidates = [
                             {
                               id: 'promo_primeira_hora',
-                              nome: 'PRIMEIRA HORA',
+                              nome: 'HORA RELAX',
                               valor: 35,
-                              desc: 'R$ 35,00 de Segunda a Quinta, das 16h às 18h (direto no balcão)',
-                              isAvailable: ['Segunda', 'Terça', 'Quarta', 'Quinta'].includes(todayName) && currentHour >= 16 && currentHour < 18
+                              desc: 'R$ 35,00 de Segunda a Quinta, das 15h às 17h (direto no balcão)',
+                              isAvailable: ['Segunda', 'Terça', 'Quarta', 'Quinta'].includes(todayName) && currentHour >= 15 && currentHour < 17
                             },
                             {
                               id: 'promo_vip_niver',
@@ -2815,6 +2815,13 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                             if (Array.isArray(p.diasDisponiveis) && p.diasDisponiveis.length > 0) {
                               avail = avail && p.diasDisponiveis.includes(todayName);
                             }
+                            if (p.horarioInicio && p.horarioFim) {
+                              const startH = parseInt(String(p.horarioInicio).split(':')[0], 10);
+                              const endH = parseInt(String(p.horarioFim).split(':')[0], 10);
+                              if (!Number.isNaN(startH) && !Number.isNaN(endH)) {
+                                avail = avail && currentHour >= startH && currentHour < endH;
+                              }
+                            }
                             if (Array.isArray(p.eventosDisponiveis) && p.eventosDisponiveis.length > 0) {
                               avail = avail && p.eventosDisponiveis.some((ev: string) => eventTitle.includes(ev.toUpperCase()));
                             }
@@ -2823,6 +2830,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                               c =>
                                 c.id === p.id ||
                                 c.nome.toUpperCase() === pNameUpper ||
+                                (c.id === 'promo_primeira_hora' && (pNameUpper === 'PRIMEIRA HORA' || pNameUpper === 'HORA RELAX')) ||
                                 (c.id === 'promo_vip_niver' && (pNameUpper === 'VIP NIVER' || pNameUpper === 'VIP ANIVERSARIO')) ||
                                 (c.id === 'promo_top_membro' && pNameUpper === 'TOP MEMBRO')
                             );
