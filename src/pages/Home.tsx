@@ -186,9 +186,10 @@ export function Home() {
                  });
              }
 
-             // PRIORITY 3: General recurring events (também usado como fallback para meses além de selectedDates)
+             // PRIORITY 3: General recurring events (apenas para eventos SEM lista explícita de selectedDates)
              if (!selected) {
                  selected = possibleEvents.find((e:any) => {
+                     if (Array.isArray(e.selectedDates) && e.selectedDates.length > 0) return false;
                      if (e.frequencyType !== 'mensal') return false;
                      if (String(e.dayOfWeek) !== dayOfWeek) return false;
                      return Array.isArray(e.weekOfMonth)
@@ -198,6 +199,7 @@ export function Home() {
              }
              if (!selected) {
                  selected = possibleEvents.find((e:any) => {
+                     if (Array.isArray(e.selectedDates) && e.selectedDates.length > 0) return false;
                      if (e.frequencyType !== 'semanal') return false;
                      return String(e.dayOfWeek) === dayOfWeek;
                  });
@@ -1006,7 +1008,7 @@ export function Home() {
                     <div className="flex flex-col gap-1.5 mb-8 font-barlow text-[13px] md:text-[14px] text-gray-300 leading-tight border-y border-dashed border-white/10 py-5">
                         <div><strong className="text-[var(--evento-cor-atual)] mr-2 font-oswald uppercase tracking-widest text-[11px] md:text-[12px] font-medium" style={{ color: 'var(--evento-cor-atual)' }}>Destaque:</strong> <span id="txtDestaque">--</span></div>
                         <div><strong className="text-[var(--evento-cor-atual)] mr-2 font-oswald uppercase tracking-widest text-[11px] md:text-[12px] font-medium" style={{ color: 'var(--evento-cor-atual)' }}>Público:</strong> <span id="txtPublico">--</span></div>
-                        <div id="desafio-info-wrapper" style={{ display: 'none' }}><strong className="text-[var(--evento-cor-atual)] mr-2 font-oswald uppercase tracking-widest text-[11px] md:text-[12px] font-medium" style={{ color: 'var(--evento-cor-atual)' }}>Interativos Convidados:</strong> <span id="txtDesafio">--</span></div>
+                        <div id="desafio-info-wrapper" style={{ display: 'none' }}><strong className="text-[var(--evento-cor-atual)] mr-2 font-oswald uppercase tracking-widest text-[11px] md:text-[12px] font-medium" style={{ color: 'var(--evento-cor-atual)' }}>DJ / Interativo:</strong> <span id="txtDesafio">--</span></div>
                         <div id="promo-info-wrapper"><strong className="text-[var(--evento-cor-atual)] mr-2 font-oswald uppercase tracking-widest text-[11px] md:text-[12px] font-medium" style={{ color: 'var(--evento-cor-atual)' }}>Promoção:</strong> <span id="txtPromo">--</span></div>
                     </div>
 

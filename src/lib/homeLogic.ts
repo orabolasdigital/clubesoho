@@ -645,8 +645,13 @@ export function initHomeLogic() {
       const desafioWrap = document.getElementById('desafio-info-wrapper');
       const txtDesafio = document.getElementById('txtDesafio');
       const interativosInfo = getInterativosWindowForDay(targetDate.getDay());
-      const scheduleLabel = ev.interativosSchedule || ev.rawEvent?.interativosSchedule || interativosInfo.label;
-      const expectedCount = ev.interativosCount || ev.rawEvent?.interativosCount || interativosInfo.count;
+      const rawSchedule = ev.interativosSchedule || ev.rawEvent?.interativosSchedule || '';
+      const hasTimeRange = /\d{1,2}h|\d{1,2}:\d{2}/i.test(rawSchedule);
+      const scheduleLabel = hasTimeRange
+        ? rawSchedule
+        : (interativosInfo.startHour && interativosInfo.endHour
+            ? `${interativosInfo.startHour.replace(':00', 'h')} às ${interativosInfo.endHour.replace(':00', 'h')}`
+            : interativosInfo.label);
 
       if (txtDesafio && desafioWrap) {
           if (scheduleLabel || bannerLinkedInterativos.length > 0) {
@@ -667,7 +672,7 @@ export function initHomeLogic() {
                   .join(' <span class="text-gray-500 mx-1">•</span> ');
 
               const schedulePill = scheduleLabel
-                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[5px] bg-[#d10a0a]/20 border border-[#d10a0a]/60 text-[#ff4d4d] font-oswald text-[11px] uppercase tracking-wider font-bold">★ ${expectedCount ? `${expectedCount} interativos • ` : ''}das ${escapeHtml(scheduleLabel)}</span>`
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[5px] bg-[#d10a0a]/20 border border-[#d10a0a]/60 text-[#ff4d4d] font-oswald text-[11px] uppercase tracking-wider font-bold">★ ${escapeHtml(scheduleLabel)}</span>`
                   : '';
 
               txtDesafio.innerHTML = handlesHtml
@@ -680,7 +685,8 @@ export function initHomeLogic() {
 
       const promoInfoWrap = document.getElementById('promo-info-wrapper');
       const txtPromo = document.getElementById('txtPromo');
-      const promoVal = ev.promo || ev.rawEvent?.promo;
+      const isWeekendNoPromo = targetDate.getDay() === 5 || targetDate.getDay() === 6 || targetDate.getDay() === 0;
+      const promoVal = isWeekendNoPromo ? '' : (ev.promo || ev.rawEvent?.promo);
       if (promoInfoWrap && txtPromo) {
           if (promoVal && promoVal.trim() && promoVal !== '--') {
               promoInfoWrap.style.display = 'block';
@@ -712,15 +718,9 @@ export function initHomeLogic() {
       }
 
       if (day === 1) {
-          promoHTML += makePromoItem('ph ph-microphone-stage text-[#2563eb]', 'Segundona', 'Karaokê + Rodadas de cerveja e refri liberada das 19h às 20h • R$50 no balcão | R$40 antecipado pelo site', 'text-[#2563eb]');
+          promoHTML += makePromoItem('ph ph-microphone-stage text-[#2563eb]', 'Promoção da Primeira Hora', 'Karaokê + Rodadas de cerveja e refri liberada das 19h às 20h', 'text-[#2563eb]');
       } else if (day === 2 || day === 3 || day === 4) {
-          promoHTML += makePromoItem('ph ph-beer-stein text-[#39b54a]', 'Happy Hour', 'Happy Hour especial das 18h às 20h • R$50 no balcão | R$40 antecipado pelo site', 'text-[#39b54a]');
-      } else if (day === 5) {
-          promoHTML += makePromoItem('ph ph-star text-[#f97316]', 'Sexta Hot', 'Bingo Recreativo + Interativo • R$60 no balcão | R$50 antecipado pelo site', 'text-[#f97316]');
-      } else if (day === 6) {
-          promoHTML += makePromoItem('ph ph-vinyl-record text-[#dc2626]', 'Clube dos Cuecas', 'Com DJ + Interativo até a meia-noite • R$60 no balcão | R$50 antecipado pelo site', 'text-[#dc2626]');
-      } else if (day === 0) {
-          promoHTML += makePromoItem('ph ph-vinyl-record text-[#ec4899]', 'Domingayra', 'Com DJ + Interativo das 15h às 22h • R$60 no balcão | R$50 antecipado pelo site', 'text-[#ec4899]');
+          promoHTML += makePromoItem('ph ph-beer-stein text-[#39b54a]', 'Promoção da Primeira Hora', 'Happy Hour especial das 18h às 20h', 'text-[#39b54a]');
       }
 
       if (promoHTML !== "") {

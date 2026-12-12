@@ -610,13 +610,48 @@ export const OFFICIAL_RADAR_SCHEDULE: Record<number, OfficialRadarSlot[]> = {
  * Dezembro, Janeiro, Fevereiro e Março.
  */
 export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
-  const monDates = buildDecToMarDates(1);
-  const tueDates = buildDecToMarDates(2);
-  const wedDates = buildDecToMarDates(3);
-  const thuDates = buildDecToMarDates(4);
-  const friDates = buildDecToMarDates(5);
-  const satDates = buildDecToMarDates(6);
-  const sunDates = buildDecToMarDates(0);
+  const monDates = [
+    '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28',
+    '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25',
+    '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22',
+    '2027-03-01', '2027-03-08', '2027-03-15', '2027-03-22', '2027-03-29',
+  ];
+  const tueDates = [
+    '2026-12-01', '2026-12-08', '2026-12-15', '2026-12-22', '2026-12-29',
+    '2027-01-05', '2027-01-12', '2027-01-19', '2027-01-26',
+    '2027-02-02', '2027-02-09', '2027-02-16', '2027-02-23',
+    '2027-03-02', '2027-03-09', '2027-03-16', '2027-03-23', '2027-03-30',
+  ];
+  const wedDates = [
+    '2026-12-02', '2026-12-09', '2026-12-16', '2026-12-23', '2026-12-30',
+    '2027-01-06', '2027-01-13', '2027-01-20', '2027-01-27',
+    '2027-02-03', '2027-02-10', '2027-02-17', '2027-02-24',
+    '2027-03-03', '2027-03-10', '2027-03-17', '2027-03-24', '2027-03-31',
+  ];
+  const thuDates = [
+    '2026-12-03', '2026-12-10', '2026-12-17',
+    '2027-01-07', '2027-01-14', '2027-01-21', '2027-01-28',
+    '2027-02-04', '2027-02-11', '2027-02-18', '2027-02-25',
+    '2027-03-04', '2027-03-11', '2027-03-18', '2027-03-25',
+  ];
+  const friDates = [
+    '2026-12-04', '2026-12-11', '2026-12-18',
+    '2027-01-08', '2027-01-15', '2027-01-22', '2027-01-29',
+    '2027-02-05', '2027-02-12', '2027-02-19', '2027-02-26',
+    '2027-03-05', '2027-03-12', '2027-03-19', '2027-03-26',
+  ];
+  const satDates = [
+    '2026-12-05', '2026-12-12', '2026-12-19', '2026-12-26',
+    '2027-01-02', '2027-01-09', '2027-01-16', '2027-01-23', '2027-01-30',
+    '2027-02-06', '2027-02-13', '2027-02-20', '2027-02-27',
+    '2027-03-06', '2027-03-13', '2027-03-20', '2027-03-27',
+  ];
+  const sunDates = [
+    '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27',
+    '2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31',
+    '2027-02-07', '2027-02-14', '2027-02-21', '2027-02-28',
+    '2027-03-07', '2027-03-14', '2027-03-21', '2027-03-28',
+  ];
 
   return [
     // 1. TODA SEGUNDA — SEGUNDONA (AZUL - Relaxante - Maduros - Tema Retrô)
@@ -638,7 +673,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       time: '15:00 às 22:00',
       priceAdvance: 40,
       priceDoor: 50,
-      promo: 'Karaokê + Rodadas de cerveja e refri liberada das 19h às 20h! • R$50 no balcão | R$40 antecipado pelo site',
+      promo: 'Promoção da Primeira Hora • Karaokê + Rodadas de cerveja e refri liberada das 19h às 20h',
       desafio: '',
       interativosCount: 0,
       interativosSchedule: '',
@@ -649,8 +684,8 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       profileGroup: 'Maduros',
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_b77eaab5a18c45d4a4674da8c1d336a0~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_b77eaab5a18c45d4a4674da8c1d336a0~mv2.jpg',
-      description: 'A Segundona do Clube Soho transforma o início da semana no melhor momento para curar a ressaca, relaxar na sauna, aproveitar nossas massagens e curtir o clima retrô no sigilo. A noite ainda conta com Karaokê e rodadas de cerveja e refrigerante liberadas das 19h às 20h para começar a semana no melhor astral.',
-      highlight: 'Karaokê + Rodadas de cerveja e refri liberada das 19h às 20h • Tema Retrô.',
+      description: 'A Segundona do Clube Soho transforma o início da semana no melhor momento para relaxar na sauna, aproveitar nossas massagens e curtir o clima retrô no sigilo. A noite conta com Karaokê, área de darkroom, corredores e área de bar liberado para começar a semana no melhor astral.',
+      highlight: 'Karaokê + área de darkroom, corredores e bar liberado • Tema Retrô.',
       audience: 'Maduros, frequentadores discretos e quem busca relaxamento, sauna e clima retrô.',
       publico: 'Maduros • Tema Retrô (Relaxante)',
       hashtags: '#Segundona #ClubeSoho #TemaRetro #Relaxante #Karaoke #Brasilia',
@@ -677,7 +712,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       time: '15:00 às 22:00',
       priceAdvance: 40,
       priceDoor: 50,
-      promo: 'Happy Hour das 18h às 20h • R$50 no balcão | R$40 antecipado pelo site',
+      promo: 'Promoção da Primeira Hora • Happy Hour das 18h às 20h',
       desafio: '',
       interativosCount: 0,
       interativosSchedule: '',
@@ -688,8 +723,8 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       profileGroup: 'Misto',
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_0e051285c7584fe4b8f4549e653033bc~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_0e051285c7584fe4b8f4549e653033bc~mv2.jpg',
-      description: 'A terça-feira RELAXXX é o convite perfeito para relaxar, destravar o corpo e fugir da rotina. Com clima descontraído, tema colegial e público misto com forte presença universitária, você aproveita as saunas, massagens, pegação no vapor e nosso Happy Hour especial das 18h às 20h.',
-      highlight: 'Happy Hour das 18h às 20h • Universitários & Tema Colegial.',
+      description: 'A terça-feira RELAXXX é o convite perfeito para relaxar, destravar o corpo e fugir da rotina. Com clima descontraído, tema colegial e público misto com forte presença universitária, você aproveita as saunas, massagens, darkroom, corredores e área de bar liberado.',
+      highlight: 'Ambiente relaxante com área de darkroom, corredores e bar liberado • Tema Colegial.',
       audience: 'Público misto, universitários e homens que buscam relaxamento e boas conexões.',
       publico: 'Misto • Tema Colegial (Universitários)',
       hashtags: '#Relaxxx #ClubeSoho #Universitarios #TemaColegial #HappyHour #Brasilia',
@@ -716,7 +751,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       time: '15:00 às 23:00',
       priceAdvance: 40,
       priceDoor: 50,
-      promo: 'Happy Hour das 18h às 20h • R$50 no balcão | R$40 antecipado pelo site',
+      promo: 'Promoção da Primeira Hora • Happy Hour das 18h às 20h',
       desafio: '',
       interativosCount: 0,
       interativosSchedule: '',
@@ -727,8 +762,8 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       profileGroup: 'Maduros',
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_460a9b63b68f4828910bbc8ae888a122~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_460a9b63b68f4828910bbc8ae888a122~mv2.jpg',
-      description: 'A tradicional quarta-feira de karaokê do Clube Soho! No KARALHOKE você solta a voz no tema musical, confraterniza no bar com Happy Hour das 18h às 20h e curte toda a estrutura da sauna, darkroom e cabines até as 23h.',
-      highlight: 'Karaokê animado + Happy Hour das 18h às 20h • Tema Musical.',
+      description: 'A tradicional quarta-feira de karaokê do Clube Soho! No KARALHOKE você solta a voz no tema musical, confraterniza no bar e curte toda a estrutura da sauna, darkroom, corredores e cabines até as 23h.',
+      highlight: 'Karaokê animado, área de darkroom, corredores e bar liberado • Tema Musical.',
       audience: 'Público maduro, animado e amantes de música, paquera e boa companhia.',
       publico: 'Maduros • Tema Musical (Karaokê)',
       hashtags: '#Karalhoke #ClubeSoho #Karaoke #TemaMusical #HappyHour #Brasilia',
@@ -755,7 +790,7 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       time: '15:00 às 23:00',
       priceAdvance: 40,
       priceDoor: 50,
-      promo: 'Happy Hour das 18h às 20h • R$50 no balcão | R$40 antecipado pelo site',
+      promo: 'Promoção da Primeira Hora • Happy Hour das 18h às 20h',
       desafio: '',
       interativosCount: 0,
       interativosSchedule: '',
@@ -766,8 +801,8 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       profileGroup: 'Misto',
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_4f7791a55f444d6790fb736ba0905944~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_4f7791a55f444d6790fb736ba0905944~mv2.jpg',
-      description: 'Quinta-feira é o ponto de encontro da comunidade ursina e admiradores em Brasília! Na QUINTAS INTENÇÕES, homens peludos, barbudos, parrudos e admiradores se encontram em um clima livre e acolhedor com Happy Hour das 18h às 20h e programação até as 23h.',
-      highlight: 'Encontro da comunidade ursina e admiradores + Happy Hour das 18h às 20h.',
+      description: 'Quinta-feira é o ponto de encontro da comunidade ursina e admiradores em Brasília! Na QUINTAS INTENÇÕES, homens peludos, barbudos, parrudos e admiradores se encontram em um clima livre e acolhedor com darkroom, corredores e área de bar liberado até as 23h.',
+      highlight: 'Encontro da comunidade ursina com área de darkroom, corredores e bar liberado.',
       audience: 'Público misto, ursos, barbudos, peludos e admiradores da estética masculina.',
       publico: 'Misto • Tema Ursos',
       hashtags: '#QuintasIntencoes #ClubeSoho #Ursos #Bears #HappyHour #Brasilia',
@@ -794,10 +829,10 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       time: '15:00 às 00:00',
       priceAdvance: 50,
       priceDoor: 60,
-      promo: 'Bingo Recreativo + Interativo • R$60 no balcão | R$50 antecipado pelo site',
+      promo: '',
       desafio: 'Bingo Recreativo + Interativo',
       interativosCount: 2,
-      interativosSchedule: 'Bingo + Interativo',
+      interativosSchedule: '19h às 23h',
       estimatedAudience: 100,
       color: OFFICIAL_DAY_EVENT_COLORS[5].hex,
       colorName: 'Laranja',
@@ -806,8 +841,8 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       clubeDosCuecas: true,
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_cf45977f00da4353a3e84aa3853114d6~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_cf45977f00da4353a3e84aa3853114d6~mv2.jpg',
-      description: 'A SEXTA HOT abre oficialmente o fim de semana do Clube dos Cuecas no Clube Soho com a combinação irresistível de diversão, sedução e muita pegação! O destaque fica para o tradicional Bingo Recreativo + Interativo, reunindo cerca de 100 homens em uma noite quente e descontraída até a meia-noite.',
-      highlight: 'Bingo Recreativo + Interativo • Selo Clube dos Cuecas.',
+      description: 'A SEXTA HOT abre oficialmente o fim de semana do Clube dos Cuecas no Clube Soho com a combinação irresistível de diversão, sedução e muita pegação! Sempre com DJ residente convidado e interativos, além do tradicional Bingo Recreativo em uma noite quente e descontraída até a meia-noite.',
+      highlight: 'Pista animada à noite, área de darkroom, corredores e área de bar liberado • Bingo Recreativo.',
       audience: 'Público maduro, fiel e homens em busca de diversão, prêmios e interação.',
       publico: 'Maduros • Tema Bingo • Clube dos Cuecas',
       hashtags: '#SextaHot #ClubeDosCuecas #ClubeSoho #Bingo #Interativo #Brasilia',
@@ -834,10 +869,10 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       time: '15:00 às 00:00',
       priceAdvance: 50,
       priceDoor: 60,
-      promo: 'Com DJ + Interativo • R$60 no balcão | R$50 antecipado pelo site',
+      promo: '',
       desafio: 'Com DJ + Interativo',
       interativosCount: 3,
-      interativosSchedule: 'DJ + Interativo',
+      interativosSchedule: '19h às 23h30',
       estimatedAudience: 150,
       color: OFFICIAL_DAY_EVENT_COLORS[6].hex,
       colorName: 'Vermelho',
@@ -846,8 +881,8 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       clubeDosCuecas: true,
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_4bf1e8b5448a4b5e941539840ede0c44~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_4bf1e8b5448a4b5e941539840ede0c44~mv2.jpg',
-      description: 'O maior sucesso do Clube Soho em Brasília! Todo sábado o CLUBE DOS CUECAS entrega energia máxima em clima de balada, pista animada com DJs convidados e Interativos, darkroom completo, sling, cabines e casa cheia com média de 150 pessoas até a meia-noite.',
-      highlight: 'Com DJ + Interativo • Pista animada até a meia-noite (Pico de 150 pessoas).',
+      description: 'O maior sucesso do Clube Soho em Brasília! Todo sábado o CLUBE DOS CUECAS entrega energia máxima em clima de balada, sempre com DJ residente convidado e interativos, darkroom completo, sling, cabines e pista animada até a meia-noite.',
+      highlight: 'Pista animada à noite, área de darkroom, corredores e área de bar liberado.',
       audience: 'Público jovem, animado e frequentadores que curtem balada, DJ e muita interação.',
       publico: 'Jovens • Tema Balada • Clube dos Cuecas',
       hashtags: '#ClubeDosCuecas #ClubeSoho #TemaBalada #DJ #Interativo #Brasilia',
@@ -874,10 +909,10 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       time: '15:00 às 22:00',
       priceAdvance: 50,
       priceDoor: 60,
-      promo: 'Com DJ + Interativo • R$60 no balcão | R$50 antecipado pelo site',
+      promo: '',
       desafio: 'Com DJ + Interativo',
       interativosCount: 2,
-      interativosSchedule: 'DJ + Interativo',
+      interativosSchedule: '18h às 21h',
       estimatedAudience: 130,
       color: OFFICIAL_DAY_EVENT_COLORS[0].hex,
       colorName: 'Rosa',
@@ -886,8 +921,8 @@ export const OFFICIAL_EVENTS: OfficialEventTemplate[] = (() => {
       clubeDosCuecas: true,
       imageUrl: 'https://static.wixstatic.com/media/02c8e0_6944eb44905842669547af2b9b695517~mv2.jpg',
       socialShareImage: 'https://static.wixstatic.com/media/02c8e0_6944eb44905842669547af2b9b695517~mv2.jpg',
-      description: 'A DOMINGAYRA fecha o fim de semana do Clube dos Cuecas em altíssimo astral no Clube Soho! Com clima leve, dançante e de muita paquera, o domingo reúne cerca de 130 pessoas ao som de DJs convidados, presença de Interativos, bar completo e toda a estrutura da sauna das 15h às 22h.',
-      highlight: 'Com DJ + Interativo • Selo Clube dos Cuecas (130 pessoas).',
+      description: 'A DOMINGAYRA fecha o fim de semana do Clube dos Cuecas em altíssimo astral no Clube Soho! Com clima leve, dançante e de muita paquera, sempre com DJ residente convidado e interativos, bar completo e toda a estrutura da sauna das 15h às 22h.',
+      highlight: 'Pista animada, área de darkroom, corredores e área de bar liberado.',
       audience: 'Público jovem, animado e quem quer encerrar o domingo com música, paquera e sauna.',
       publico: 'Jovens • Tema Balada • Clube dos Cuecas',
       hashtags: '#Domingayra #ClubeDosCuecas #ClubeSoho #TemaBalada #DJ #Interativo #Brasilia',
