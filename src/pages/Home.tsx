@@ -999,6 +999,15 @@ export function Home() {
                                             );
                                         })()}
 
+                                        {/* Degradê escuro na base fundindo o DJ ao fundo sem deixar a parte inferior clara */}
+                                        <div
+                                            className="absolute bottom-0 inset-x-0 h-[38%] z-[25] pointer-events-none"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(to top, #02040a 0%, rgba(2,4,10,0.92) 32%, rgba(2,4,10,0.55) 64%, transparent 100%)',
+                                            }}
+                                        />
+
                                         {/* Destaque em UMA ÚNICA LINHA alinhado na altura do botão Comprar Ingresso */}
                                         <div className="absolute bottom-14 sm:bottom-16 md:bottom-[78px] inset-x-3 z-30 flex flex-col items-center gap-1">
                                             {visible.map((p, idx) => {

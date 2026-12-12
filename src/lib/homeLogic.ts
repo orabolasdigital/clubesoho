@@ -938,39 +938,45 @@ export function initHomeLogic() {
               w.RAW_INTERATIVOS
           );
           const cardInterativosHtml = (() => {
-              const visible = cardInterativos.slice(0, 3);
+              const visible = cardInterativos.slice(0, 2);
               if (visible.length === 0) return '';
-              const makeCardBubble = (p: any, sz: string, wrap: string, isLead: boolean) => {
-                  const pImg = escapeHtml(getInterativoPhotoUrl(p));
+              const lead = visible[0];
+              const second = visible[1];
+              const leadPhoto = escapeHtml(getInterativoPhotoUrl(lead));
+              const leadName = escapeHtml(lead.apelido || lead.nome || '');
+              const leadSocial = getInterativoSocialDisplay(lead);
+              const leadHandle = leadSocial.handle ? escapeHtml(leadSocial.handle) : '';
+
+              const secondHtml = second ? (() => {
+                  const sPhoto = escapeHtml(getInterativoPhotoUrl(second));
+                  const sName = escapeHtml(second.apelido || second.nome || '');
+                  return `
+                      <div class="absolute bottom-[18%] left-1/2 -translate-x-1/2 h-[72%] w-[92%] flex items-end justify-center z-10 opacity-70 pointer-events-none">
+                          <img src="${sPhoto}" alt="${sName}" onError="this.src='${BRAND_LOGOS.squareColor}'" class="h-full w-full object-contain object-bottom dj-hero-cutout-back select-none" />
+                      </div>`;
+              })() : '';
+
+              const labelsHtml = visible.map((p: any) => {
                   const pName = escapeHtml(p.apelido || p.nome || '');
-                  const social = getInterativoSocialDisplay(p);
-                  const pHandle = social.handle ? escapeHtml(social.handle) : '';
-                  return `<div class="flex flex-col items-center shrink-0 ${wrap}">
-                      <div class="dj-ring-animated ${sz}">
-                          <div class="dj-ring-inner">
-                              <img src="${pImg}" alt="${pName}" onError="this.src='${BRAND_LOGOS.squareColor}'" class="w-full h-full object-cover object-top" />
-                          </div>
-                      </div>
-                      <div class="${isLead ? '-mt-3 px-2.5 py-0.5 max-w-[130px]' : '-mt-2 px-2 py-0.5 max-w-[105px]'} relative z-20 bg-black/88 backdrop-blur-md border border-white/15 rounded-full text-center shadow-lg">
-                          <span class="block font-oswald ${isLead ? 'text-[10px]' : 'text-[8px]'} font-bold uppercase tracking-wider text-white truncate leading-tight">${pName}</span>
-                          ${pHandle ? `<span class="block font-barlow ${isLead ? 'text-[9px]' : 'text-[7px]'} font-semibold text-[#ffd6a5] truncate leading-tight">${pHandle}</span>` : ''}
-                      </div>
+                  const pSoc = getInterativoSocialDisplay(p);
+                  const pHandle = pSoc.handle ? escapeHtml(pSoc.handle) : '';
+                  return `<div class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap bg-black/70 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/15 shadow-lg">
+                      <span class="font-alfa text-[10px] uppercase tracking-wider text-white leading-none">${pName}</span>
+                      ${pHandle ? `<span class="text-white/40 text-[9px]">•</span><span class="font-oswald text-[10px] font-semibold tracking-wider text-[#ffd6a5] leading-none">${pHandle}</span>` : ''}
                   </div>`;
-              };
-              let inner = '';
-              if (visible.length === 1) {
-                  inner = makeCardBubble(visible[0], 'w-20 h-20 md:w-24 md:h-24', 'dj-bubble-float z-20', true);
-              } else if (visible.length === 2) {
-                  inner =
-                      makeCardBubble(visible[0], 'w-18 h-18 md:w-22 md:h-22', 'dj-bubble-float z-20 translate-y-1', true) +
-                      makeCardBubble(visible[1], 'w-14 h-14 md:w-16 md:h-16', 'dj-bubble-float-slow z-10 -ml-4 -translate-y-4', false);
-              } else {
-                  inner =
-                      makeCardBubble(visible[1], 'w-12 h-12 md:w-14 md:h-14', 'dj-bubble-float-slow z-20 -mr-3 -translate-y-4', false) +
-                      makeCardBubble(visible[0], 'w-16 h-16 md:w-20 md:h-20', 'dj-bubble-float z-30', true) +
-                      makeCardBubble(visible[2], 'w-12 h-12 md:w-14 md:h-14', 'dj-bubble-float-alt z-10 -ml-3 translate-y-3', false);
-              }
-              return `<div class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none pt-6">${inner}</div>`;
+              }).join('');
+
+              return `
+                  <div class="absolute inset-x-0 top-6 bottom-[74px] md:bottom-[80px] z-[15] pointer-events-none overflow-hidden flex items-end justify-center">
+                      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[90%] h-[75%] rounded-full blur-2xl opacity-55" style="background: radial-gradient(ellipse at center, ${evColor}99 0%, rgba(200,17,67,0.42) 45%, rgba(73,40,110,0.45) 75%, transparent 100%);"></div>
+                      ${secondHtml}
+                      <div class="relative h-[88%] w-[92%] flex items-end justify-center z-20">
+                          <img src="${leadPhoto}" alt="${leadName}" onError="this.src='${BRAND_LOGOS.squareColor}'" class="h-full w-full object-contain object-bottom dj-hero-cutout select-none" />
+                          <div class="absolute inset-0 dj-tv-scanlines opacity-85 pointer-events-none" style="-webkit-mask-image: url('${leadPhoto}'); mask-image: url('${leadPhoto}'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: bottom center; mask-position: bottom center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"></div>
+                      </div>
+                      <div class="absolute bottom-0 inset-x-0 h-[54%] z-[25]" style="background: linear-gradient(to top, #02040a 0%, rgba(2,4,10,0.94) 36%, rgba(2,4,10,0.68) 68%, transparent 100%);"></div>
+                      <div class="absolute bottom-[98px] md:bottom-[108px] inset-x-2 z-[28] flex flex-col items-center gap-1">${labelsHtml}</div>
+                  </div>`;
           })();
 
           const cardDateObj = new Date(event.dateISO);
@@ -983,10 +989,10 @@ export function initHomeLogic() {
 
           return `
               <div class="group relative min-w-[80vw] w-[80vw] shrink-0 md:min-w-0 md:w-auto h-[380px] md:h-[420px] snap-center flex flex-col event-neon-card overflow-hidden transition-all duration-300" style="border-color: ${evColor}55;">
-                  <div class="absolute inset-0 w-full h-[45%] md:h-[55%] overflow-hidden bg-black flex-1">
+                  <div class="absolute inset-0 w-full h-[55%] md:h-[60%] overflow-hidden bg-black flex-1">
                       <img src="${cardImg}" onError="this.src='${BRAND_LOGOS.squareColor}'" class="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105" />
                       <div class="absolute inset-0 pointer-events-none mix-blend-color" style="background: ${evColor}; opacity: 0.45;"></div>
-                      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(to bottom, ${evColor}33 0%, #000000 92%);"></div>
+                      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(to bottom, ${evColor}33 0%, #02040a 92%);"></div>
                       
                       <div class="absolute top-3 left-0 right-3 flex justify-between gap-2 z-20 pointer-events-none">
                           <div id="proof-tag-car-${event.id}" class="bg-[#0c0c0c]/90 backdrop-blur-sm border border-white/5 px-2.5 py-1.5 flex items-center gap-2 ml-3" style="display: flex">
@@ -999,9 +1005,9 @@ export function initHomeLogic() {
                           </div>
                       </div>
                       ${showClubeDosCuecas ? `<div class="absolute top-12 left-3 z-20 pointer-events-none"><img src="${BRAND_LOGOS.clubeDosCuecas}" alt="Clube dos Cuecas" class="h-10 md:h-12 w-auto object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)]" /></div>` : ''}
-                      ${cardInterativosHtml}
                       ${special ? `<div class="absolute bottom-6 md:bottom-10 left-1/2 -translate-x-1/2 border px-3 py-1 font-alfa text-[10px] uppercase z-20 whitespace-nowrap rounded-[6px]" style="border-color: ${evColor}; color: #ffffff; background: rgba(2,4,10,0.85)">${special}</div>` : ''}
                   </div>
+                  ${cardInterativosHtml}
                   
                   <div class="flex flex-col h-full relative z-20 justify-end pb-5 pt-[100px] md:pt-[140px]">
                       <div class="flex flex-col items-center w-full px-5 pb-0">

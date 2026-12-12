@@ -1131,16 +1131,12 @@ input, textarea { -webkit-user-select: auto; user-select: auto; }
 
 .dj-hero-cutout {
   animation: djTvFlicker 3.2s infinite;
-  -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000000 0%, #000000 78%, transparent 100%);
   will-change: opacity, filter, transform;
 }
 
 .dj-hero-cutout-back {
   animation: djTvFlicker 4.1s infinite;
   animation-delay: -1.6s;
-  -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 70%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000000 0%, #000000 70%, transparent 100%);
   will-change: opacity, filter, transform;
 }
 
