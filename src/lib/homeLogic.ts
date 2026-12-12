@@ -919,28 +919,41 @@ export function initHomeLogic() {
               w.RAW_EVENT_INTERATIVOS,
               w.RAW_INTERATIVOS
           );
-          const cardInterativosHtml = cardInterativos.length > 0
-              ? `<div class="absolute bottom-2 left-2 right-2 z-20 flex items-end justify-center gap-3 pointer-events-none">
-                  ${cardInterativos.slice(0, 2).map((p) => {
-                      const pImg = escapeHtml(getInterativoPhotoUrl(p));
-                      const pName = escapeHtml(p.apelido || p.nome || '');
-                      const social = getInterativoSocialDisplay(p);
-                      const pHandle = social.handle ? escapeHtml(social.handle) : '';
-                      const sz = cardInterativos.length === 1 ? 'w-16 h-16 md:w-20 md:h-20' : 'w-14 h-14 md:w-16 md:h-16';
-                      return `<div class="flex flex-col items-center shrink-0">
-                          <div class="dj-ring-animated ${sz}">
-                              <div class="dj-ring-inner">
-                                  <img src="${pImg}" alt="${pName}" onError="this.src='${BRAND_LOGOS.squareColor}'" class="w-full h-full object-cover object-top" />
-                              </div>
+          const cardInterativosHtml = (() => {
+              const visible = cardInterativos.slice(0, 3);
+              if (visible.length === 0) return '';
+              const makeCardBubble = (p: any, sz: string, wrap: string, isLead: boolean) => {
+                  const pImg = escapeHtml(getInterativoPhotoUrl(p));
+                  const pName = escapeHtml(p.apelido || p.nome || '');
+                  const social = getInterativoSocialDisplay(p);
+                  const pHandle = social.handle ? escapeHtml(social.handle) : '';
+                  return `<div class="flex flex-col items-center shrink-0 ${wrap}">
+                      <div class="dj-ring-animated ${sz}">
+                          <div class="dj-ring-inner">
+                              <img src="${pImg}" alt="${pName}" onError="this.src='${BRAND_LOGOS.squareColor}'" class="w-full h-full object-cover object-top" />
                           </div>
-                          <div class="-mt-2.5 relative z-20 bg-black/85 backdrop-blur-md border border-white/15 rounded-full px-2.5 py-0.5 text-center shadow-lg max-w-[125px]">
-                              <span class="block font-oswald text-[9px] font-bold uppercase tracking-wider text-white truncate leading-tight">${pName}</span>
-                              ${pHandle ? `<span class="block font-barlow text-[8px] font-semibold text-[#ffd6a5] truncate leading-tight">${pHandle}</span>` : ''}
-                          </div>
-                      </div>`;
-                  }).join('')}
-                </div>`
-              : '';
+                      </div>
+                      <div class="${isLead ? '-mt-3 px-2.5 py-0.5 max-w-[130px]' : '-mt-2 px-2 py-0.5 max-w-[105px]'} relative z-20 bg-black/88 backdrop-blur-md border border-white/15 rounded-full text-center shadow-lg">
+                          <span class="block font-oswald ${isLead ? 'text-[10px]' : 'text-[8px]'} font-bold uppercase tracking-wider text-white truncate leading-tight">${pName}</span>
+                          ${pHandle ? `<span class="block font-barlow ${isLead ? 'text-[9px]' : 'text-[7px]'} font-semibold text-[#ffd6a5] truncate leading-tight">${pHandle}</span>` : ''}
+                      </div>
+                  </div>`;
+              };
+              let inner = '';
+              if (visible.length === 1) {
+                  inner = makeCardBubble(visible[0], 'w-20 h-20 md:w-24 md:h-24', 'dj-bubble-float z-20', true);
+              } else if (visible.length === 2) {
+                  inner =
+                      makeCardBubble(visible[0], 'w-18 h-18 md:w-22 md:h-22', 'dj-bubble-float z-20 translate-y-1', true) +
+                      makeCardBubble(visible[1], 'w-14 h-14 md:w-16 md:h-16', 'dj-bubble-float-slow z-10 -ml-4 -translate-y-4', false);
+              } else {
+                  inner =
+                      makeCardBubble(visible[1], 'w-12 h-12 md:w-14 md:h-14', 'dj-bubble-float-slow z-20 -mr-3 -translate-y-4', false) +
+                      makeCardBubble(visible[0], 'w-16 h-16 md:w-20 md:h-20', 'dj-bubble-float z-30', true) +
+                      makeCardBubble(visible[2], 'w-12 h-12 md:w-14 md:h-14', 'dj-bubble-float-alt z-10 -ml-3 translate-y-3', false);
+              }
+              return `<div class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none pt-6">${inner}</div>`;
+          })();
 
           const cardDateObj = new Date(event.dateISO);
           const cardDow = cardDateObj.getDay();

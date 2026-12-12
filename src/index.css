@@ -960,6 +960,21 @@ input, textarea { -webkit-user-select: auto; user-select: auto; }
   background: #050507;
   border: 2px solid #050507;
 }
+@keyframes djBubbleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.dj-bubble-float {
+  animation: djBubbleFloat 4.8s ease-in-out infinite;
+}
+.dj-bubble-float-slow {
+  animation: djBubbleFloat 5.6s ease-in-out infinite;
+  animation-delay: -1.8s;
+}
+.dj-bubble-float-alt {
+  animation: djBubbleFloat 6.2s ease-in-out infinite;
+  animation-delay: -3.2s;
+}
 
 /* Botão sólido destaque: degradê neon Vermelho Fogo -> Rosa Pink Queimado com bordas levemente arredondadas */
 .btn-ingresso-destaque {

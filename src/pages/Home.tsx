@@ -884,13 +884,13 @@ export function Home() {
                     {/* Feixe de luz luminoso na cor do evento */}
                     <div className="absolute inset-0 pointer-events-none flashlight-glow hidden md:block z-10"></div>
 
-                    {/* LOGO OFICIAL CLUBE DOS CUECAS (SOMENTE LOGO, FUNDO TRANSPARENTE) */}
+                    {/* LOGO OFICIAL CLUBE DOS CUECAS (MAIOR, TRANSPARENTE, ALINHADO À DIREITA PRÓXIMO AO TÍTULO) */}
                     {isClubeDosCuecasEvent(bannerData?.rawEvent || bannerData, bannerData?.dateYMD || bannerData?.date) && (
-                        <div className="absolute top-4 left-4 md:top-5 md:left-5 z-20 pointer-events-none">
+                        <div className="absolute top-4 right-4 md:top-6 md:right-6 z-20 pointer-events-none">
                             <img
                                 src={BRAND_LOGOS.clubeDosCuecas}
                                 alt="Clube dos Cuecas"
-                                className="h-14 sm:h-16 md:h-20 w-auto object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]"
+                                className="h-16 sm:h-20 md:h-24 w-auto object-contain drop-shadow-[0_8px_22px_rgba(0,0,0,0.9)]"
                             />
                         </div>
                     )}
@@ -920,25 +920,25 @@ export function Home() {
                         </div>
                     </div>
 
-                    {/* DJ / INTERATIVOS DA NOITE — AVATAR CIRCULAR COM BORDA ANIMADA E NOME/ARROBA SALTADOS */}
+                    {/* DJ / INTERATIVOS DA NOITE — COMPOSIÇÃO ORGÂNICA EM BOLHAS NO CENTRO DA IMAGEM (1 A 3) */}
                     {bannerInterativos.length > 0 && (
                         <div
                             id="bannerInterativosOverlay"
-                            className="absolute top-4 left-4 right-4 md:top-auto md:bottom-6 md:left-4 md:right-10 z-20 pointer-events-none flex flex-col items-center justify-center"
+                            className="absolute top-12 left-4 right-4 md:inset-0 md:right-12 z-20 pointer-events-none flex items-center justify-center"
                         >
-                            <div className="flex items-end justify-center gap-5 sm:gap-7 md:gap-8 w-full">
-                                {bannerInterativos.slice(0, 2).map((person) => {
+                            {(() => {
+                                const visible = bannerInterativos.slice(0, 3);
+                                const count = visible.length;
+
+                                const renderBubble = (
+                                    person: Interativo,
+                                    sizeClass: string,
+                                    wrapClass: string,
+                                    isLead: boolean
+                                ) => {
                                     const social = getInterativoSocialDisplay(person);
-                                    const count = Math.min(bannerInterativos.length, 2);
-                                    const sizeClass =
-                                      count === 1
-                                        ? 'w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36'
-                                        : 'w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32';
                                     return (
-                                        <div
-                                            key={person.id}
-                                            className="flex flex-col items-center shrink-0"
-                                        >
+                                        <div key={person.id} className={`flex flex-col items-center shrink-0 ${wrapClass}`}>
                                             <div className={`dj-ring-animated ${sizeClass}`}>
                                                 <div className="dj-ring-inner">
                                                     <img
@@ -951,20 +951,88 @@ export function Home() {
                                                     />
                                                 </div>
                                             </div>
-                                            <div className="-mt-3.5 relative z-20 bg-black/85 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-1 text-center shadow-[0_6px_18px_rgba(0,0,0,0.9)] max-w-[170px]">
-                                                <div className="font-oswald text-[11px] md:text-xs font-bold uppercase tracking-wider text-white truncate leading-tight">
+                                            <div
+                                                className={`${
+                                                    isLead ? '-mt-4 px-4 py-1.5 max-w-[190px]' : '-mt-3 px-3 py-1 max-w-[155px]'
+                                                } relative z-20 bg-black/88 backdrop-blur-md border border-white/15 rounded-full text-center shadow-[0_8px_22px_rgba(0,0,0,0.9)]`}
+                                            >
+                                                <div
+                                                    className={`font-oswald ${
+                                                        isLead ? 'text-xs md:text-sm' : 'text-[10px] md:text-xs'
+                                                    } font-bold uppercase tracking-wider text-white truncate leading-tight`}
+                                                >
                                                     {person.apelido || person.nome}
                                                 </div>
                                                 {social.handle && (
-                                                    <div className="font-barlow text-[10px] md:text-[11px] font-semibold truncate leading-tight text-[#ffd6a5]">
+                                                    <div
+                                                        className={`font-barlow ${
+                                                            isLead ? 'text-[11px] md:text-xs' : 'text-[9px] md:text-[10px]'
+                                                        } font-semibold truncate leading-tight text-[#ffd6a5]`}
+                                                    >
                                                         {social.handle}
                                                     </div>
                                                 )}
                                             </div>
                                         </div>
                                     );
-                                })}
-                            </div>
+                                };
+
+                                if (count === 1) {
+                                    return (
+                                        <div className="flex items-center justify-center">
+                                            {renderBubble(
+                                                visible[0],
+                                                'w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52',
+                                                'dj-bubble-float z-20',
+                                                true
+                                            )}
+                                        </div>
+                                    );
+                                }
+
+                                if (count === 2) {
+                                    return (
+                                        <div className="flex items-center justify-center">
+                                            {renderBubble(
+                                                visible[0],
+                                                'w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48',
+                                                'dj-bubble-float z-20 translate-y-3 md:translate-y-4',
+                                                true
+                                            )}
+                                            {renderBubble(
+                                                visible[1],
+                                                'w-24 h-24 sm:w-28 sm:h-28 md:w-36 md:h-36',
+                                                'dj-bubble-float-slow z-10 -ml-6 sm:-ml-8 md:-ml-10 -translate-y-7 md:-translate-y-12',
+                                                false
+                                            )}
+                                        </div>
+                                    );
+                                }
+
+                                // 3 pessoas: 2º (esq-alto) + 1º DESTAQUE (centro-frente) + 3º (dir-baixo)
+                                return (
+                                    <div className="flex items-center justify-center">
+                                        {renderBubble(
+                                            visible[1],
+                                            'w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32',
+                                            'dj-bubble-float-slow z-20 -mr-5 sm:-mr-7 md:-mr-9 -translate-y-8 md:-translate-y-12',
+                                            false
+                                        )}
+                                        {renderBubble(
+                                            visible[0],
+                                            'w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44',
+                                            'dj-bubble-float z-30',
+                                            true
+                                        )}
+                                        {renderBubble(
+                                            visible[2],
+                                            'w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28',
+                                            'dj-bubble-float-alt z-10 -ml-5 sm:-ml-7 md:-ml-8 translate-y-7 md:translate-y-10',
+                                            false
+                                        )}
+                                    </div>
+                                );
+                            })()}
                         </div>
                     )}
 
