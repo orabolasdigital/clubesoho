@@ -6,14 +6,17 @@ import {
   OFFICIAL_RADAR_SCHEDULE,
   OFFICIAL_DAY_EVENT_COLORS,
   OFFICIAL_DAY_ESTIMATED_AUDIENCE,
+  getInterativosWindowForDay,
   shortenRadarVibe,
 } from '../data/officialSchedule';
 
 interface ChartHourData {
   time: string;
+  hourVal: number;
   lotacao: number;
   vibe?: string;
   isInterativos?: boolean;
+  isRelaxPhase?: boolean;
 }
 
 interface DayEventInfo {
@@ -194,8 +197,17 @@ export function ClubFrequencyChart() {
         : OFFICIAL_RADAR_SCHEDULE[diaIndex] || [];
 
     const dayPeak = OFFICIAL_DAY_ESTIMATED_AUDIENCE[diaIndex] || 100;
+    const djWin = getInterativosWindowForDay(diaIndex);
+    const djStart = djWin.startHour ? parseInt(djWin.startHour.split(':')[0], 10) : (diaIndex === 5 || diaIndex === 6 ? 21 : diaIndex === 3 || diaIndex === 4 ? 20 : 19);
+    const djEnd = djWin.endHour ? parseInt(djWin.endHour.split(':')[0], 10) : djStart + 2;
 
     return source.map((item: any) => {
+      const timeStr = String(item.time || item.start_time || '');
+      const parsedHour = typeof item.val === 'number' ? item.val : parseInt(timeStr.replace(/\D/g, ''), 10) || 15;
+      const sortHour = parsedHour < 6 ? parsedHour + 24 : parsedHour;
+      const isRelaxPhase = sortHour >= 15 && sortHour < 18;
+      const isInterativos = sortHour >= djStart && sortHour < djEnd;
+
       let lot = 0;
       if (item.lotacao !== undefined && item.lotacao !== null) {
         lot = Number(item.lotacao);
@@ -204,10 +216,14 @@ export function ClubFrequencyChart() {
       }
 
       return {
-        time: item.time || item.start_time || '',
+        time: timeStr,
+        hourVal: sortHour,
         lotacao: lot,
-        vibe: shortenRadarVibe(item.vibe, item.pct),
-        isInterativos: Boolean(item.isInterativos),
+        vibe: isRelaxPhase
+          ? (sortHour < 16 ? 'Sauna & Relax' : sortHour < 17 ? 'Clima tranquilo' : 'Relax na sauna')
+          : shortenRadarVibe(item.vibe, item.pct),
+        isInterativos,
+        isRelaxPhase,
       };
     });
   }, [diaIndex, customWeeklySchedule]);
@@ -386,11 +402,17 @@ export function ClubFrequencyChart() {
                         height: `${heightPct}%`,
                         minHeight: bar.lotacao > 0 ? '6px' : '0px',
                         background: bar.isInterativos
-                          ? `linear-gradient(to top, #0a0a0a 0%, ${eventInfo.cor} 75%, ${eventInfo.cor} 100%)`
-                          : `linear-gradient(to top, #111827 0%, ${eventInfo.cor}cc 100%)`,
-                        border: bar.isInterativos ? `1.5px solid ${eventInfo.cor}` : 'none',
+                          ? 'linear-gradient(to top, #c81143 0%, #ec222c 40%, #f69315 80%, #ffd166 100%)'
+                          : bar.isRelaxPhase
+                            ? 'linear-gradient(to top, rgba(30, 58, 95, 0.72) 0%, rgba(56, 138, 178, 0.78) 58%, rgba(103, 198, 218, 0.88) 100%)'
+                            : 'linear-gradient(to top, #7f0d2b 0%, #c81143 45%, #ec222c 84%, #ff5a36 100%)',
+                        border: bar.isInterativos
+                          ? '1.5px solid #ffd166'
+                          : bar.isRelaxPhase
+                            ? '1px solid rgba(125, 211, 252, 0.35)'
+                            : '1px solid rgba(236, 34, 44, 0.45)',
                         borderBottom: 'none',
-                        opacity: isHovered ? 1 : bar.isInterativos ? 0.96 : 0.72,
+                        opacity: isHovered ? 1 : bar.isInterativos ? 1 : bar.isRelaxPhase ? 0.75 : 0.88,
                       }}
                     />
 

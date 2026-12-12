@@ -239,6 +239,10 @@ export function initHomeLogic() {
           ? configuredDaySchedule
           : (OFFICIAL_RADAR_SCHEDULE[day] || OFFICIAL_RADAR_SCHEDULE[6]);
 
+      const interativosWin = getInterativosWindowForDay(day);
+      const djStartVal = interativosWin.startHour ? parseTimeString(interativosWin.startHour) : (day === 5 || day === 6 ? 21 : day === 3 || day === 4 ? 20 : 19);
+      const djEndVal = interativosWin.endHour ? parseTimeString(interativosWin.endHour) : djStartVal + 2;
+
       const customRadarParams = customRadarParamsRaw.map((p: any) => {
         let val = p.val;
         const time = p.time || p.start_time;
@@ -246,24 +250,32 @@ export function initHomeLogic() {
           val = parseTimeString(p.start_time);
         }
         const sortVal = val < 6 ? val + 24 : val;
-        // Detecta automaticamente a faixa de destaque (Happy Hour / Cerveja liberada / Bingo / DJ + Interativo)
-        const autoHighlight =
-          day === 1
-            ? (sortVal >= 19 && sortVal < 20)
-            : day === 2 || day === 3 || day === 4
-              ? (sortVal >= 18 && sortVal < 20)
-              : day === 5
-                ? (sortVal >= 19 && sortVal < 22)
-                : day === 6
-                  ? (sortVal >= 19 && sortVal < 24)
-                  : (sortVal >= 18 && sortVal < 21);
+        // Sempre aplica a janela oficial exata de 2h de DJ / Interativo (Seg/Ter/Dom: 19h-21h | Qua/Qui: 20h-22h | Sex/Sáb: 21h-23h)
+        const isDjWindow = sortVal >= djStartVal && sortVal < djEndVal;
+        // Zona Sauna & Relax: das 15h até 18h (barras 15h, 16h, 17h) com altura controlada e visual calmo
+        const isRelaxPhase = sortVal >= 15 && sortVal < 18;
+        const isHotPhase = sortVal >= 18 && !isDjWindow;
+        let normalizedPct = parseFloat(p.pct) || 20;
+        if (isRelaxPhase) {
+          if (sortVal < 16) normalizedPct = Math.min(normalizedPct, 18);
+          else if (sortVal < 17) normalizedPct = Math.min(normalizedPct, 26);
+          else normalizedPct = Math.min(normalizedPct, 34);
+        } else if (sortVal === 18) {
+          normalizedPct = Math.max(normalizedPct, 64);
+        }
+        const phaseVibe = isRelaxPhase
+          ? (sortVal < 16 ? 'Sauna & Relax' : sortVal < 17 ? 'Clima tranquilo' : 'Relax na sauna')
+          : shortenRadarVibe(p.vibe, normalizedPct);
         return {
           ...p,
           val,
           time,
           sortVal,
-          vibe: shortenRadarVibe(p.vibe, p.pct),
-          isInterativos: p.isInterativos !== undefined ? Boolean(p.isInterativos) : autoHighlight,
+          pct: normalizedPct,
+          vibe: phaseVibe,
+          isRelaxPhase,
+          isHotPhase,
+          isInterativos: isDjWindow,
         };
       }).sort((a: any, b: any) => a.sortVal - b.sortVal);
 
@@ -311,7 +323,6 @@ export function initHomeLogic() {
       const isPreparingNow = effectiveDecimal >= preStart && effectiveDecimal < operStart;
       const isClosingNow = effectiveDecimal >= operEnd && effectiveDecimal < closingEnd;
 
-      const interativosWin = getInterativosWindowForDay(day);
       const dayHighlightShort = interativosWin.label
         ? interativosWin.label.toUpperCase()
         : (dayOpInfo?.promo || '').toUpperCase();
@@ -382,16 +393,10 @@ export function initHomeLogic() {
 
       if (!existingContainer || w._lastRadarRenderSignature !== renderSignature) {
         w._lastRadarRenderSignature = renderSignature;
-        const highlightLegendText = interativosWin.isOpen
-          ? (day === 5 ? '★ BINGO + INTERATIVO' : '★ DJ + INTERATIVO')
-          : day === 1
-            ? '★ OPEN 19H–20H'
-            : '★ HAPPY HOUR 18H–20H';
-        const pillBadgeLabel = interativosWin.isOpen
-          ? (day === 5 ? '★ BINGO + INTERATIVO' : '★ DJ + INTERATIVO')
-          : day === 1
-            ? '★ OPEN 19H-20H'
-            : '★ HAPPY HOUR';
+        const djWindowShort = `${formatHourLabel(djStartVal)}–${formatHourLabel(djEndVal)}`;
+        const djTitleShort = day === 5 ? 'BINGO + DJ' : 'DJ + INTERATIVO';
+        const highlightLegendText = `★ ${djTitleShort} • ${djWindowShort}`;
+        const pillBadgeLabel = `★ ${djTitleShort} • ${djWindowShort}`;
 
         main.innerHTML = `
           <div class="radar-chart-area w-full" id="chart-bars-radar">
@@ -404,11 +409,15 @@ export function initHomeLogic() {
             </div>
           </div>
           <div class="radar-legend-bar">
-            <span class="radar-legend-item">
-              <span class="radar-legend-swatch-normal" style="background: ${dayAccentColor};"></span>
-              <span>${escapeHtml(dayOpInfo?.eventTitle || 'CLUBE SOHO')} • ${formatHourLabel(operStart)}–${formatHourLabel(operEnd)}</span>
+            <span class="radar-legend-item" style="color: #8ecae6;">
+              <span class="radar-legend-swatch-relax"></span>
+              <span>15H–18H • SAUNA &amp; RELAX</span>
             </span>
-            <span class="radar-legend-item" style="color: #ff4d4d; font-weight: 700;">
+            <span class="radar-legend-item" style="color: #fca5a5;">
+              <span class="radar-legend-swatch-hot"></span>
+              <span>18H+ • ESQUENTA</span>
+            </span>
+            <span class="radar-legend-item" style="color: #ffd166; font-weight: 700;">
               <span class="radar-legend-swatch-interativos"></span>
               <span>${escapeHtml(highlightLegendText)}</span>
             </span>
@@ -419,17 +428,26 @@ export function initHomeLogic() {
         if (area) {
           customRadarParams.forEach((p: any, index: number) => {
             const web = document.createElement('div');
-            web.className = p.isInterativos ? 'radar-bar-wrapper interativos-slot' : 'radar-bar-wrapper';
+            const phaseClass = p.isInterativos
+              ? 'interativos-slot'
+              : p.isRelaxPhase
+                ? 'relax-slot'
+                : 'hot-slot';
+            web.className = `radar-bar-wrapper ${phaseClass}`;
             web.id = `radar-wrap-${index}`;
             const showTopTag = p.isInterativos && (index === 0 || !customRadarParams[index - 1]?.isInterativos);
-            const vibeText = escapeHtml(shortenRadarVibe(p.vibe, p.pct));
+            const showRelaxTag = p.isRelaxPhase && (index === 0 || !customRadarParams[index - 1]?.isRelaxPhase);
+            const showHotTag = p.sortVal === 18 && !p.isInterativos;
+            const vibeText = escapeHtml(p.vibe || shortenRadarVibe(p.vibe, p.pct));
             web.innerHTML = `
               <div class="radar-bar-group" style="height:${parseFloat(p.pct) || 20}%">
                 ${showTopTag ? `<span class="radar-interativos-pill">${escapeHtml(pillBadgeLabel)}</span>` : ''}
+                ${showRelaxTag ? `<span class="radar-phase-pill radar-phase-pill-relax">SAUNA &amp; RELAX</span>` : ''}
+                ${showHotTag ? `<span class="radar-phase-pill radar-phase-pill-hot">🔥 ESQUENTA 18H+</span>` : ''}
                 <div class="radar-tooltip">
                   <div class="tooltip-text">${vibeText}</div>
                 </div>
-                <div class="radar-bar" style="min-height: 10px; ${!p.isInterativos ? `background: linear-gradient(to top, ${dayAccentColor}, ${dayAccentColor}cc);` : ''}"></div>
+                <div class="radar-bar" style="min-height: 10px;"></div>
               </div>
               <div class="radar-time-label">${escapeHtml(p.time)}</div>
             `;

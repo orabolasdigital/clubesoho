@@ -790,52 +790,124 @@ input, textarea { -webkit-user-select: auto; user-select: auto; }
 .radar-tooltip { position: absolute; bottom: 105%; left: 50%; transform: translateX(-50%); background: #0c070b; border: 1.5px solid transparent; background-image: var(--surface-box-gradient), var(--neon-border-gradient); background-origin: border-box; background-clip: padding-box, border-box; box-shadow: none; padding: 8px 12px; border-radius: 12px; white-space: nowrap; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 10; }
 .radar-bar-wrapper:hover .radar-tooltip, .radar-bar-wrapper.current-time .radar-tooltip { opacity: 1; bottom: 115%; }
 
-/* Destaque para o período dos Interativos e DJs no Gráfico Interativo */
-.radar-bar-wrapper.interativos-slot .radar-bar {
-  background: linear-gradient(to top, #9E1644 0%, #EC222C 58%, #F69315 100%);
-  opacity: 0.95;
-  border: 1.5px solid #F69315;
+/* Zona 15h–18h: Sauna & Relax (visual calmo e tranquilo) */
+.radar-bar-wrapper.relax-slot .radar-bar {
+  background: linear-gradient(to top, rgba(30, 58, 95, 0.72) 0%, rgba(56, 138, 178, 0.78) 58%, rgba(103, 198, 218, 0.88) 100%);
+  opacity: 0.72;
+  border: 1px solid rgba(125, 211, 252, 0.32);
   border-bottom: none;
+}
+.radar-bar-wrapper.relax-slot:hover .radar-bar,
+.radar-bar-wrapper.relax-slot.current-time .radar-bar {
+  opacity: 1;
+  box-shadow: 0 0 18px rgba(103, 198, 218, 0.45);
+  border-color: rgba(142, 202, 230, 0.75);
+}
+.radar-bar-wrapper.relax-slot .radar-time-label {
+  color: #8ecae6;
+}
+
+/* Zona 18h+: Esquenta / Pegando fogo */
+.radar-bar-wrapper.hot-slot .radar-bar {
+  background: linear-gradient(to top, #7f0d2b 0%, #c81143 45%, #ec222c 84%, #ff5a36 100%);
+  opacity: 0.85;
+  border: 1px solid rgba(236, 34, 44, 0.45);
+  border-bottom: none;
+}
+.radar-bar-wrapper.hot-slot:hover .radar-bar,
+.radar-bar-wrapper.hot-slot.current-time .radar-bar {
+  opacity: 1;
+  box-shadow: 0 0 22px rgba(236, 34, 44, 0.6);
+  border-color: rgba(255, 110, 80, 0.85);
+}
+.radar-bar-wrapper.hot-slot .radar-time-label {
+  color: #fca5a5;
+}
+
+/* Destaque máximo para as 2 horas exatas dos Interativos e DJs no Gráfico Interativo */
+.radar-bar-wrapper.interativos-slot .radar-bar {
+  background: linear-gradient(to top, #c81143 0%, #ec222c 40%, #f69315 80%, #ffd166 100%);
+  opacity: 1;
+  border: 1.5px solid #ffd166;
+  border-bottom: none;
+  box-shadow: 0 0 24px rgba(246, 147, 21, 0.5), 0 0 10px rgba(236, 34, 44, 0.45);
 }
 .radar-bar-wrapper.interativos-slot:hover .radar-bar,
 .radar-bar-wrapper.interativos-slot.current-time .radar-bar {
   opacity: 1;
-  border-color: #ffad42;
+  border-color: #fff0b3;
+  box-shadow: 0 0 30px rgba(255, 209, 102, 0.7), 0 0 16px rgba(236, 34, 44, 0.65);
 }
 .radar-bar-wrapper.interativos-slot .radar-time-label {
-  color: #F69315;
+  color: #ffd166;
   font-weight: 700;
 }
 .radar-interativos-pill {
+  position: absolute;
+  top: -26px;
+  left: calc(100% + 6px);
+  transform: translateX(-50%);
+  font-family: var(--font-oswald, 'Barlow', sans-serif);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #160905;
+  background: linear-gradient(135deg, #ffd166 0%, #f69315 100%);
+  border: 1px solid rgba(255, 240, 179, 0.9);
+  box-shadow: 0 4px 14px rgba(246, 147, 21, 0.45);
+  padding: 2px 9px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 6;
+}
+.radar-phase-pill {
   position: absolute;
   top: -22px;
   left: 50%;
   transform: translateX(-50%);
   font-family: var(--font-oswald, 'Barlow', sans-serif);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #ffffff;
-  background: linear-gradient(135deg, #EC222C 0%, #C81143 100%);
-  border: 1px solid rgba(246, 147, 21, 0.75);
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 9999px;
   white-space: nowrap;
   pointer-events: none;
   z-index: 4;
+  transition: opacity 0.25s ease;
+}
+.radar-bar-wrapper.current-time .radar-phase-pill,
+.radar-bar-wrapper:hover .radar-phase-pill {
+  opacity: 0;
+}
+.radar-bar-wrapper.interativos-slot.current-time .radar-tooltip,
+.radar-bar-wrapper.interativos-slot:hover .radar-tooltip {
+  bottom: calc(100% + 34px);
+}
+.radar-phase-pill-relax {
+  color: #bae6fd;
+  background: rgba(14, 42, 68, 0.85);
+  border: 1px solid rgba(125, 211, 252, 0.4);
+}
+.radar-phase-pill-hot {
+  color: #fecaca;
+  background: rgba(127, 13, 43, 0.85);
+  border: 1px solid rgba(236, 34, 44, 0.55);
 }
 .radar-legend-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 14px 24px;
+  gap: 12px 22px;
   margin-top: 26px;
   padding: 10px 18px;
   border-radius: 9999px;
   background: #0c070b;
-  border: 1px solid rgba(200, 17, 67, 0.4);
+  border: 1px solid rgba(200, 17, 67, 0.35);
 }
 .radar-legend-item {
   display: inline-flex;
@@ -846,6 +918,21 @@ input, textarea { -webkit-user-select: auto; user-select: auto; }
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #e6dbe4;
+}
+.radar-legend-swatch-relax {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #388ab2 0%, #67c6da 100%);
+  border: 1px solid rgba(125, 211, 252, 0.6);
+  flex-shrink: 0;
+}
+.radar-legend-swatch-hot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #c81143 0%, #ff5a36 100%);
+  flex-shrink: 0;
 }
 .radar-legend-swatch-normal {
   width: 12px;
@@ -858,8 +945,9 @@ input, textarea { -webkit-user-select: auto; user-select: auto; }
   width: 12px;
   height: 12px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #EC222C 0%, #F69315 100%);
-  border: 1px solid #F69315;
+  background: linear-gradient(135deg, #f69315 0%, #ffd166 100%);
+  border: 1px solid #fff0b3;
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.65);
   flex-shrink: 0;
 }
 @media (max-width: 768px) {
