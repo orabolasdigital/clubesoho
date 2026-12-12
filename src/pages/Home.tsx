@@ -1001,7 +1001,7 @@ export function Home() {
                                 <i className="ph ph-ticket text-[14px]" style={{ color: 'var(--evento-cor-atual)' }}></i> VALORES
                              </div>
                              <div className="font-oswald text-white text-[16px] md:text-[18px] font-bold tracking-wide whitespace-nowrap" id="txtValorBalcao">--</div>
-                             <div className="font-oswald text-[14px] md:text-[16px] font-bold tracking-wide whitespace-nowrap" id="txtValorSite">--</div>
+                             <div className="font-oswald text-gray-400 text-[13px] md:text-[14px] font-medium tracking-wide whitespace-nowrap" id="txtValorSite">--</div>
                         </div>
                     </div>
 
@@ -1114,8 +1114,11 @@ export function Home() {
         {/* FUNCIONAMENTO */}
         <div className="w-full py-16 md:py-24 px-4 md:px-8 bg-black relative flex flex-col items-center border-t border-transparent z-20">
             <h2 className="font-alfa text-5xl md:text-6xl text-[#d10a0a] uppercase tracking-[0.04em] leading-none mb-4 text-center">{config?.operationTitle || 'FUNCIONAMENTO'}</h2>
-            <p className="font-oswald text-xs md:text-sm uppercase tracking-[0.2em] text-gray-400 mb-10 md:mb-12 text-center">
+            <p className="font-oswald text-xs md:text-sm uppercase tracking-[0.2em] text-gray-400 mb-1.5 text-center">
                 ABERTO TODOS OS DIAS • SEGUNDA A DOMINGO A PARTIR DAS 15H
+            </p>
+            <p className="font-barlow text-xs md:text-sm text-gray-400/90 mb-10 md:mb-12 text-center max-w-2xl">
+                Em feriados ou eventos especiais, os valores e horários podem mudar.
             </p>
 
             <div className="relative group w-full max-w-[1440px] flex items-center justify-center">
@@ -1148,9 +1151,9 @@ export function Home() {
                                             <span className="tracking-wider font-bold whitespace-nowrap">BALCÃO</span>
                                             <span className="font-alfa text-xs xl:text-sm text-white whitespace-nowrap">{op.priceDoor}</span>
                                         </div>
-                                        <div className="flex justify-between items-center gap-1.5 text-[10px] xl:text-[11px] font-oswald uppercase text-[#4ade80] bg-[#39b54a]/15 border border-[#39b54a]/40 rounded-[6px] px-2 py-1">
-                                            <span className="tracking-wider font-bold whitespace-nowrap">SITE ANTEC.</span>
-                                            <span className="font-alfa text-xs xl:text-sm text-[#4ade80] whitespace-nowrap">{op.priceAdv}</span>
+                                        <div className="flex justify-between items-center gap-1.5 text-[10px] xl:text-[11px] font-oswald uppercase text-gray-400">
+                                            <span className="tracking-wider whitespace-nowrap">ANTECIPADO</span>
+                                            <span className="font-alfa text-xs xl:text-sm text-gray-300 whitespace-nowrap">{op.priceAdv}</span>
                                         </div>
                                     </div>
 
@@ -1174,9 +1177,6 @@ export function Home() {
                     })}
                 </div>
             </div>
-            <p className="font-barlow text-xs md:text-sm text-amber-300/90 mt-6 text-center max-w-2xl">
-                ⚠️ Em feriados ou eventos especiais, os valores e horários podem mudar.
-            </p>
         </div>
 
         {/* MASSAGEM BANNER -> /massagem */}

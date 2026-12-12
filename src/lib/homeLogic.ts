@@ -636,7 +636,7 @@ export function initHomeLogic() {
       const txtVS = document.getElementById('txtValorSite'); 
       if(txtVS) {
           const valAdv = pAdv ? Number(pAdv) : defaultAdv;
-          txtVS.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#39b54a]/15 border border-[#39b54a]/50 text-[#4ade80] shadow-[0_0_12px_rgba(57,181,74,0.25)]"><span>R$ ${valAdv.toFixed(2).replace('.', ',')}</span><span class="text-[10px] md:text-[11px] font-bold uppercase tracking-wider">ANTECIPADO PELO SITE</span></span>`;
+          txtVS.innerHTML = `R$ ${valAdv.toFixed(2).replace('.', ',')} <span class="text-[10px] md:text-[11px] uppercase tracking-widest text-gray-500 ml-1 font-normal">ANTECIPADO</span>`;
       }
 
       const txtDest = document.getElementById('txtDestaque'); if(txtDest) txtDest.innerText = ev.highlight || '--';
