@@ -718,6 +718,17 @@ export function Home() {
     }
   };
 
+  useEffect(() => {
+    const container = document.getElementById('gradeScroll');
+    if (!container) return;
+    const todayDow = new Date().getDay();
+    const todayCard = container.querySelector(`[data-dia="${todayDow}"]`) as HTMLElement | null;
+    if (todayCard) {
+      const targetLeft = todayCard.offsetLeft - (container.clientWidth - todayCard.offsetWidth) / 2;
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'auto' });
+    }
+  }, [opDaysEnriched.length]);
+
   return (
     <div className="w-full flex flex-col items-center overflow-x-hidden bg-black text-white relative">
         <SEO 
@@ -1121,14 +1132,31 @@ export function Home() {
                 Em feriados ou eventos especiais, os valores e horários podem mudar.
             </p>
 
-            <div className="relative group w-full max-w-[1440px] flex items-center justify-center">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 xl:gap-3.5 w-full" id="gradeScroll">
+            <div className="relative w-full max-w-[1440px] flex items-center justify-center">
+                <button
+                    type="button"
+                    aria-label="Ver dias anteriores"
+                    onClick={() => {
+                        const el = document.getElementById('gradeScroll');
+                        if (el) {
+                            const card = el.querySelector('.dia-card') as HTMLElement | null;
+                            const step = card ? card.offsetWidth + 16 : 280;
+                            el.scrollBy({ left: -step, behavior: 'smooth' });
+                        }
+                    }}
+                    className="absolute left-0 md:-left-2 z-30 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/85 border border-white/20 hover:border-[#EC222C] text-white hover:text-[#EC222C] flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all cursor-pointer"
+                >
+                    <i className="ph ph-caret-left text-xl"></i>
+                </button>
+
+                <div className="flex items-stretch gap-4 overflow-x-auto snap-x snap-mandatory hide-scrollbar w-full px-12 md:px-14 py-2 scroll-smooth" id="gradeScroll">
                     {opDaysEnriched.map((op: any, i: number) => {
                         const isWeekendClub = isClubeDosCuecasEvent(op.dayInt);
+                        const isTodayCard = op.dayInt === new Date().getDay();
                         return (
                             <div
                                 key={i}
-                                className="w-full p-4 xl:p-5 text-center transition-all flex flex-col justify-between group dia-card relative overflow-hidden"
+                                className={`w-[76vw] sm:w-[44vw] md:w-[calc((100%-32px)/3)] lg:w-[calc((100%-64px)/5)] shrink-0 snap-start p-5 xl:p-6 text-center transition-all flex flex-col justify-between group dia-card relative overflow-hidden ${isTodayCard ? 'dia-hoje ring-1 ring-[#EC222C]/70 shadow-[0_0_28px_rgba(236,34,44,0.3)]' : ''}`}
                                 data-dia={op.dayInt}
                             >
                                 <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#EC222C] via-[#C81143] to-[#9E1644]" />
@@ -1141,7 +1169,7 @@ export function Home() {
                                         <div className="font-alfa text-base xl:text-lg text-white tracking-wide leading-none whitespace-nowrap">
                                             {op.openText}
                                         </div>
-                                        <p className="font-barlow text-[10px] xl:text-[11px] text-gray-400 leading-snug mt-1.5">
+                                        <p className="font-barlow text-[11px] xl:text-xs text-gray-400 leading-snug mt-1.5">
                                             {op.dayInt === 5 || op.dayInt === 6
                                                 ? 'Entrada permitida até as 23h'
                                                 : op.dayInt === 3 || op.dayInt === 4
@@ -1151,13 +1179,13 @@ export function Home() {
                                     </div>
 
                                     <div className="w-full space-y-2">
-                                        <div className="flex justify-between items-center gap-1.5 text-[10px] xl:text-[11px] font-oswald uppercase text-white">
+                                        <div className="flex justify-between items-center gap-1.5 text-[11px] xl:text-xs font-oswald uppercase text-white">
                                             <span className="tracking-wider font-bold whitespace-nowrap">BALCÃO</span>
-                                            <span className="font-alfa text-xs xl:text-sm text-white whitespace-nowrap">{op.priceDoor}</span>
+                                            <span className="font-alfa text-sm xl:text-base text-white whitespace-nowrap">{op.priceDoor}</span>
                                         </div>
-                                        <div className="flex justify-between items-center gap-1.5 text-[10px] xl:text-[11px] font-oswald uppercase text-gray-400">
+                                        <div className="flex justify-between items-center gap-1.5 text-[11px] xl:text-xs font-oswald uppercase text-gray-400">
                                             <span className="tracking-wider whitespace-nowrap">ANTECIPADO</span>
-                                            <span className="font-alfa text-xs xl:text-sm text-gray-300 whitespace-nowrap">{op.priceAdv}</span>
+                                            <span className="font-alfa text-sm xl:text-base text-gray-300 whitespace-nowrap">{op.priceAdv}</span>
                                         </div>
                                     </div>
 
@@ -1180,34 +1208,51 @@ export function Home() {
                         );
                     })}
                 </div>
+
+                <button
+                    type="button"
+                    aria-label="Ver próximos dias"
+                    onClick={() => {
+                        const el = document.getElementById('gradeScroll');
+                        if (el) {
+                            const card = el.querySelector('.dia-card') as HTMLElement | null;
+                            const step = card ? card.offsetWidth + 16 : 280;
+                            el.scrollBy({ left: step, behavior: 'smooth' });
+                        }
+                    }}
+                    className="absolute right-0 md:-right-2 z-30 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/85 border border-white/20 hover:border-[#EC222C] text-white hover:text-[#EC222C] flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all cursor-pointer"
+                >
+                    <i className="ph ph-caret-right text-xl"></i>
+                </button>
             </div>
         </div>
 
         {/* MASSAGEM BANNER -> /massagem */}
-        <div className="w-full py-16 md:py-20 px-4 md:px-8 bg-black relative flex flex-col items-center border-t border-white/5 z-20" id="massagens">
-            <div className="w-full max-w-[1400px]">
-                <Link
-                    to="/massagem"
-                    className="relative block w-full overflow-hidden rounded-2xl border border-[#EC222C]/60 shadow-[0_0_45px_rgba(200,17,67,0.35)] group transition-all duration-300 hover:shadow-[0_0_60px_rgba(236,34,44,0.5)]"
-                    style={{ background: 'linear-gradient(135deg, #49286E 0%, #9E1644 38%, #C81143 72%, #EC222C 100%)' }}
-                >
-                    {/* Imagem de fundo do vestiário sobre o degradê colorido */}
-                    <img
-                        src={IMAGES.spaces.vestiario}
-                        alt="Vestiário e Espaço Bem-Estar Clube Soho"
-                        className="absolute inset-0 w-full h-full object-cover object-center opacity-35 mix-blend-luminosity group-hover:scale-105 transition-transform duration-700"
-                        loading="lazy"
-                    />
-                    {/* Scrim luminoso para destacar o texto com contraste perfeito */}
+        <div className="w-full py-16 md:py-24 px-4 md:px-8 bg-black relative flex flex-col items-center border-t border-white/5 z-20" id="massagens">
+            <div className="w-full max-w-[1400px] lg:pt-12">
+                <div className="relative w-full group">
+                    {/* Camada visual de fundo arredondada com degradê e foto do vestiário */}
                     <div
-                        className="absolute inset-0 pointer-events-none"
-                        style={{ background: 'linear-gradient(115deg, rgba(20,6,28,0.72) 0%, rgba(158,22,68,0.48) 45%, rgba(236,34,44,0.38) 100%)' }}
-                    />
-                    <div className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-[#F69315]/25 blur-3xl pointer-events-none" />
-                    <div className="absolute -left-20 -bottom-24 w-80 h-80 rounded-full bg-[#49286E]/45 blur-3xl pointer-events-none" />
+                        className="absolute inset-0 overflow-hidden rounded-2xl border border-[#EC222C]/60 shadow-[0_0_45px_rgba(200,17,67,0.35)] transition-all duration-300 group-hover:shadow-[0_0_60px_rgba(236,34,44,0.5)]"
+                        style={{ background: 'linear-gradient(135deg, #49286E 0%, #9E1644 38%, #C81143 72%, #EC222C 100%)' }}
+                    >
+                        <img
+                            src={IMAGES.spaces.vestiario}
+                            alt="Vestiário e Espaço Bem-Estar Clube Soho"
+                            className="absolute inset-0 w-full h-full object-cover object-center opacity-35 mix-blend-luminosity group-hover:scale-105 transition-transform duration-700"
+                            loading="lazy"
+                        />
+                        <div
+                            className="absolute inset-0 pointer-events-none"
+                            style={{ background: 'linear-gradient(115deg, rgba(20,6,28,0.72) 0%, rgba(158,22,68,0.48) 45%, rgba(236,34,44,0.38) 100%)' }}
+                        />
+                        <div className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-[#F69315]/25 blur-3xl pointer-events-none" />
+                        <div className="absolute -left-20 -bottom-24 w-80 h-80 rounded-full bg-[#49286E]/45 blur-3xl pointer-events-none" />
+                    </div>
 
-                    <div className="relative z-10 p-8 sm:p-12 md:p-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 min-h-[280px] md:min-h-[320px]">
-                        <div className="max-w-2xl text-left">
+                    {/* Conteúdo em 3 colunas: Texto | Foto Pop-out Júnior Félix | Valor + Botão */}
+                    <div className="relative z-10 px-8 sm:px-12 md:px-14 pt-8 pb-0 lg:py-0 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-4 min-h-[280px] md:min-h-[320px]">
+                        <div className="lg:col-span-5 text-left lg:py-12">
                             <span className="inline-block font-oswald text-xs md:text-sm font-bold uppercase tracking-[0.25em] text-[#ffd6a5] mb-3 drop-shadow">
                                 ATENDIMENTO PROFISSIONAL • CLUBE SOHO
                             </span>
@@ -1219,7 +1264,26 @@ export function Home() {
                             </p>
                         </div>
 
-                        <div className="flex flex-col items-start lg:items-end gap-5 shrink-0">
+                        {/* Massagista Júnior Félix centralizado, alinhado à base e saltando para fora do topo */}
+                        <div className="lg:col-span-3 relative flex flex-col items-center justify-end self-end order-3 lg:order-2">
+                            <img
+                                src="https://static.wixstatic.com/media/02c8e0_6bdf18d6672146a98e8437fd92a71f92~mv2.png"
+                                alt="Júnior Félix — Massoterapeuta Clube Soho"
+                                className="h-[290px] sm:h-[330px] lg:h-[390px] w-auto max-w-none object-contain object-bottom lg:-mt-16 drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)] pointer-events-none select-none transition-transform duration-500 group-hover:scale-[1.03]"
+                                loading="lazy"
+                            />
+                            <a
+                                href="https://www.instagram.com/juniorfelixmassoterapeuta"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white/90 hover:text-[#ffd6a5] hover:bg-black/75 hover:border-[#ffd6a5]/50 transition-all font-oswald text-[10px] sm:text-[11px] tracking-wider whitespace-nowrap shadow-md"
+                            >
+                                <i className="ph ph-instagram-logo text-xs"></i>
+                                <span>@juniorfelixmassoterapeuta</span>
+                            </a>
+                        </div>
+
+                        <div className="lg:col-span-4 flex flex-col items-start lg:items-end gap-5 lg:py-12 order-2 lg:order-3">
                             <div className="flex flex-col items-start lg:items-end text-left lg:text-right">
                                 <span className="font-oswald text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-[#ffd6a5] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
                                     SEGUNDA A QUINTA • A PARTIR DAS 15H
@@ -1235,13 +1299,16 @@ export function Home() {
                                 <div className="w-20 h-[1px] bg-white/35 mt-4" />
                             </div>
 
-                            <span className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full font-oswald text-sm md:text-base font-bold uppercase tracking-widest text-[#9E1644] bg-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] group-hover:scale-[1.03] transition-transform">
+                            <Link
+                                to="/massagem"
+                                className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full font-oswald text-sm md:text-base font-bold uppercase tracking-widest text-[#9E1644] bg-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:scale-[1.03] transition-transform"
+                            >
                                 <span>AGENDAR MASSAGEM</span>
-                                <i className="ph ph-arrow-right text-lg group-hover:translate-x-1 transition-transform"></i>
-                            </span>
+                                <i className="ph ph-arrow-right text-lg"></i>
+                            </Link>
                         </div>
                     </div>
-                </Link>
+                </div>
             </div>
         </div>
 
