@@ -956,16 +956,6 @@ export function initHomeLogic() {
                       </div>`;
               })() : '';
 
-              const labelsHtml = visible.map((p: any) => {
-                  const pName = escapeHtml(p.apelido || p.nome || '');
-                  const pSoc = getInterativoSocialDisplay(p);
-                  const pHandle = pSoc.handle ? escapeHtml(pSoc.handle) : '';
-                  return `<div class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap bg-black/70 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/15 shadow-lg">
-                      <span class="font-alfa text-[10px] uppercase tracking-wider text-white leading-none">${pName}</span>
-                      ${pHandle ? `<span class="text-white/40 text-[9px]">•</span><span class="font-oswald text-[10px] font-semibold tracking-wider text-[#ffd6a5] leading-none">${pHandle}</span>` : ''}
-                  </div>`;
-              }).join('');
-
               return `
                   <div class="absolute inset-x-0 top-6 bottom-[74px] md:bottom-[80px] z-[15] pointer-events-none overflow-hidden flex items-end justify-center">
                       <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[90%] h-[75%] rounded-full blur-2xl opacity-55" style="background: radial-gradient(ellipse at center, ${evColor}99 0%, rgba(200,17,67,0.42) 45%, rgba(73,40,110,0.45) 75%, transparent 100%);"></div>
@@ -975,7 +965,6 @@ export function initHomeLogic() {
                           <div class="absolute inset-0 dj-tv-scanlines opacity-85 pointer-events-none" style="-webkit-mask-image: url('${leadPhoto}'); mask-image: url('${leadPhoto}'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: bottom center; mask-position: bottom center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"></div>
                       </div>
                       <div class="absolute bottom-0 inset-x-0 h-[54%] z-[25]" style="background: linear-gradient(to top, #02040a 0%, rgba(2,4,10,0.94) 36%, rgba(2,4,10,0.68) 68%, transparent 100%);"></div>
-                      <div class="absolute bottom-[98px] md:bottom-[108px] inset-x-2 z-[28] flex flex-col items-center gap-1">${labelsHtml}</div>
                   </div>`;
           })();
 
@@ -1021,27 +1010,31 @@ export function initHomeLogic() {
                           <span class="font-oswald text-[9px] md:text-[10px] uppercase tracking-wider text-center mb-1 text-white/80">${freqStr}${event.rawEvent?.theme ? ` • ${escapeHtml(event.rawEvent.theme)}` : ''}</span>
                           
                           ${(() => {
-                              const rawHashtags = event.rawEvent?.hashtags || event.hashtags;
-                              if (rawHashtags) {
-                                  let rawTags = String(rawHashtags).replace(/,/g, ' ');
-                                  const tags = rawTags.split(' ').map((h: any) => h.trim()).filter((h: any) => h);
-                                  if (tags.length > 0) {
-                                      let selectedTags: string[] = [];
-                                      let totalChars = 0;
-                                      for (const t of tags) {
-                                          const cleanT = t.startsWith('#') ? t : '#' + t;
-                                          if (selectedTags.length >= 4) break;
-                                          if (selectedTags.length >= 2 && (totalChars + cleanT.length) > 28) break;
-                                          selectedTags.push(cleanT);
-                                          totalChars += cleanT.length;
-                                      }
-
-                                      return `<div class="flex flex-nowrap items-center justify-center gap-1 md:gap-1.5 mt-3 mb-2 w-full overflow-hidden whitespace-nowrap px-1">
-                                          ${selectedTags.map((t: any) => `<span class="font-oswald text-[9px] md:text-[10px] px-1.5 md:px-2 py-0.5 uppercase tracking-wide border transition-opacity shrink-0 whitespace-nowrap inline-block" style="background: ${evColor}22; color: #e2e8f0; border-color: ${evColor}55;">${t}</span>`).join('')}
-                                      </div>`;
-                                  }
+                              const cardDjWin = getInterativosWindowForDay(cardDow);
+                              const cardDjTime = cardDjWin.startHour && cardDjWin.endHour
+                                ? `${cardDjWin.startHour.replace(':00', 'h')} às ${cardDjWin.endHour.replace(':00', 'h')}`
+                                : '';
+                              const visibleDjs = cardInterativos.slice(0, 2);
+                              if (visibleDjs.length > 0) {
+                                  return `<div class="flex flex-col items-center justify-center gap-1 mt-3 mb-1 w-full px-1">
+                                      ${visibleDjs.map((p: any, idx: number) => {
+                                          const pName = escapeHtml(p.apelido || p.nome || '');
+                                          const pSoc = getInterativoSocialDisplay(p);
+                                          const pHandle = pSoc.handle ? escapeHtml(pSoc.handle) : '';
+                                          return `<div class="inline-flex items-center justify-center gap-1.5 max-w-full whitespace-nowrap bg-black/65 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/15">
+                                              <span class="font-alfa text-[10px] uppercase tracking-wider text-white leading-none truncate">${pName}</span>
+                                              ${pHandle ? `<span class="text-white/40 text-[9px]">•</span><span class="font-oswald text-[10px] font-semibold tracking-wider text-[#ffd6a5] leading-none truncate">${pHandle}</span>` : ''}
+                                              ${idx === 0 && cardDjTime ? `<span class="text-white/40 text-[9px]">•</span><span class="font-oswald text-[9px] font-bold uppercase tracking-wider text-white/90 leading-none shrink-0">${escapeHtml(cardDjTime)}</span>` : ''}
+                                          </div>`;
+                                      }).join('')}
+                                  </div>`;
                               }
-                              return '';
+                              return `<div class="flex items-center justify-center mt-3 mb-1 w-full px-1">
+                                  <div class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap bg-black/55 px-2.5 py-1 rounded-full border border-white/10">
+                                      <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: ${evColor}"></span>
+                                      <span class="font-oswald text-[10px] font-semibold uppercase tracking-wider text-white/85 leading-none">DJ + Interativo${cardDjTime ? ` • ${escapeHtml(cardDjTime)}` : ''}</span>
+                                  </div>
+                              </div>`;
                           })()}
                       </div>
                       <div class="mt-4 px-5 flex flex-col gap-2 relative z-30">
