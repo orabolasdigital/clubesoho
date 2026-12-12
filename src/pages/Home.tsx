@@ -920,116 +920,98 @@ export function Home() {
                         </div>
                     </div>
 
-                    {/* DJ / INTERATIVOS DA NOITE — COMPOSIÇÃO ORGÂNICA EM BOLHAS NO CENTRO DA IMAGEM (1 A 3) */}
+                    {/* DJ / INTERATIVOS DA NOITE — RECORTADO SEM BORDA, 2/3 DA ALTURA, EFEITO TV ANTIGA + LUZES DO CLUBE E CAMADAS */}
                     {bannerInterativos.length > 0 && (
                         <div
                             id="bannerInterativosOverlay"
-                            className="absolute top-12 left-4 right-4 md:inset-0 md:right-12 z-20 pointer-events-none flex items-center justify-center"
+                            className="absolute inset-0 md:right-10 z-20 pointer-events-none flex flex-col items-center justify-end overflow-hidden"
                         >
                             {(() => {
-                                const visible = bannerInterativos.slice(0, 3);
-                                const count = visible.length;
+                                const visible = bannerInterativos.slice(0, 2);
+                                const lead = visible[0];
+                                const second = visible[1];
 
-                                const renderBubble = (
-                                    person: Interativo,
-                                    sizeClass: string,
-                                    wrapClass: string,
-                                    isLead: boolean
-                                ) => {
-                                    const social = getInterativoSocialDisplay(person);
-                                    return (
-                                        <div key={person.id} className={`flex flex-col items-center shrink-0 ${wrapClass}`}>
-                                            <div className={`dj-ring-animated ${sizeClass}`}>
-                                                <div className="dj-ring-inner">
-                                                    <img
-                                                        src={getInterativoPhotoUrl(person)}
-                                                        alt={person.apelido || person.nome}
-                                                        onError={(e) => {
-                                                            e.currentTarget.src = BRAND_LOGOS.squareColor;
-                                                        }}
-                                                        className="w-full h-full object-cover object-top"
-                                                    />
-                                                </div>
-                                            </div>
-                                            <div
-                                                className={`${
-                                                    isLead ? '-mt-4 px-4 py-1.5 max-w-[190px]' : '-mt-3 px-3 py-1 max-w-[155px]'
-                                                } relative z-20 bg-black/88 backdrop-blur-md border border-white/15 rounded-full text-center shadow-[0_8px_22px_rgba(0,0,0,0.9)]`}
-                                            >
-                                                <div
-                                                    className={`font-oswald ${
-                                                        isLead ? 'text-xs md:text-sm' : 'text-[10px] md:text-xs'
-                                                    } font-bold uppercase tracking-wider text-white truncate leading-tight`}
-                                                >
-                                                    {person.apelido || person.nome}
-                                                </div>
-                                                {social.handle && (
-                                                    <div
-                                                        className={`font-barlow ${
-                                                            isLead ? 'text-[11px] md:text-xs' : 'text-[9px] md:text-[10px]'
-                                                        } font-semibold truncate leading-tight text-[#ffd6a5]`}
-                                                    >
-                                                        {social.handle}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    );
-                                };
+                                const rawSched = String(bannerData?.interativosSchedule || bannerData?.rawEvent?.interativosSchedule || '');
+                                const refDateStr = bannerData?.dateYMD || bannerData?.date;
+                                const refDow = refDateStr
+                                    ? new Date(`${String(refDateStr).split('T')[0]}T12:00:00`).getDay()
+                                    : new Date().getDay();
+                                const win = getInterativosWindowForDay(refDow);
+                                const djTimeLabel = /\d{1,2}h|\d{1,2}:\d{2}/i.test(rawSched)
+                                    ? rawSched
+                                    : (win.startHour && win.endHour
+                                        ? `${win.startHour.replace(':00', 'h')} às ${win.endHour.replace(':00', 'h')}`
+                                        : '');
 
-                                if (count === 1) {
-                                    return (
-                                        <div className="flex items-center justify-center">
-                                            {renderBubble(
-                                                visible[0],
-                                                'w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52',
-                                                'dj-bubble-float z-20',
-                                                true
-                                            )}
-                                        </div>
-                                    );
-                                }
-
-                                if (count === 2) {
-                                    return (
-                                        <div className="flex items-center justify-center">
-                                            {renderBubble(
-                                                visible[0],
-                                                'w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48',
-                                                'dj-bubble-float z-20 translate-y-3 md:translate-y-4',
-                                                true
-                                            )}
-                                            {renderBubble(
-                                                visible[1],
-                                                'w-24 h-24 sm:w-28 sm:h-28 md:w-36 md:h-36',
-                                                'dj-bubble-float-slow z-10 -ml-6 sm:-ml-8 md:-ml-10 -translate-y-7 md:-translate-y-12',
-                                                false
-                                            )}
-                                        </div>
-                                    );
-                                }
-
-                                // 3 pessoas: 2º (esq-alto) + 1º DESTAQUE (centro-frente) + 3º (dir-baixo)
                                 return (
-                                    <div className="flex items-center justify-center">
-                                        {renderBubble(
-                                            visible[1],
-                                            'w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32',
-                                            'dj-bubble-float-slow z-20 -mr-5 sm:-mr-7 md:-mr-9 -translate-y-8 md:-translate-y-12',
-                                            false
+                                    <div className="relative w-full h-full flex items-end justify-center">
+                                        {/* Halo de luzes nas cores do projeto atrás do(s) DJ(s) */}
+                                        <div
+                                            className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[85%] h-[72%] rounded-full blur-3xl opacity-55 pointer-events-none"
+                                            style={{
+                                                background:
+                                                    'radial-gradient(ellipse at center, rgba(236,34,44,0.55) 0%, rgba(200,17,67,0.38) 38%, rgba(73,40,110,0.42) 70%, transparent 100%)',
+                                            }}
+                                        />
+
+                                        {/* 2º DJ (Camada de fundo, deslocada ~30% para cima no mesmo eixo central) */}
+                                        {second && (
+                                            <div className="absolute bottom-[28%] left-1/2 -translate-x-1/2 h-[64%] w-full flex items-end justify-center z-10 opacity-70">
+                                                <img
+                                                    src={getInterativoPhotoUrl(second)}
+                                                    alt={second.apelido || second.nome}
+                                                    onError={(e) => {
+                                                        e.currentTarget.src = BRAND_LOGOS.squareColor;
+                                                    }}
+                                                    className="h-full w-auto max-w-[88%] object-contain object-bottom dj-hero-cutout-back select-none"
+                                                />
+                                            </div>
                                         )}
-                                        {renderBubble(
-                                            visible[0],
-                                            'w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44',
-                                            'dj-bubble-float z-30',
-                                            true
-                                        )}
-                                        {renderBubble(
-                                            visible[2],
-                                            'w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28',
-                                            'dj-bubble-float-alt z-10 -ml-5 sm:-ml-7 md:-ml-8 translate-y-7 md:translate-y-10',
-                                            false
-                                        )}
+
+                                        {/* 1º DJ (Camada principal alinhada à base, ocupando ~2/3 da altura total) */}
+                                        <div className="relative bottom-0 h-[68%] w-full flex items-end justify-center z-20">
+                                            <img
+                                                src={getInterativoPhotoUrl(lead)}
+                                                alt={lead.apelido || lead.nome}
+                                                onError={(e) => {
+                                                    e.currentTarget.src = BRAND_LOGOS.squareColor;
+                                                }}
+                                                className="h-full w-auto max-w-[92%] object-contain object-bottom dj-hero-cutout select-none"
+                                            />
+                                            {/* Camada de scanlines / ruído sutil de TV + luzes do clube sobre o DJ */}
+                                            <div className="absolute inset-0 dj-tv-scanlines opacity-55 pointer-events-none" />
+                                        </div>
+
+                                        {/* Destaque tipográfico limpo na base: Nome, @arroba e Horário */}
+                                        <div className="absolute bottom-4 md:bottom-5 inset-x-4 z-30 flex flex-col items-center text-center gap-1">
+                                            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
+                                                {visible.map((p, idx) => {
+                                                    const soc = getInterativoSocialDisplay(p);
+                                                    return (
+                                                        <div key={p.id} className="inline-flex flex-col items-center">
+                                                            <span
+                                                                className={`font-alfa uppercase tracking-wider leading-none text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)] ${
+                                                                    idx === 0 ? 'text-lg sm:text-xl md:text-2xl' : 'text-sm sm:text-base md:text-lg text-white/90'
+                                                                }`}
+                                                            >
+                                                                {p.apelido || p.nome}
+                                                            </span>
+                                                            {soc.handle && (
+                                                                <span className="font-oswald text-[11px] sm:text-xs md:text-sm font-semibold tracking-wider text-[#ffd6a5] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                                                                    {soc.handle}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                            {djTimeLabel && (
+                                                <span className="inline-flex items-center gap-1.5 mt-0.5 font-oswald text-[10px] sm:text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-white/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-[#EC222C] animate-pulse" />
+                                                    <span>{djTimeLabel}</span>
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
                                 );
                             })()}
