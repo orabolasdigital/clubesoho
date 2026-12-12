@@ -956,61 +956,81 @@ export function Home() {
 
                                         {/* 2º DJ (Camada de fundo, deslocada ~30% para cima no mesmo eixo central) */}
                                         {second && (
-                                            <div className="absolute bottom-[28%] left-1/2 -translate-x-1/2 h-[64%] w-full flex items-end justify-center z-10 opacity-70">
+                                            <div className="absolute bottom-[26%] left-1/2 -translate-x-1/2 h-[78%] w-full flex items-end justify-center z-10 opacity-70">
                                                 <img
                                                     src={getInterativoPhotoUrl(second)}
                                                     alt={second.apelido || second.nome}
                                                     onError={(e) => {
                                                         e.currentTarget.src = BRAND_LOGOS.squareColor;
                                                     }}
-                                                    className="h-full w-auto max-w-[88%] object-contain object-bottom dj-hero-cutout-back select-none"
+                                                    className="h-full w-auto max-w-[94%] object-contain object-bottom dj-hero-cutout-back select-none"
                                                 />
                                             </div>
                                         )}
 
-                                        {/* 1º DJ (Camada principal alinhada à base, ocupando ~2/3 da altura total) */}
-                                        <div className="relative bottom-0 h-[68%] w-full flex items-end justify-center z-20">
-                                            <img
-                                                src={getInterativoPhotoUrl(lead)}
-                                                alt={lead.apelido || lead.nome}
-                                                onError={(e) => {
-                                                    e.currentTarget.src = BRAND_LOGOS.squareColor;
-                                                }}
-                                                className="h-full w-auto max-w-[92%] object-contain object-bottom dj-hero-cutout select-none"
-                                            />
-                                            {/* Camada de scanlines / ruído sutil de TV + luzes do clube sobre o DJ */}
-                                            <div className="absolute inset-0 dj-tv-scanlines opacity-55 pointer-events-none" />
-                                        </div>
+                                        {/* 1º DJ (Camada principal alinhada à base, ampliado +30%) */}
+                                        {(() => {
+                                            const leadPhoto = getInterativoPhotoUrl(lead);
+                                            return (
+                                                <div className="relative bottom-0 h-[88%] w-[96%] flex items-end justify-center z-20">
+                                                    <img
+                                                        src={leadPhoto}
+                                                        alt={lead.apelido || lead.nome}
+                                                        onError={(e) => {
+                                                            e.currentTarget.src = BRAND_LOGOS.squareColor;
+                                                        }}
+                                                        className="h-full w-full object-contain object-bottom dj-hero-cutout select-none"
+                                                    />
+                                                    {/* Camada de scanlines / ruído forte de TV antiga recortada exatamente na silhueta do DJ */}
+                                                    <div
+                                                        className="absolute inset-0 dj-tv-scanlines opacity-90 pointer-events-none"
+                                                        style={{
+                                                            WebkitMaskImage: `url("${leadPhoto}")`,
+                                                            maskImage: `url("${leadPhoto}")`,
+                                                            WebkitMaskSize: 'contain',
+                                                            maskSize: 'contain',
+                                                            WebkitMaskPosition: 'bottom center',
+                                                            maskPosition: 'bottom center',
+                                                            WebkitMaskRepeat: 'no-repeat',
+                                                            maskRepeat: 'no-repeat',
+                                                        }}
+                                                    />
+                                                </div>
+                                            );
+                                        })()}
 
-                                        {/* Destaque tipográfico limpo na base: Nome, @arroba e Horário */}
-                                        <div className="absolute bottom-4 md:bottom-5 inset-x-4 z-30 flex flex-col items-center text-center gap-1">
-                                            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
-                                                {visible.map((p, idx) => {
-                                                    const soc = getInterativoSocialDisplay(p);
-                                                    return (
-                                                        <div key={p.id} className="inline-flex flex-col items-center">
-                                                            <span
-                                                                className={`font-alfa uppercase tracking-wider leading-none text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)] ${
-                                                                    idx === 0 ? 'text-lg sm:text-xl md:text-2xl' : 'text-sm sm:text-base md:text-lg text-white/90'
-                                                                }`}
-                                                            >
-                                                                {p.apelido || p.nome}
-                                                            </span>
-                                                            {soc.handle && (
-                                                                <span className="font-oswald text-[11px] sm:text-xs md:text-sm font-semibold tracking-wider text-[#ffd6a5] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                                        {/* Destaque em UMA ÚNICA LINHA alinhado na altura do botão Comprar Ingresso */}
+                                        <div className="absolute bottom-14 sm:bottom-16 md:bottom-[78px] inset-x-3 z-30 flex flex-col items-center gap-1">
+                                            {visible.map((p, idx) => {
+                                                const soc = getInterativoSocialDisplay(p);
+                                                return (
+                                                    <div
+                                                        key={p.id}
+                                                        className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-black/55 backdrop-blur-sm px-3.5 py-1 rounded-full border border-white/10 shadow-[0_6px_20px_rgba(0,0,0,0.85)]"
+                                                    >
+                                                        <span className="font-alfa text-xs sm:text-sm md:text-base uppercase tracking-wider text-white leading-none">
+                                                            {p.apelido || p.nome}
+                                                        </span>
+                                                        {soc.handle && (
+                                                            <>
+                                                                <span className="text-white/40 text-xs">•</span>
+                                                                <span className="font-oswald text-[11px] sm:text-xs md:text-sm font-semibold tracking-wider text-[#ffd6a5] leading-none">
                                                                     {soc.handle}
                                                                 </span>
-                                                            )}
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                            {djTimeLabel && (
-                                                <span className="inline-flex items-center gap-1.5 mt-0.5 font-oswald text-[10px] sm:text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-white/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-[#EC222C] animate-pulse" />
-                                                    <span>{djTimeLabel}</span>
-                                                </span>
-                                            )}
+                                                            </>
+                                                        )}
+                                                        {idx === 0 && djTimeLabel && (
+                                                            <>
+                                                                <span className="text-white/40 text-xs">•</span>
+                                                                <span className="inline-flex items-center gap-1 font-oswald text-[10px] sm:text-xs font-bold uppercase tracking-widest text-white leading-none">
+                                                                    <span className="w-1.5 h-1.5 rounded-full bg-[#EC222C] animate-pulse" />
+                                                                    <span>{djTimeLabel}</span>
+                                                                </span>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
                                     </div>
                                 );

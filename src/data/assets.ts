@@ -91,31 +91,31 @@ export const DJ_MEDIA_ASSETS = {
   nicolas: {
     name: 'DJ Nicolas Magalhães',
     handle: '@djnicolasmagalhaes',
-    primary: 'https://static.wixstatic.com/media/02c8e0_cd807f08fe95421296b696e1944ced35~mv2.png',
+    primary: '/djs/dj_nicolas.png',
     secondary: 'https://static.wixstatic.com/media/02c8e0_590231b5092f48bcae99e2424f9ff078~mv2.png',
   },
   bach: {
     name: 'DJ Felipe Bach',
     handle: '@felipebach',
-    primary: 'https://static.wixstatic.com/media/02c8e0_527eeecc1c1f4fdeb4a1dd1f5763b9a9~mv2.png',
+    primary: '/djs/dj_bach.png',
     secondary: 'https://static.wixstatic.com/media/02c8e0_69ed612693974e09b2bb95ca374fc9a9~mv2.png',
   },
   guto: {
     name: 'DJ Gutto Dancer',
     handle: '@djguto_dance',
-    primary: 'https://static.wixstatic.com/media/02c8e0_9b2ac3ace94f45c888341defecb0a564~mv2.png',
+    primary: '/djs/dj_guto.png',
     secondary: 'https://static.wixstatic.com/media/02c8e0_d92ffc418de2445f8544b7001b087396~mv2.png',
   },
   juniork: {
     name: 'DJ Junior K',
     handle: '@dj_juniork',
-    primary: 'https://static.wixstatic.com/media/02c8e0_1a29a19a26b14fc58319f207f8cb9257~mv2.png',
+    primary: '/djs/dj_jr_k.png',
     secondary: 'https://static.wixstatic.com/media/02c8e0_7ba74e9a205b4a9790e3a9265f6f42ed~mv2.png',
   },
   robi: {
     name: 'DJ Robi Santos',
     handle: '@djrobibsb',
-    primary: 'https://static.wixstatic.com/media/02c8e0_c1abd2219059409e9da1c66ea18e68e9~mv2.png',
+    primary: '/djs/dj_robi.png',
     secondary: 'https://static.wixstatic.com/media/02c8e0_0c3f6396f07241179b817d05a20ddb25~mv2.png',
   },
   petson: {
@@ -133,20 +133,20 @@ export const DJ_MEDIA_ASSETS = {
   lucas: {
     name: 'DJ Lucas',
     handle: '@dj.lucasantun',
-    primary: 'https://static.wixstatic.com/media/02c8e0_f8304536dc18426c98d6bccd7aa39145~mv2.png',
-    secondary: 'https://static.wixstatic.com/media/02c8e0_f8304536dc18426c98d6bccd7aa39145~mv2.png',
+    primary: '/djs/dj_lucas.png',
+    secondary: '/djs/dj_lucas.png',
   },
   itallo: {
     name: 'DJ Itállo',
     handle: '@itallodawson',
-    primary: 'https://static.wixstatic.com/media/02c8e0_c02177584abd4c41b58421ab3e98a0c9~mv2.png',
-    secondary: 'https://static.wixstatic.com/media/02c8e0_c02177584abd4c41b58421ab3e98a0c9~mv2.png',
+    primary: '/djs/dj_itallo.png',
+    secondary: '/djs/dj_itallo.png',
   },
   ventture: {
     name: 'DJ Ventture',
     handle: '@djventureof',
-    primary: 'https://static.wixstatic.com/media/02c8e0_32f82ed4836b4ab481b3e6cc76e9b3e8~mv2.png',
-    secondary: 'https://static.wixstatic.com/media/02c8e0_32f82ed4836b4ab481b3e6cc76e9b3e8~mv2.png',
+    primary: '/djs/dj_ventture.png',
+    secondary: '/djs/dj_ventture.png',
   },
 } as const;
 

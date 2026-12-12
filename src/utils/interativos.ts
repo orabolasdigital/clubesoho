@@ -462,11 +462,23 @@ export function resolveLinkedInterativos(
     .filter((item): item is Interativo => isInterativoPublished(item));
 }
 
+const LEGACY_OPAQUE_DJ_URLS = new Set([
+  'https://static.wixstatic.com/media/02c8e0_cd807f08fe95421296b696e1944ced35~mv2.png',
+  'https://static.wixstatic.com/media/02c8e0_527eeecc1c1f4fdeb4a1dd1f5763b9a9~mv2.png',
+  'https://static.wixstatic.com/media/02c8e0_9b2ac3ace94f45c888341defecb0a564~mv2.png',
+  'https://static.wixstatic.com/media/02c8e0_1a29a19a26b14fc58319f207f8cb9257~mv2.png',
+  'https://static.wixstatic.com/media/02c8e0_c1abd2219059409e9da1c66ea18e68e9~mv2.png',
+  'https://static.wixstatic.com/media/02c8e0_f8304536dc18426c98d6bccd7aa39145~mv2.png',
+  'https://static.wixstatic.com/media/02c8e0_c02177584abd4c41b58421ab3e98a0c9~mv2.png',
+  'https://static.wixstatic.com/media/02c8e0_32f82ed4836b4ab481b3e6cc76e9b3e8~mv2.png',
+  'https://static.wixstatic.com/media/02c8e0_8dc67fd755744513bb43e1f9b947cd22~mv2.png',
+]);
+
 export function getInterativoPhotoUrl(
   person: Partial<Pick<Interativo, 'id' | 'nome' | 'apelido' | 'instagram' | 'fotoUrl'>>
 ): string {
   const raw = (person.fotoUrl || '').trim();
-  if (raw) return sanitizeImageUrl(raw);
+  if (raw && !LEGACY_OPAQUE_DJ_URLS.has(raw)) return sanitizeImageUrl(raw);
 
   const key = `${person.id || ''} ${person.nome || ''} ${person.apelido || ''} ${person.instagram || ''}`
     .toLowerCase()
@@ -482,5 +494,5 @@ export function getInterativoPhotoUrl(
   if (key.includes('itallo')) return DJ_MEDIA_ASSETS.itallo.primary;
   if (key.includes('ventture') || key.includes('venture')) return DJ_MEDIA_ASSETS.ventture.primary;
 
-  return BRAND_LOGOS.squareColor;
+  return raw ? sanitizeImageUrl(raw) : BRAND_LOGOS.squareColor;
 }
