@@ -800,7 +800,7 @@ export function EventDetails() {
           const scheduleText =
             (event as any).interativosSchedule ||
             interativosWin.label ||
-            ((refDow === 5 || refDow === 6) ? '00h30 às 02h' : '20h30 às 22h');
+            ((refDow === 5 || refDow === 6) ? '19h às 23h30' : '18h às 21h');
           const expectedCount =
             (event as any).interativosCount ||
             interativosWin.count ||
@@ -990,10 +990,22 @@ export function EventDetails() {
             </div>
 
             <div className="flex flex-col items-center md:items-end justify-center w-full md:w-2/5 gap-3 border-t border-[#d10a0a]/30 pt-6 md:border-t-0 md:pt-0 mt-4 md:mt-0">
-               <span className="font-barlow text-gray-400 italic text-sm w-full text-center md:text-right hidden md:block">Preço</span>
-               <div className="flex items-center md:items-end justify-center md:justify-end gap-2 flex-wrap w-full mb-6 md:mb-4">
-                  <span className="font-oswald text-2xl md:text-4xl text-[#d10a0a] font-bold">R$ {Number(event.priceAdvance || 0).toFixed(2).replace('.', ',')}</span>
-                  <span className="font-barlow text-gray-400 text-xs md:text-lg pb-0.5 md:pb-1">+ taxa R$ {(Number(event.priceAdvance || 0) * (adminFee / 100)).toFixed(2).replace('.', ',')}</span>
+               {Number(event.priceDoor || 0) > 0 && (
+                 <div className="flex flex-col items-center md:items-end w-full">
+                   <span className="font-oswald text-xs uppercase tracking-widest text-gray-400">Valor no Balcão (Entrada)</span>
+                   <span className="font-oswald text-2xl md:text-3xl text-white font-bold">
+                     R$ {Number(event.priceDoor).toFixed(2).replace('.', ',')}
+                   </span>
+                 </div>
+               )}
+               <div className="flex flex-col items-center md:items-end w-full px-3.5 py-2.5 rounded-lg bg-[#39b54a]/15 border border-[#39b54a]/50 mb-4 md:mb-3">
+                  <span className="font-oswald text-[11px] uppercase tracking-widest font-bold text-[#4ade80]">
+                    Com Desconto • Antecipado pelo Site
+                  </span>
+                  <div className="flex items-baseline justify-center md:justify-end gap-2 flex-wrap">
+                    <span className="font-oswald text-2xl md:text-4xl text-[#4ade80] font-bold">R$ {Number(event.priceAdvance || 0).toFixed(2).replace('.', ',')}</span>
+                    <span className="font-barlow text-gray-300 text-xs md:text-base">+ taxa R$ {(Number(event.priceAdvance || 0) * (adminFee / 100)).toFixed(2).replace('.', ',')}</span>
+                  </div>
                </div>
                
                <Button 

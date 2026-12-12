@@ -97,12 +97,13 @@ Valores promocionais, ingressos antecipados e horários de funcionamento podem s
     title: '10. HORÁRIOS DE ENTRADA',
     icon: 'Clock',
     content: `* Funcionamento Oficial (Segunda a Domingo)
-Domingo, Segunda e Terça: das 15h às 22h.
-Quarta, Quinta e Sexta: das 15h às 00h.
-Sábado: das 15h às 02h.
+Segunda e Terça: das 15h às 22h — R$ 50 no balcão (R$ 40 antecipado pelo site).
+Quarta e Quinta: das 15h às 23h — R$ 50 no balcão (R$ 40 antecipado pelo site).
+Sexta e Sábado: das 15h às 23h59 — R$ 60 no balcão (R$ 50 antecipado pelo site).
+Domingo: das 15h às 22h — R$ 60 no balcão (R$ 50 antecipado pelo site).
 
-* Eventos Especiais
-Os horários podem passar por ajustes conforme o movimento da casa ou programação de festas especiais. Consulte sempre a agenda oficial antes da sua visita.`,
+* Feriados e Eventos Especiais
+Em feriados ou eventos especiais, os valores e horários podem mudar. Consulte sempre a agenda oficial antes da sua visita.`,
     buttonText: 'Ver Agenda e Horários',
     buttonLink: '/agenda',
   },

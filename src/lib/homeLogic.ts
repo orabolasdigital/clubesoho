@@ -163,7 +163,7 @@ export function initHomeLogic() {
       if (!main) return;
 
       const officialHoursSummary =
-        'SEG, TER E DOM: 15H ÀS 22H • QUA, QUI E SEX: 15H ÀS 00H • SÁB: 15H ÀS 02H';
+        'SEG, TER E DOM: 15H ÀS 22H • QUA E QUI: 15H ÀS 23H • SEX E SÁB: 15H ÀS 23H59';
 
       const dayColorInfo = OFFICIAL_DAY_EVENT_COLORS[day];
       const dayOpInfo = OFFICIAL_OPERATION_DAYS.find((d) => d.dayInt === day);
@@ -628,15 +628,15 @@ export function initHomeLogic() {
       const pDoor = ev.priceDoor || ev.rawEvent?.priceDoor;
       const defaultAdv = (targetDate.getDay() === 5 || targetDate.getDay() === 6 || targetDate.getDay() === 0) ? 50 : 40;
       const defaultDoor = (targetDate.getDay() === 5 || targetDate.getDay() === 6 || targetDate.getDay() === 0) ? 60 : 50;
-      const txtVS = document.getElementById('txtValorSite'); 
-      if(txtVS) {
-          const valAdv = pAdv ? Number(pAdv) : defaultAdv;
-          txtVS.innerHTML = `R$ ${valAdv.toFixed(2).replace('.', ',')} <span class="text-[11px] font-bold uppercase tracking-widest text-[#39b54a] ml-1.5 drop-shadow-[0_0_8px_rgba(57,181,74,0.4)]">ANTECIPADO</span>`;
-      }
       const txtVB = document.getElementById('txtValorBalcao'); 
       if(txtVB) {
           const valDoor = pDoor ? Number(pDoor) : defaultDoor;
-          txtVB.innerHTML = `R$ ${valDoor.toFixed(2).replace('.', ',')} <span class="text-[10px] uppercase tracking-widest text-gray-500 ml-1 font-normal">NO BALCÃO</span>`;
+          txtVB.innerHTML = `R$ ${valDoor.toFixed(2).replace('.', ',')} <span class="text-[11px] font-bold uppercase tracking-widest text-gray-300 ml-1.5">NO BALCÃO</span>`;
+      }
+      const txtVS = document.getElementById('txtValorSite'); 
+      if(txtVS) {
+          const valAdv = pAdv ? Number(pAdv) : defaultAdv;
+          txtVS.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#39b54a]/15 border border-[#39b54a]/50 text-[#4ade80] shadow-[0_0_12px_rgba(57,181,74,0.25)]"><span>R$ ${valAdv.toFixed(2).replace('.', ',')}</span><span class="text-[10px] md:text-[11px] font-bold uppercase tracking-wider">ANTECIPADO PELO SITE</span></span>`;
       }
 
       const txtDest = document.getElementById('txtDestaque'); if(txtDest) txtDest.innerText = ev.highlight || '--';
@@ -712,15 +712,15 @@ export function initHomeLogic() {
       }
 
       if (day === 1) {
-          promoHTML += makePromoItem('ph ph-microphone-stage text-[#2563eb]', 'Segundona', 'Karaokê + Rodadas de cerveja e refri liberada das 19h às 20h • R$40 pelo site | R$50 no balcão', 'text-[#2563eb]');
+          promoHTML += makePromoItem('ph ph-microphone-stage text-[#2563eb]', 'Segundona', 'Karaokê + Rodadas de cerveja e refri liberada das 19h às 20h • R$50 no balcão | R$40 antecipado pelo site', 'text-[#2563eb]');
       } else if (day === 2 || day === 3 || day === 4) {
-          promoHTML += makePromoItem('ph ph-beer-stein text-[#39b54a]', 'Happy Hour', 'Happy Hour especial das 18h às 20h • R$40 pelo site | R$50 no balcão', 'text-[#39b54a]');
+          promoHTML += makePromoItem('ph ph-beer-stein text-[#39b54a]', 'Happy Hour', 'Happy Hour especial das 18h às 20h • R$50 no balcão | R$40 antecipado pelo site', 'text-[#39b54a]');
       } else if (day === 5) {
-          promoHTML += makePromoItem('ph ph-star text-[#f97316]', 'Sexta Hot', 'Bingo Recreativo + Interativo • R$50 pelo site | R$60 no balcão', 'text-[#f97316]');
+          promoHTML += makePromoItem('ph ph-star text-[#f97316]', 'Sexta Hot', 'Bingo Recreativo + Interativo • R$60 no balcão | R$50 antecipado pelo site', 'text-[#f97316]');
       } else if (day === 6) {
-          promoHTML += makePromoItem('ph ph-vinyl-record text-[#dc2626]', 'Clube dos Cuecas', 'Com DJ + Interativo até as 02h • R$50 pelo site | R$60 no balcão', 'text-[#dc2626]');
+          promoHTML += makePromoItem('ph ph-vinyl-record text-[#dc2626]', 'Clube dos Cuecas', 'Com DJ + Interativo até a meia-noite • R$60 no balcão | R$50 antecipado pelo site', 'text-[#dc2626]');
       } else if (day === 0) {
-          promoHTML += makePromoItem('ph ph-vinyl-record text-[#ec4899]', 'Domingayra', 'Com DJ + Interativo das 15h às 22h • R$50 pelo site | R$60 no balcão', 'text-[#ec4899]');
+          promoHTML += makePromoItem('ph ph-vinyl-record text-[#ec4899]', 'Domingayra', 'Com DJ + Interativo das 15h às 22h • R$60 no balcão | R$50 antecipado pelo site', 'text-[#ec4899]');
       }
 
       if (promoHTML !== "") {

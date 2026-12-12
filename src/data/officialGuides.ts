@@ -185,11 +185,11 @@ export const OFFICIAL_UPGRADE_GUIDES: OfficialGuide[] = [
                 <span class="soho-color-dot" style="background-color:#A855F7; box-shadow:0 0 10px #A855F7;"></span>
                 Quarta-feira
               </span>
-              <span class="soho-day-hours">15h às 00h</span>
+              <span class="soho-day-hours">15h às 23h</span>
             </div>
             <div class="soho-day-title">Karalhoke</div>
             <div class="soho-day-theme">Tema Musical &bull; Karaokê + Happy Hour</div>
-            <p class="soho-day-desc">A quarta-feira mais animada do DF! Solte a voz no karaokê, aproveite o <strong>Happy Hour das 18h às 20h</strong> no bar e curta toda a casa aberta até a meia-noite.</p>
+            <p class="soho-day-desc">A quarta-feira mais animada do DF! Solte a voz no karaokê, aproveite o <strong>Happy Hour das 18h às 20h</strong> no bar e curta toda a casa aberta até as 23h.</p>
           </div>
           <div class="soho-price-row">
             <span class="soho-price-antecipado">Antecipado: R$ 40</span>
@@ -204,11 +204,11 @@ export const OFFICIAL_UPGRADE_GUIDES: OfficialGuide[] = [
                 <span class="soho-color-dot" style="background-color:#EAB308; box-shadow:0 0 10px #EAB308;"></span>
                 Quinta-feira
               </span>
-              <span class="soho-day-hours">15h às 00h</span>
+              <span class="soho-day-hours">15h às 23h</span>
             </div>
             <div class="soho-day-title">Quintas Intenções</div>
             <div class="soho-day-theme">Tema Ursos &bull; Happy Hour até 20h</div>
-            <p class="soho-day-desc">O ponto de encontro oficial da comunidade ursina, peludos, barbudos e admiradores em Brasília, com <strong>Happy Hour das 18h às 20h</strong> e clima quente até 00h.</p>
+            <p class="soho-day-desc">O ponto de encontro oficial da comunidade ursina, peludos, barbudos e admiradores em Brasília, com <strong>Happy Hour das 18h às 20h</strong> e clima quente até as 23h.</p>
           </div>
           <div class="soho-price-row">
             <span class="soho-price-antecipado">Antecipado: R$ 40</span>
@@ -251,11 +251,11 @@ export const OFFICIAL_UPGRADE_GUIDES: OfficialGuide[] = [
                   <span class="soho-color-dot" style="background-color:#EF4444; box-shadow:0 0 10px #EF4444;"></span>
                   Sábado
                 </span>
-                <span class="soho-day-hours">15h às 02h</span>
+                <span class="soho-day-hours">15h às 23h59</span>
               </div>
               <div class="soho-day-title">Clube dos Cuecas</div>
               <div class="soho-day-theme">Balada Oficial &bull; DJs + Interativos</div>
-              <p class="soho-day-desc">Nossa noite mais disputada! Pista fervendo até 02h da manhã com DJs residentes, Boys Interativos, drinks especiais e energia máxima.</p>
+              <p class="soho-day-desc">Nossa noite mais disputada! Pista fervendo até a meia-noite com DJs residentes, Boys Interativos, drinks especiais e energia máxima.</p>
             </div>
             <div class="soho-price-row">
               <span class="soho-price-antecipado">Antecipado: R$ 50</span>
@@ -306,7 +306,7 @@ export const OFFICIAL_UPGRADE_GUIDES: OfficialGuide[] = [
       <div class="soho-highlights-grid">
         <div class="soho-feature-card no-neon">
           <div class="soho-feature-title">Saunas &amp; Bem-Estar</div>
-          <p class="soho-feature-desc">Sauna seca, sauna a vapor, duchas higiênicas e salas reservadas para <a href="/massagem">Massagens &amp; Ventosaterapia</a> a partir de R$ 80.</p>
+          <p class="soho-feature-desc">Sauna seca, sauna a vapor, duchas higiênicas e salas reservadas para <a href="/massagem">Massagens &amp; Ventosaterapia</a> a partir de R$ 120.</p>
         </div>
         <div class="soho-feature-card no-neon">
           <div class="soho-feature-title">Cruising, Cabines &amp; Slings</div>

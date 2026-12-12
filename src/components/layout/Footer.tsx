@@ -88,15 +88,15 @@ export function Footer() {
       },
       {
         "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Wednesday", "Thursday", "Friday"],
+        "dayOfWeek": ["Wednesday", "Thursday"],
         "opens": "15:00",
-        "closes": "00:00"
+        "closes": "23:00"
       },
       {
         "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Saturday"],
+        "dayOfWeek": ["Friday", "Saturday"],
         "opens": "15:00",
-        "closes": "02:00"
+        "closes": "23:59"
       }
     ],
     "sameAs": [

@@ -207,7 +207,7 @@ export function Home() {
 
              const interativosWin = getInterativosWindowForDay(dateObj.getDay());
              const dowNum = dateObj.getDay();
-             const defaultEnd = dowNum === 6 ? '02:00' : (dowNum === 3 || dowNum === 4 || dowNum === 5 ? '00:00' : '22:00');
+             const defaultEnd = (dowNum === 5 || dowNum === 6) ? '00:00' : (dowNum === 3 || dowNum === 4 ? '23:00' : '22:00');
              const defaultAdv = (dowNum === 5 || dowNum === 6 || dowNum === 0) ? 50 : 40;
              const defaultDoor = (dowNum === 5 || dowNum === 6 || dowNum === 0) ? 60 : 50;
              
@@ -994,12 +994,12 @@ export function Home() {
                              </div>
                              <div className="font-oswald text-white text-[15px] md:text-[17px] tracking-wide" id="txtHorario">--</div>
                         </div>
-                        <div className="flex flex-col items-start gap-1">
+                        <div className="flex flex-col items-start gap-1.5">
                              <div className="font-oswald text-[10px] text-[var(--evento-cor-atual)] uppercase tracking-widest flex items-center gap-1.5" style={{ color: 'var(--evento-cor-atual)' }}>
                                 <i className="ph ph-ticket text-[14px]" style={{ color: 'var(--evento-cor-atual)' }}></i> VALORES
                              </div>
-                             <div className="font-oswald text-[var(--evento-cor-atual)] text-[15px] md:text-[17px] tracking-wide whitespace-nowrap" id="txtValorSite" style={{ color: 'var(--evento-cor-atual)' }}>--</div>
-                             <span className="text-gray-500 font-oswald text-[10px] md:text-[11px] uppercase whitespace-nowrap" id="txtValorBalcao">--</span>
+                             <div className="font-oswald text-white text-[16px] md:text-[18px] font-bold tracking-wide whitespace-nowrap" id="txtValorBalcao">--</div>
+                             <div className="font-oswald text-[14px] md:text-[16px] font-bold tracking-wide whitespace-nowrap" id="txtValorSite">--</div>
                         </div>
                     </div>
 
@@ -1142,13 +1142,13 @@ export function Home() {
                                     </div>
 
                                     <div className="w-full space-y-2">
-                                        <div className="flex justify-between items-center gap-1.5 text-[10px] xl:text-[11px] font-oswald uppercase text-[#EC222C]">
-                                            <span className="tracking-wider font-bold whitespace-nowrap">ANTECIPADO</span>
-                                            <span className="font-alfa text-xs xl:text-sm text-white whitespace-nowrap">{op.priceAdv}</span>
-                                        </div>
-                                        <div className="flex justify-between items-center gap-1.5 text-[10px] xl:text-[11px] font-oswald uppercase text-gray-300">
-                                            <span className="tracking-wider whitespace-nowrap">BALCÃO</span>
+                                        <div className="flex justify-between items-center gap-1.5 text-[10px] xl:text-[11px] font-oswald uppercase text-white">
+                                            <span className="tracking-wider font-bold whitespace-nowrap">BALCÃO</span>
                                             <span className="font-alfa text-xs xl:text-sm text-white whitespace-nowrap">{op.priceDoor}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center gap-1.5 text-[10px] xl:text-[11px] font-oswald uppercase text-[#4ade80] bg-[#39b54a]/15 border border-[#39b54a]/40 rounded-[6px] px-2 py-1">
+                                            <span className="tracking-wider font-bold whitespace-nowrap">SITE ANTEC.</span>
+                                            <span className="font-alfa text-xs xl:text-sm text-[#4ade80] whitespace-nowrap">{op.priceAdv}</span>
                                         </div>
                                     </div>
 
@@ -1172,6 +1172,9 @@ export function Home() {
                     })}
                 </div>
             </div>
+            <p className="font-barlow text-xs md:text-sm text-amber-300/90 mt-6 text-center max-w-2xl">
+                ⚠️ Em feriados ou eventos especiais, os valores e horários podem mudar.
+            </p>
         </div>
 
         {/* MASSAGEM BANNER -> /massagem */}
@@ -1216,7 +1219,7 @@ export function Home() {
                                 <i className="ph ph-arrow-right text-lg group-hover:translate-x-1 transition-transform"></i>
                             </span>
                             <span className="font-oswald text-xs md:text-sm uppercase tracking-widest text-white/90 drop-shadow">
-                                SEG. A QUI. • A PARTIR DE <strong className="text-[#ffd6a5]">R$ 80</strong>
+                                SEG. A QUI. • A PARTIR DE <strong className="text-[#ffd6a5]">R$ 120</strong>
                             </span>
                         </div>
                     </div>

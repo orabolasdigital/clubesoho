@@ -128,7 +128,7 @@ export function Massagem() {
                 id: item.id || `massagem-${idx}`,
                 name: item.name,
                 durationOrDetail: item.durationOrDetail || item.duracao || '30 minutos',
-                price: Number(item.price || item.valorNumerico) || 100,
+                price: Math.max(120, Number(item.price || item.valorNumerico) || 120),
                 description: item.description || item.descricao || '',
                 image: item.image || OFFICIAL_MASSAGES[idx % OFFICIAL_MASSAGES.length].image,
               }));
@@ -459,7 +459,7 @@ export function Massagem() {
                 Discrição &amp; Conforto
               </div>
               <div className="font-barlow text-xs text-gray-400">
-                Sessões a partir de R$ 80 com confirmação via WhatsApp
+                Sessões a partir de R$ 120 com confirmação via WhatsApp
               </div>
             </div>
           </div>

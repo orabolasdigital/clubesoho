@@ -131,15 +131,15 @@ export const SEO: React.FC<SEOProps> = ({
           },
           {
             '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Wednesday', 'Thursday', 'Friday'],
+            dayOfWeek: ['Wednesday', 'Thursday'],
             opens: '15:00',
-            closes: '00:00',
+            closes: '23:00',
           },
           {
             '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Saturday'],
+            dayOfWeek: ['Friday', 'Saturday'],
             opens: '15:00',
-            closes: '02:00',
+            closes: '23:59',
           },
         ],
         areaServed: [
@@ -192,7 +192,7 @@ export const SEO: React.FC<SEOProps> = ({
             name: 'Quais são os dias, horários e valores de entrada do Clube Soho?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'O Clube Soho abre todos os dias a partir das 15h: Segunda (Segundona, 15h–22h), Terça (RELAXXX, 15h–22h), Quarta (Karalhoke, 15h–00h) e Quinta (Quintas Intenções, 15h–00h) por R$40 pelo site e R$50 no balcão; Sexta (Sexta Hot, 15h–00h), Sábado (Clube dos Cuecas, 15h–02h) e Domingo (Domingayra, 15h–22h) por R$50 pelo site e R$60 no balcão.',
+              text: 'O Clube Soho abre todos os dias a partir das 15h: Segunda (Segundona, 15h–22h), Terça (RELAXXX, 15h–22h), Quarta (Karalhoke, 15h–23h) e Quinta (Quintas Intenções, 15h–23h) por R$50 no balcão e R$40 antecipado pelo site; Sexta (Sexta Hot, 15h–23h59), Sábado (Clube dos Cuecas, 15h–23h59) e Domingo (Domingayra, 15h–22h) por R$60 no balcão e R$50 antecipado pelo site. Em feriados ou eventos especiais, os valores e horários podem mudar.',
             },
           },
           {
@@ -200,7 +200,7 @@ export const SEO: React.FC<SEOProps> = ({
             name: 'Quais tipos de massagem o Clube Soho oferece e quais os preços?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Oferecemos Massagem Relaxante 30min (R$100), Massagem Desportiva 30min (R$100), Massagem Esfoliante 40min (R$100), Massagem Relaxante + Ventosas 40min (R$150), Massagem com Ventosas 2 Grupos Musculares (R$150) e Massagem com Ventosas 1 Grupo Muscular (R$80).',
+              text: 'Oferecemos massagens a partir de R$120: Massagem Relaxante 30min (R$120), Massagem Desportiva 30min (R$120), Massagem Esfoliante 40min (R$120), Massagem com Ventosas 1 Grupo Muscular (R$120), Massagem Relaxante + Ventosas 40min (R$150) e Massagem com Ventosas 2 Grupos Musculares (R$150).',
             },
           },
           {
