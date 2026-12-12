@@ -103,12 +103,13 @@ export const getEventTagForDate = (evt: any, dateStr: string): string => {
           evt.dateTags[clean] || '';
   }
   if (!tag && evt.editionTag) tag = String(evt.editionTag);
-  if (!tag && Array.isArray(evt.tags) && evt.tags.length > 0) tag = evt.tags.join(' ');
-  if (!tag && typeof evt.tags === 'string') tag = evt.tags;
   if (!tag && (typeof window !== 'undefined' && (window as any)?.EDITION_TAGS)) {
     tag = (window as any).EDITION_TAGS[mdNoPad] || (window as any).EDITION_TAGS[mdPadded] || '';
   }
-  return (tag || '').trim();
+  const cleaned = (tag || '').trim();
+  // Nunca exibir hashtags (#...) como tag da edição do dia
+  if (cleaned.startsWith('#')) return '';
+  return cleaned;
 };
 
 export const SUGGESTED_EVENT_TAGS: Record<string, string[]> = {
@@ -2587,7 +2588,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
                   <span className={`font-oswald text-xs uppercase tracking-widest ${isLight ? "text-slate-700 font-bold" : "text-gray-500"}`}>Evento Vinculado</span>
                   <div className="flex items-center gap-2 flex-wrap">
                     <strong className={`text-xl uppercase font-oswald ${isLight ? "text-slate-900" : "text-white"}`}>{eventoCaixa?.title}</strong>
-                    {eventoCaixa?.edicaoTag && (
+                    {eventoCaixa?.edicaoTag && !String(eventoCaixa.edicaoTag).trim().startsWith('#') && (
                       <span className={`font-oswald uppercase text-xs px-2 py-0.5 rounded font-black tracking-wider shadow-sm ${isLight ? "bg-purple-800 text-white font-bold shadow-sm" : "bg-purple-600 text-white"}`}>
                         {eventoCaixa.edicaoTag}
                       </span>

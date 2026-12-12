@@ -1056,7 +1056,7 @@ export function PDV() {
                         {eventoCaixa.title}
                       </span>
                     )}
-                    {eventoCaixa?.edicaoTag && (
+                    {eventoCaixa?.edicaoTag && !String(eventoCaixa.edicaoTag).trim().startsWith('#') && (
                       <span className={`uppercase text-[10px] px-1.5 py-0.5 rounded font-black tracking-wider ${theme === 'light' ? 'bg-purple-800 text-white shadow-sm' : 'bg-purple-600 text-white font-oswald'}`}>
                         {eventoCaixa.edicaoTag}
                       </span>
