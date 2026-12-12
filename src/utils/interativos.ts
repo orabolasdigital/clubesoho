@@ -470,9 +470,21 @@ const LEGACY_OPAQUE_DJ_URLS = new Set([
   'https://static.wixstatic.com/media/02c8e0_c1abd2219059409e9da1c66ea18e68e9~mv2.png',
   'https://static.wixstatic.com/media/02c8e0_f8304536dc18426c98d6bccd7aa39145~mv2.png',
   'https://static.wixstatic.com/media/02c8e0_c02177584abd4c41b58421ab3e98a0c9~mv2.png',
+  'https://static.wixstatic.com/media/02c8e0_c74e92911b4f4dfe8fe449f9104ba9ef~mv2.png',
   'https://static.wixstatic.com/media/02c8e0_32f82ed4836b4ab481b3e6cc76e9b3e8~mv2.png',
   'https://static.wixstatic.com/media/02c8e0_8dc67fd755744513bb43e1f9b947cd22~mv2.png',
 ]);
+
+const DJ_ID_TO_ASSET: Record<string, string> = {
+  dj_nicolas: DJ_MEDIA_ASSETS.nicolas.primary,
+  dj_bach: DJ_MEDIA_ASSETS.bach.primary,
+  dj_guto: DJ_MEDIA_ASSETS.guto.primary,
+  dj_jr_k: DJ_MEDIA_ASSETS.juniork.primary,
+  dj_robi: DJ_MEDIA_ASSETS.robi.primary,
+  dj_lucas: DJ_MEDIA_ASSETS.lucas.primary,
+  dj_itallo: DJ_MEDIA_ASSETS.itallo.primary,
+  dj_ventture: DJ_MEDIA_ASSETS.ventture.primary,
+};
 
 export function getInterativoPhotoUrl(
   person: Partial<Pick<Interativo, 'id' | 'nome' | 'apelido' | 'instagram' | 'fotoUrl'>>
@@ -480,16 +492,19 @@ export function getInterativoPhotoUrl(
   const raw = (person.fotoUrl || '').trim();
   if (raw && !LEGACY_OPAQUE_DJ_URLS.has(raw)) return sanitizeImageUrl(raw);
 
+  const idKey = (person.id || '').trim().toLowerCase();
+  if (idKey && DJ_ID_TO_ASSET[idKey]) return DJ_ID_TO_ASSET[idKey];
+
   const key = `${person.id || ''} ${person.nome || ''} ${person.apelido || ''} ${person.instagram || ''}`
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
+  if (key.includes('robi')) return DJ_MEDIA_ASSETS.robi.primary;
   if (key.includes('nicolas')) return DJ_MEDIA_ASSETS.nicolas.primary;
   if (key.includes('bach')) return DJ_MEDIA_ASSETS.bach.primary;
   if (key.includes('guto') || key.includes('gutto')) return DJ_MEDIA_ASSETS.guto.primary;
-  if (key.includes('jr') || key.includes('juniork') || key.includes('junior k')) return DJ_MEDIA_ASSETS.juniork.primary;
-  if (key.includes('robi')) return DJ_MEDIA_ASSETS.robi.primary;
+  if (key.includes('juniork') || key.includes('junior k') || /\bjr\b|dj_jr_k/.test(key)) return DJ_MEDIA_ASSETS.juniork.primary;
   if (key.includes('lucas')) return DJ_MEDIA_ASSETS.lucas.primary;
   if (key.includes('itallo')) return DJ_MEDIA_ASSETS.itallo.primary;
   if (key.includes('ventture') || key.includes('venture')) return DJ_MEDIA_ASSETS.ventture.primary;
