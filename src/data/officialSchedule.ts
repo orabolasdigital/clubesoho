@@ -443,7 +443,7 @@ export const OFFICIAL_OPERATION_DAYS: OfficialOperationDay[] = [
     themeLabel: 'Tema Bingo • Bingo',
     profileLabel: 'Maduros',
     estimatedAudience: 100,
-    openText: '15H - 23H59',
+    openText: '15H - 00H',
     entryLimitText: 'ENTRADA PERMITIDA ATÉ AS 23H',
     priceAdv: 'R$ 50,00',
     priceDoor: 'R$ 60,00',
@@ -460,7 +460,7 @@ export const OFFICIAL_OPERATION_DAYS: OfficialOperationDay[] = [
     themeLabel: 'Tema Balada • Clube dos Cuecas',
     profileLabel: 'Jovens',
     estimatedAudience: 150,
-    openText: '15H - 23H59',
+    openText: '15H - 00H',
     entryLimitText: 'ENTRADA PERMITIDA ATÉ AS 23H',
     priceAdv: 'R$ 50,00',
     priceDoor: 'R$ 60,00',
@@ -497,8 +497,8 @@ export const OFFICIAL_RADAR_CLOSED_DAYS: Record<number, boolean> = {
   2: false, // Terça: 15h às 22h
   3: false, // Quarta: 15h às 23h
   4: false, // Quinta: 15h às 23h
-  5: false, // Sexta: 15h às 23h59
-  6: false, // Sábado: 15h às 23h59
+  5: false, // Sexta: 15h às 00h
+  6: false, // Sábado: 15h às 00h
 };
 
 /**

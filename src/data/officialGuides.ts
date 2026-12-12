@@ -251,7 +251,7 @@ export const OFFICIAL_UPGRADE_GUIDES: OfficialGuide[] = [
                   <span class="soho-color-dot" style="background-color:#EF4444; box-shadow:0 0 10px #EF4444;"></span>
                   Sábado
                 </span>
-                <span class="soho-day-hours">15h às 23h59</span>
+                <span class="soho-day-hours">15h às 00h</span>
               </div>
               <div class="soho-day-title">Clube dos Cuecas</div>
               <div class="soho-day-theme">Balada Oficial &bull; DJs + Interativos</div>

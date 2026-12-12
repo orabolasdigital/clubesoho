@@ -163,7 +163,7 @@ export function initHomeLogic() {
       if (!main) return;
 
       const officialHoursSummary =
-        'SEG, TER E DOM: 15H ÀS 22H • QUA E QUI: 15H ÀS 23H • SEX E SÁB: 15H ÀS 23H59';
+        'SEG, TER E DOM: 15H ÀS 22H • QUA E QUI: 15H ÀS 23H • SEX E SÁB: 15H ÀS 00H';
 
       const dayColorInfo = OFFICIAL_DAY_EVENT_COLORS[day];
       const dayOpInfo = OFFICIAL_OPERATION_DAYS.find((d) => d.dayInt === day);

@@ -1142,7 +1142,11 @@ export function Home() {
                                             {op.openText}
                                         </div>
                                         <p className="font-barlow text-[10px] xl:text-[11px] text-gray-400 leading-snug mt-1.5">
-                                            Entrada até uma hora antes do fechamento
+                                            {op.dayInt === 5 || op.dayInt === 6
+                                                ? 'Entrada permitida até as 23h'
+                                                : op.dayInt === 3 || op.dayInt === 4
+                                                ? 'Entrada permitida até as 22h'
+                                                : 'Entrada permitida até as 21h'}
                                         </p>
                                     </div>
 
@@ -1216,18 +1220,19 @@ export function Home() {
                         </div>
 
                         <div className="flex flex-col items-start lg:items-end gap-5 shrink-0">
-                            <div className="flex flex-col items-start lg:items-end text-left lg:text-right bg-black/35 backdrop-blur-md border border-white/20 rounded-2xl px-6 py-4 shadow-[0_8px_28px_rgba(0,0,0,0.35)]">
-                                <span className="font-oswald text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#ffd6a5]">
+                            <div className="flex flex-col items-start lg:items-end text-left lg:text-right">
+                                <span className="font-oswald text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-[#ffd6a5] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
                                     SEGUNDA A QUINTA • A PARTIR DAS 15H
                                 </span>
-                                <div className="flex items-baseline gap-2 mt-1">
-                                    <span className="font-oswald text-xs sm:text-sm uppercase tracking-widest text-white/85">
+                                <div className="flex items-baseline gap-2.5 mt-1.5">
+                                    <span className="font-oswald text-xs sm:text-sm uppercase tracking-[0.2em] text-white/85 drop-shadow">
                                         A PARTIR DE
                                     </span>
-                                    <span className="font-alfa text-3xl sm:text-4xl text-white tracking-wide drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+                                    <span className="font-alfa text-4xl sm:text-5xl text-white tracking-wide leading-none drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)]">
                                         R$ 120
                                     </span>
                                 </div>
+                                <div className="w-20 h-[1px] bg-white/35 mt-4" />
                             </div>
 
                             <span className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full font-oswald text-sm md:text-base font-bold uppercase tracking-widest text-[#9E1644] bg-white shadow-[0_10px_30px_rgba(0,0,0,0.35)] group-hover:scale-[1.03] transition-transform">

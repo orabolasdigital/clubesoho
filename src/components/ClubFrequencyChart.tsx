@@ -111,7 +111,7 @@ const EVENTOS_INFO: Record<string, DayEventInfo> = {
   },
   sábado: {
     nome: 'CLUBE DOS CUECAS',
-    horario: '15:00 às 23:59 (Entrada até 23:00)',
+    horario: '15:00 às 00:00 (Entrada até 23:00)',
     pico: 'Média de 150 pessoas • Auge das 20h às 23h',
     destaqueTag: 'Com DJ + Interativo',
     cor: OFFICIAL_DAY_EVENT_COLORS[6].hex,

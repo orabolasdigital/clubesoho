@@ -57,7 +57,7 @@ export function AdminHomeConfig({ onBack }: { onBack: () => void }) {
       whatsappButtonText: 'DÚVIDAS NO WHATSAPP',
       whatsappNumber: '+5561981630364',
       agendaUrl: '/agenda',
-      footerLine1: 'SEG/TER/DOM: 15H ÀS 22H • QUA/QUI: 15H ÀS 23H • SEX/SÁB: 15H ÀS 23H59',
+      footerLine1: 'SEG/TER/DOM: 15H ÀS 22H • QUA/QUI: 15H ÀS 23H • SEX/SÁB: 15H ÀS 00H',
       footerLine2: 'AGUARDAMOS VOCÊ A TODO VAPOR!'
     },
     
@@ -139,7 +139,7 @@ export function AdminHomeConfig({ onBack }: { onBack: () => void }) {
       { id: '1', name: 'Compras e Reservas', url: '/politicas' },
       { id: '2', name: 'Termos e Privacidade', url: '/privacidade' }
     ],
-    footerHoursText: 'Segunda-feira: 15:00 às 22:00\nTerça-feira: 15:00 às 22:00\nQuarta-feira: 15:00 às 23:00\nQuinta-feira: 15:00 às 23:00\nSexta-feira: 15:00 às 23:59\nSábado: 15:00 às 23:59\nDomingo: 15:00 às 22:00',
+    footerHoursText: 'Segunda-feira: 15:00 às 22:00\nTerça-feira: 15:00 às 22:00\nQuarta-feira: 15:00 às 23:00\nQuinta-feira: 15:00 às 23:00\nSexta-feira: 15:00 às 00:00\nSábado: 15:00 às 00:00\nDomingo: 15:00 às 22:00',
     footerHoursWarning: '*Entrada permitida até 1h antes do fechamento. Em feriados ou eventos especiais, os valores e horários podem mudar.',
     footerEmail: 'contato@clubesoho.com.br',
     footerAddress: 'SCS QD 5 BLOCO A | LOJA 18 | ED NICOLAS CAMINHA | BRASÍLIA - DF | CEP: 70305-919'

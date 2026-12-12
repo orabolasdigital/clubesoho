@@ -82,7 +82,7 @@ export const IMAGES = {
     slings: 'https://static.wixstatic.com/media/02c8e0_4bf1e8b5448a4b5e941539840ede0c44~mv2.jpg',
     sauna: 'https://static.wixstatic.com/media/02c8e0_d33212751696481c8799745d56313db1~mv2.jpg',
     lounge: 'https://static.wixstatic.com/media/02c8e0_1d05953a9013479f9955feb60a3e0ff0~mv2.jpg',
-    vestiario: 'https://static.wixstatic.com/media/02c8e0_aa5981c769a64c3ab1a0b04c937634bf~mv2.jpg',
+    vestiario: 'https://static.wixstatic.com/media/02c8e0_db1c05392e1345e8bdf12a0112291efb~mv2.jpg',
     massagem: 'https://static.wixstatic.com/media/02c8e0_818ef746528c480face6535e160f9c9f~mv2.jpg',
   },
 };

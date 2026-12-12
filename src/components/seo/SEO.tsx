@@ -192,7 +192,7 @@ export const SEO: React.FC<SEOProps> = ({
             name: 'Quais são os dias, horários e valores de entrada do Clube Soho?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'O Clube Soho abre todos os dias a partir das 15h: Segunda (Segundona, 15h–22h), Terça (RELAXXX, 15h–22h), Quarta (Karalhoke, 15h–23h) e Quinta (Quintas Intenções, 15h–23h) por R$50 no balcão e R$40 antecipado pelo site; Sexta (Sexta Hot, 15h–23h59), Sábado (Clube dos Cuecas, 15h–23h59) e Domingo (Domingayra, 15h–22h) por R$60 no balcão e R$50 antecipado pelo site. Em feriados ou eventos especiais, os valores e horários podem mudar.',
+              text: 'O Clube Soho abre todos os dias a partir das 15h: Segunda (Segundona, 15h–22h), Terça (RELAXXX, 15h–22h), Quarta (Karalhoke, 15h–23h) e Quinta (Quintas Intenções, 15h–23h) por R$50 no balcão e R$40 antecipado pelo site; Sexta (Sexta Hot, 15h–00h), Sábado (Clube dos Cuecas, 15h–00h) e Domingo (Domingayra, 15h–22h) por R$60 no balcão e R$50 antecipado pelo site. Em feriados ou eventos especiais, os valores e horários podem mudar.',
             },
           },
           {

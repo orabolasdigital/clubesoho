@@ -99,7 +99,7 @@ Valores promocionais, ingressos antecipados e horários de funcionamento podem s
     content: `* Funcionamento Oficial (Segunda a Domingo)
 Segunda e Terça: das 15h às 22h — R$ 50 no balcão (R$ 40 antecipado pelo site).
 Quarta e Quinta: das 15h às 23h — R$ 50 no balcão (R$ 40 antecipado pelo site).
-Sexta e Sábado: das 15h às 23h59 — R$ 60 no balcão (R$ 50 antecipado pelo site).
+Sexta e Sábado: das 15h às 00h — R$ 60 no balcão (R$ 50 antecipado pelo site).
 Domingo: das 15h às 22h — R$ 60 no balcão (R$ 50 antecipado pelo site).
 
 * Feriados e Eventos Especiais
