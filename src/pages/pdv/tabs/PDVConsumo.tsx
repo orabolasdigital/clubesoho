@@ -41,6 +41,15 @@ import {
   ensurePdvBarMenuSeeded,
 } from "../../../utils/pdvSeedHelper";
 import {
+  getPDVCategoryIcon,
+  getPDVCategoryShortLabel,
+  sortPDVCategories,
+} from "../../../utils/pdvCategories";
+import {
+  isStoreCategory,
+  resolveStoreProductImage,
+} from "../../../data/officialStoreCatalog";
+import {
   doc,
   getDoc,
   setDoc,
@@ -117,23 +126,7 @@ export const calculateComboStock = (comboItems: any[], allProducts: any[]): numb
 };
 
 
-const getCategoryIcon = (catName: string) => {
-  const norm = (catName || "").trim().toLowerCase();
-  if (norm === "todos") return SquaresFour;
-  if (norm.includes("cerveja")) return BeerBottle;
-  if (norm.includes("refri")) return CupSoda;
-  if (norm.includes("água") || norm.includes("agua")) return Drop;
-  if (norm.includes("energ")) return Lightning;
-  if (norm.includes("dose") || norm.includes("whisky") || norm.includes("whiskey") || norm.includes("cachaça") || norm.includes("shot")) return Brandy;
-  if (norm.includes("drink")) return Wine;
-  if (norm.includes("coquet")) return Martini;
-  if (norm.includes("autor")) return Sparkle;
-  if (norm.includes("combo")) return Cheers;
-  if (norm.includes("servi")) return Coffee;
-  if (norm.includes("toy")) return Fire;
-  if (norm.includes("loja")) return Storefront;
-  return Tag;
-};
+const getCategoryIcon = (catName: string) => getPDVCategoryIcon(catName);
 
 function getProductCustomSortIndex(product: any, categoryContext?: string): number {
   const cat = (categoryContext || product.category || product.categoria || '').toUpperCase().trim();
@@ -457,6 +450,15 @@ export function PDVConsumo({
         }
 
         await updateDoc(ref, docPayload);
+        if (isStoreCategory(showEditProductModal.category || showEditProductModal.categoria)) {
+          await setDoc(doc(db, "loja", showEditProductModal.id), {
+            ...docPayload,
+            categoria: showEditProductModal.category || showEditProductModal.categoria,
+            grupo: "/loja, PDV",
+            hideFromPDV: false,
+            updatedAt: Date.now(),
+          }, { merge: true }).catch(() => {});
+        }
         
         // Update local state
         setProducts(products.map(p => {
@@ -711,13 +713,13 @@ export function PDVConsumo({
         cstCofins: catTrib?.cstCofins || "04",
         cstIpi: catTrib?.cstIpi || "99",
         tipo: catTrib?.tipo || "produto",
-        grupo: "/cardápio, PDV",
+        grupo: isStoreCategory(newProductCategory) ? "/loja, PDV" : "/cardápio, PDV",
         ativo: true,
         status: "ativo",
         showOnSite: true,
         hideFromSite: false,
         hideFromPDV: false,
-        exibirNoCardapio: true,
+        exibirNoCardapio: !isStoreCategory(newProductCategory),
         criadoEm: new Date().toISOString(),
         atualizadoEm: new Date().toISOString()
       };
@@ -749,6 +751,13 @@ export function PDVConsumo({
       }
 
       await setDoc(doc(db, "pdv_produtos", prodId), newDocData);
+      if (isStoreCategory(newProductCategory)) {
+        await setDoc(doc(db, "loja", prodId), {
+          ...newDocData,
+          images: trimmedImg ? [trimmedImg] : [],
+          updatedAt: Date.now(),
+        }, { merge: true }).catch(() => {});
+      }
 
       const newProductFormatted: any = {
         id: prodId,
@@ -1680,18 +1689,34 @@ export function PDVConsumo({
     const fetchAllProducts = async () => {
       try {
         await ensurePdvBarMenuSeeded();
-        const [sPdv, sPdvConfig] =
+        const [sPdv, sPdvConfig, sLoja] =
           await Promise.all([
             getDocs(collection(db, "pdv_produtos")),
             getDoc(doc(db, "system_settings", "pdv")),
+            getDocs(collection(db, "loja")).catch(() => null),
           ]);
 
         let list: any[] = [];
         const predefinedColors: Record<string, string> = {
           "Cervejas": "#ca8a04",
+          "Cervejas & Outros": "#ca8a04",
+          "Bebidas": "#16a34a",
           "Refrigerantes": "#16a34a",
           "Doses": "#b91c1c",
           "Drinks": "#db2777",
+          "Drinks Clássicos": "#d97706",
+          "Drinks Sofisticados": "#db2777",
+          "Drinks Autorais": "#EC222C",
+          "Licores": "#9333ea",
+          "Snacks": "#f59e0b",
+          "Fetiche & Acessórios": "#C81143",
+          "Sex Shop & Toys": "#e11d48",
+          "Underwear & Moda": "#4f46e5",
+          "Cosméticos & Géis": "#0891b2",
+          "Aperitivos": "#ea580c",
+          "Gins": "#2563eb",
+          "Whiskys": "#b45309",
+          "Massagens": "#7c3aed",
           "Sucos e Águas": "#3b82f6",
           "Águas": "#3b82f6",
           "Energéticos": "#2563eb",
@@ -1719,36 +1744,56 @@ export function PDVConsumo({
         }
         setCategoryColorsMap(categoryColors);
 
+        const loadedById = new Map<string, any>();
         const loadedNames = new Set<string>();
+        const pushProductDoc = (docId: string, data: any, sourceOrigin: string) => {
+          if (!data || data.deletedPlaceholder) return;
+          const prodName = data.nome || data.name;
+          if (!prodName) return;
+          const isStoreItem = isStoreCategory(data.categoria || data.category);
+          const isInactive = data.ativo === false || data.status === 'inativo' || data.oculto === true || (!isStoreItem && data.hideFromPDV === true);
+          const resolvedImg = isStoreItem
+            ? resolveStoreProductImage({ id: docId, ...data })
+            : (data.imagem || data.image || data.imagemPDV || "");
+          loadedNames.add(String(prodName).trim().toLowerCase());
+          loadedById.set(docId, {
+            id: docId,
+            name: prodName,
+            price: Number(data.venda || data.preco || data.price) || 0,
+            category: data.categoria || data.category || "Geral",
+            origin: data.sourceCollection || sourceOrigin,
+            description: data.descricao || data.description || "",
+            embalagem: (data.embalagem || data.especificacao || "").replace(/Porção|Porcao/gi, "Unidade").replace(/^Caixinha$/i, "Caixinha 200ml"),
+            image: resolvedImg,
+            comboItems: data.comboItems || undefined,
+            estoqueAtual: Number(data.estoqueAtual) || 0,
+            estoqueMinimo: Number(data.estoqueMinimo) || 0,
+            estoqueMaximo: Number(data.estoqueMaximo) || 0,
+            ativo: !isInactive,
+            status: isInactive ? 'inativo' : 'ativo',
+          });
+        };
+
         if (!sPdv.empty) {
-          sPdv.docs.forEach((d) => {
-            const data = d.data();
-            const isInactive = data.ativo === false || data.status === 'inativo' || data.oculto === true || data.hideFromPDV === true;
-            const prodName = data.nome || data.name;
-            if (prodName) loadedNames.add(String(prodName).trim().toLowerCase());
-            list.push({
-              id: d.id,
-              name: prodName,
-              price: Number(data.venda || data.preco || data.price) || 0,
-              category: data.categoria || data.category || "Geral",
-              origin: data.sourceCollection || "pdv_produtos",
-              description: data.descricao || data.description || "",
-              embalagem: (data.embalagem || data.especificacao || "").replace(/Porção|Porcao/gi, "Unidade").replace(/^Caixinha$/i, "Caixinha 200ml"),
-              image: data.imagem || data.image || data.imagemPDV || "",
-              comboItems: data.comboItems || undefined,
-              estoqueAtual: Number(data.estoqueAtual) || 0,
-              estoqueMinimo: Number(data.estoqueMinimo) || 0,
-              estoqueMaximo: Number(data.estoqueMaximo) || 0,
-              ativo: !isInactive,
-              status: isInactive ? 'inativo' : 'ativo',
-            });
+          sPdv.docs.forEach((d) => pushProductDoc(d.id, d.data(), "pdv_produtos"));
+        }
+
+        // Garante que todos os produtos cadastrados na Loja (Fetiche & Acessórios, Sex Shop & Toys, Underwear & Moda, Cosméticos & Géis) apareçam no Balcão PDV
+        if (sLoja && !sLoja.empty) {
+          sLoja.docs.forEach((d) => {
+            if (d.id === "_schema_init" || d.id === "_init") return;
+            if (!loadedById.has(d.id)) {
+              pushProductDoc(d.id, d.data(), "loja");
+            }
           });
         }
+
+        list = Array.from(loadedById.values());
 
         const hasActiveBarItems = list.some(
           (item) =>
             item.ativo &&
-            ["Cervejas", "Cerveja", "Refrigerantes", "Drinks", "Doses", "Coquetéis"].includes(item.category)
+            ["Cervejas", "Cervejas & Outros", "Cerveja", "Bebidas", "Refrigerantes", "Drinks", "Drinks Clássicos", "Doses", "Coquetéis"].includes(item.category)
         );
         if (!hasActiveBarItems) {
           DEFAULT_BAR_CONSOLIDATED_CATALOG.forEach((item) => {
@@ -1776,29 +1821,8 @@ export function PDVConsumo({
         setProducts(list);
         const originalCats = Array.from(new Set(list.map((x) => x.category))).filter(Boolean) as string[];
 
-        // User requested order: Cerveja, Refrigerante, Drinks, Coquetéis, Sucos e Águas, Energéticos, Autorais, Combos, Serviços, Doses, Toys e Loja
-        const orderedAllowedCats = [
-           "Cerveja", "Cervejas", 
-           "Refrigerante", "Refrigerantes", 
-           "Drinks", "Drink",
-           "Coquetéis", "Coquetel", "Coqueteis", 
-           "Sucos e Águas", "Suco e Água", "Sucos e Aguas", "Suco e Agua", "Sucos", "Suco", "Águas", "Água", "Agua", "Aguas", 
-           "Energéticos", "Energético", "Energeticos", "Energetico", 
-           "Autorais", "Autoral", 
-           "Combos", "Combo", 
-           "Serviços", "Serviço", "Servicos", "Servico", 
-           "Doses", "Dose", 
-           "Toys", "Toy",
-           "Loja"
-         ];
-        
-        let activeTabs: string[] = [];
-        orderedAllowedCats.forEach(cat => {
-            const foundInDbCat = originalCats.find(c => c.toLowerCase() === cat.toLowerCase());
-            if (foundInDbCat) {
-               activeTabs.push(foundInDbCat);
-            }
-        });
+        // Ordem solicitada: Cervejas -> Bebidas -> Doses -> Drinks Clássicos -> Drinks Sofisticados -> Drinks Autorais -> Licores -> Snacks -> Fetiche & Acessórios -> Sex Shop & Toys -> Underwear & Moda -> demais
+        let activeTabs = sortPDVCategories(originalCats);
 
         if (sPdvConfig.exists() && sPdvConfig.data().tributacao) {
           const trib = sPdvConfig.data().tributacao;
@@ -1812,19 +1836,8 @@ export function PDVConsumo({
             return true;
           });
         }
-        
-        // Ensure no duplicates by exact name case ignoring
-        const uniqueKeys = new Set();
-        const deduplicatedTabs = [];
-        for (const t of activeTabs) {
-            const k = t.toLowerCase();
-            if (!uniqueKeys.has(k)) {
-                uniqueKeys.add(k);
-                deduplicatedTabs.push(t);
-            }
-        }
 
-        setCategories(["Todos", ...deduplicatedTabs]);
+        setCategories(["Todos", ...activeTabs]);
       } catch (err) {
         console.error(err);
       }
@@ -2297,17 +2310,18 @@ export function PDVConsumo({
     <div className="flex h-full w-full gap-3 md:gap-4 overflow-hidden">
       {/* Lado Esquerdo: Produtos (Layout Datacaixa) */}
       <div className="flex-1 flex flex-col gap-2.5 min-w-0 h-full overflow-hidden">
-        {/* Grupos de Produtos (Categorias como Botões Quadrados com Cantos Arredondados) */}
-        <div className="flex flex-wrap items-center gap-2.5 pb-1 shrink-0">
+        {/* Grupos de Produtos (Categorias como Botões Quadrados com Ícone e Rótulo) */}
+        <div className="flex flex-wrap items-center gap-2 pb-1 shrink-0">
           {categories.map((c) => {
             const isSelected = selectedCategory === c;
             const CatIcon = getCategoryIcon(c);
+            const shortLabel = getPDVCategoryShortLabel(c);
             return (
               <button
                 key={c}
                 onClick={() => setSelectedCategory(c)}
                 title={`Categoria: ${c}`}
-                className={`pdv-cat-btn no-neon w-14 h-14 sm:w-16 sm:h-16 md:w-[68px] md:h-[68px] rounded-lg border flex flex-col items-center justify-center transition-all select-none cursor-pointer relative group ${
+                className={`pdv-cat-btn no-neon min-w-[68px] h-[64px] px-2 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all select-none cursor-pointer relative group ${
                   isSelected
                     ? "pdv-cat-btn-active bg-gradient-to-br from-[#F69315] via-[#EC222C] to-[#C81143] text-zinc-950 border-[#F69315] shadow-[0_0_16px_rgba(236,34,44,0.4)] scale-[1.03]"
                     : isLight
@@ -2316,7 +2330,7 @@ export function PDVConsumo({
                 }`}
               >
                 <CatIcon
-                  size={30}
+                  size={24}
                   weight={isSelected ? "fill" : "bold"}
                   color={isSelected ? "#09090b" : undefined}
                   data-icon-keep="true"
@@ -2328,7 +2342,18 @@ export function PDVConsumo({
                         : "text-gray-200 group-hover:text-[#F69315]"
                   }`}
                 />
-                {/* Tooltip on hover */}
+                <span
+                  className={`text-[9px] font-oswald font-bold uppercase tracking-wider leading-none truncate max-w-[74px] ${
+                    isSelected
+                      ? "text-zinc-950"
+                      : isLight
+                        ? "text-slate-700 group-hover:text-white"
+                        : "text-gray-300 group-hover:text-white"
+                  }`}
+                >
+                  {shortLabel}
+                </span>
+                {/* Tooltip completo on hover */}
                 <span className="absolute -bottom-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/95 border border-white/15 text-white text-[10px] font-barlow tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-30 shadow-lg">
                   {c}
                 </span>

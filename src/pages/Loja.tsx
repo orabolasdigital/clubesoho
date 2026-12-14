@@ -8,6 +8,7 @@ import {
   STORE_EXAMPLE_PRODUCTS,
   belongsToStoreGroup,
   isStoreProductRecord,
+  resolveStoreProductImage,
   seedStoreExampleProductsIfNeeded
 } from '../data/officialStoreCatalog';
 import {
@@ -21,6 +22,7 @@ import {
   Package,
   ArrowRight,
   Check,
+  Storefront,
   WhatsappLogo
 } from '@phosphor-icons/react';
 import { useWhatsApp } from '../hooks/useWhatsApp';
@@ -202,7 +204,7 @@ export function Loja() {
       : (product.embalagem || product.especificacao || 'Padrão');
 
     const cartKey = `${product.id}__${chosenVariant}`;
-    const img = product.imagem || product.image || product.imagemPDV || '';
+    const img = resolveStoreProductImage(product);
     const displayName = variants.length > 0 ? `${product.nome} (${chosenVariant})` : product.nome;
 
     setCart(prev => {
@@ -275,16 +277,43 @@ export function Loja() {
         image={storeConfig?.seoImage}
       />
 
-      <div className="w-full max-w-7xl mx-auto px-4 lg:px-8">
+      <div className="w-full max-w-[1440px] mx-auto px-4 lg:px-8">
         <PromoBannerRenderer page="loja" position="top" />
       </div>
 
       {/* ÁREA PRINCIPAL DOS PRODUTOS */}
-      <section className="w-full max-w-7xl mx-auto px-4 lg:px-8 pt-6 pb-24 flex-grow">
+      <section className="w-full max-w-[1440px] mx-auto px-4 lg:px-8 pt-6 pb-24 flex-grow">
+        {/* AVISO DE COMPRA ONLINE + RETIRADA NA LOJA */}
+        <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-[#1f060e] via-[#12060c] to-[#0a060d] border border-[#EC222C]/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-[#EC222C]/20 border border-[#EC222C]/50 flex items-center justify-center shrink-0">
+              <Storefront size={22} weight="fill" className="text-[#F69315]" />
+            </div>
+            <div>
+              <h1 className="font-alfa text-base md:text-lg text-white uppercase tracking-wide leading-tight">
+                Compre Online e Retire na Loja
+              </h1>
+              <p className="font-barlow text-xs md:text-sm text-gray-300">
+                Escolha seus produtos, pague online com Pix ou Cartão e retire diretamente no balcão do Clube Soho.
+              </p>
+            </div>
+          </div>
+          {cartCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(true)}
+              className="shrink-0 bg-[#d10a0a] hover:bg-[#b00808] text-white font-oswald text-xs uppercase tracking-widest font-bold px-4 py-2.5 rounded-[10px] transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <ShoppingCart size={16} weight="fill" />
+              <span>Carrinho ({cartCount})</span>
+            </button>
+          )}
+        </div>
+
         {products.length === 0 ? (
           <div className="w-full min-h-[36vh]" />
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-6">
             {/* FILTROS & BUSCA QUANDO HÁ PRODUTOS */}
             {(categories.length > 0 || products.length >= 4) && (
               <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-white/10 pb-5">
@@ -339,97 +368,93 @@ export function Loja() {
                 Nenhum produto encontrado para este filtro.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
                 {filteredProducts.map(product => {
-                  const imgUrl = product.imagem || product.image || product.imagemPDV || product.images?.[0] || '';
+                  const imgUrl = resolveStoreProductImage(product);
                   const secondaryImgUrl = Array.isArray(product.images) && product.images.length > 1
-                    ? product.images.find((u) => u && u !== imgUrl) || ''
+                    ? product.images.find((u) => u && u !== imgUrl && !u.includes('02c8e0_827767fb2fad49289a2f2533ed345909')) || ''
                     : '';
                   const variants = parseVariants(product.variacoes);
-                  // Todos os itens da loja estão marcados como ESGOTADO (sem venda imediata; apenas sob encomenda)
-                  const isOutOfStock = true;
+                  const isOutOfStock = product.estoqueAtual !== undefined && Number(product.estoqueAtual) <= 0;
                   const chosenVariant = variants.length > 0
                     ? selectedVariants[product.id] || variants[0]
                     : (product.embalagem || product.especificacao || 'Padrão');
-                  const encomendaMsg = `Olá! Tenho interesse em fazer encomenda do item "${product.nome}"${chosenVariant ? ` (Opção: ${chosenVariant})` : ''} da Loja do Clube Soho.`;
+                  const encomendaMsg = `Olá! Tenho interesse no item "${product.nome}"${chosenVariant ? ` (Opção: ${chosenVariant})` : ''} da Loja do Clube Soho.`;
                   const encomendaUrl = `https://wa.me/${wppNum}?text=${encodeURIComponent(encomendaMsg)}`;
                   const spec = product.embalagem || product.especificacao || '';
-                  const showSpec = spec && spec.toLowerCase() !== 'unidade';
+                  const showSpec = spec && spec.toLowerCase() !== 'unidade' && spec.toLowerCase() !== (product.categoria || '').toLowerCase();
                   const isAdded = addedFeedbackId === product.id;
 
                   return (
                     <article
                       key={product.id}
-                      className="bg-[#02040a] border border-white/15 hover:border-[#C81143]/60 rounded-[14px] overflow-hidden flex flex-col justify-between transition-all duration-300 group shadow-lg"
+                      className="bg-[#02040a] border border-white/15 hover:border-[#C81143]/70 rounded-[14px] overflow-hidden flex flex-col justify-between transition-all duration-300 group shadow-lg"
                     >
                       {/* IMAGEM DO PRODUTO */}
                       <div>
-                        <div className="relative aspect-[4/3] w-full bg-black/80 overflow-hidden border-b border-white/10">
+                        <div className="relative aspect-square w-full bg-[#0d0d12] overflow-hidden border-b border-white/10">
                           {imgUrl ? (
                             <>
                               <img
                                 src={imgUrl}
                                 alt={product.nome}
-                                className={`w-full h-full object-cover opacity-85 transition-all duration-500 ${secondaryImgUrl ? 'group-hover:opacity-0' : 'group-hover:scale-105'}`}
+                                loading="lazy"
+                                className={`w-full h-full object-cover transition-all duration-500 ${secondaryImgUrl ? 'group-hover:opacity-0' : 'group-hover:scale-105'}`}
                                 referrerPolicy="no-referrer"
                               />
                               {secondaryImgUrl && (
                                 <img
                                   src={secondaryImgUrl}
                                   alt={`${product.nome} - detalhe`}
-                                  className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-90 group-hover:scale-105 transition-all duration-500"
+                                  loading="lazy"
+                                  className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
                                   referrerPolicy="no-referrer"
                                 />
-                              )}
-                              {secondaryImgUrl && (
-                                <span className="absolute bottom-2.5 right-2.5 bg-black/75 border border-white/15 text-[10px] font-oswald uppercase tracking-widest text-gray-200 px-2 py-0.5 rounded-full pointer-events-none">
-                                  2 fotos
-                                </span>
                               )}
                             </>
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-gray-600">
-                              <Package size={48} weight="duotone" />
+                              <Package size={42} weight="duotone" />
                             </div>
                           )}
 
                           {product.categoria && product.categoria.toLowerCase() !== 'loja' && (
-                            <span className="absolute top-3 left-3 bg-black/80 border border-white/15 text-gray-200 font-oswald text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full">
+                            <span className="absolute top-2.5 left-2.5 bg-black/80 backdrop-blur-sm border border-white/15 text-gray-100 font-oswald text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-md max-w-[78%] truncate">
                               {product.categoria}
                             </span>
                           )}
 
                           {isOutOfStock && (
-                            <span className="absolute top-3 right-3 bg-gradient-to-r from-[#EC222C] to-[#C81143] text-white font-oswald text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-[0_0_14px_rgba(236,34,44,0.55)]">
+                            <span className="absolute top-2.5 right-2.5 bg-zinc-900/95 border border-white/20 text-zinc-300 font-oswald text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
                               Esgotado
                             </span>
                           )}
                         </div>
 
                         {/* DETALHES DO PRODUTO */}
-                        <div className="p-5 space-y-2.5 text-left">
-                          <h2 className="font-alfa font-normal text-lg md:text-xl text-white uppercase tracking-wide leading-snug">
+                        <div className="p-3.5 space-y-2 text-left">
+                          <h2 className="font-alfa font-normal text-sm md:text-[15px] text-white uppercase tracking-wide leading-snug line-clamp-2 min-h-[2.4rem]">
                             {product.nome}
                           </h2>
 
                           {showSpec && (
-                            <p className="font-oswald text-xs uppercase tracking-wider text-gray-400">
+                            <p className="font-oswald text-[10px] uppercase tracking-wider text-gray-400">
                               {spec}
                             </p>
                           )}
 
                           {product.descricao && (
-                            <p className="font-barlow text-sm text-gray-400 leading-relaxed line-clamp-3">
+                            <p className="font-barlow text-xs text-gray-400 leading-relaxed line-clamp-2">
                               {product.descricao}
                             </p>
                           )}
 
                           {variants.length > 0 && (
-                            <div className="pt-2 space-y-1.5">
-                              <span className="block font-oswald text-[10px] uppercase tracking-widest text-gray-400">
+                            <div className="pt-1 space-y-1">
+                              <span className="block font-oswald text-[9px] uppercase tracking-widest text-gray-400">
                                 Opção:
                               </span>
-                              <div className="flex flex-wrap gap-1.5">
+                              <div className="flex flex-wrap gap-1">
                                 {variants.map(opt => {
                                   const activeOpt = (selectedVariants[product.id] || variants[0]) === opt;
                                   return (
@@ -439,7 +464,7 @@ export function Loja() {
                                       onClick={() =>
                                         setSelectedVariants(prev => ({ ...prev, [product.id]: opt }))
                                       }
-                                      className={`px-2.5 py-1 rounded text-xs font-oswald uppercase tracking-wider border transition-colors cursor-pointer ${
+                                      className={`px-2 py-0.5 rounded text-[10px] font-oswald uppercase tracking-wider border transition-colors cursor-pointer ${
                                         activeOpt
                                           ? 'bg-[#d10a0a] border-[#d10a0a] text-white font-bold'
                                           : 'bg-black/60 border-white/15 text-gray-300 hover:border-white/40'
@@ -455,36 +480,62 @@ export function Loja() {
                         </div>
                       </div>
 
-                      {/* PREÇO + AÇÃO (ESGOTADO / ENCOMENDA) */}
-                      <div className="px-5 pb-5 pt-3 border-t border-white/10 flex flex-col gap-3">
-                        <div className="flex items-baseline justify-between">
-                          <span className="font-oswald text-xs uppercase tracking-widest text-gray-400">
-                            Valor de Referência
-                          </span>
-                          <span className="font-oswald text-2xl font-bold text-white/80">
+                      {/* PREÇO + COMPRA ONLINE + RETIRADA NA LOJA */}
+                      <div className="px-3.5 pb-3.5 pt-2.5 border-t border-white/10 flex flex-col gap-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-oswald text-lg md:text-xl font-bold text-white">
                             R$ {Number(product.venda || 0).toFixed(2).replace('.', ',')}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-oswald text-[9px] uppercase tracking-wider text-emerald-400">
+                            <Storefront size={12} weight="fill" />
+                            <span>Retira na loja</span>
                           </span>
                         </div>
 
-                        <div className="flex flex-col gap-2">
-                          <button
-                            type="button"
-                            disabled
-                            className="w-full py-2.5 px-4 rounded-full font-oswald text-xs uppercase tracking-widest font-bold bg-zinc-900 border border-white/10 text-zinc-400 cursor-not-allowed flex items-center justify-center gap-2"
-                          >
-                            <span>Esgotado • Sem Estoque Imediato</span>
-                          </button>
-
+                        {isOutOfStock ? (
                           <a
                             href={encomendaUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-full py-3 px-4 rounded-full font-oswald text-xs uppercase tracking-widest font-bold bg-gradient-to-r from-[#EC222C] to-[#C81143] hover:brightness-110 text-white transition-all flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(236,34,44,0.3)]"
+                            className="w-full py-2.5 px-3 rounded-[10px] font-oswald text-[11px] uppercase tracking-wider font-bold bg-zinc-900 border border-white/15 hover:border-[#EC222C] text-white transition-all flex items-center justify-center gap-1.5"
                           >
-                            <WhatsappLogo size={16} weight="fill" color="#FFFFFF" className="text-white" />
-                            <span>Solicitar Encomenda</span>
+                            <WhatsappLogo size={14} weight="fill" color="#FFFFFF" />
+                            <span>Encomendar</span>
                           </a>
-                        </div>
+                        ) : (
+                          <div className="flex flex-col gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleAddToCart(product, true)}
+                              className="w-full py-2.5 px-3 rounded-[10px] font-oswald text-[11px] uppercase tracking-wider font-bold bg-[#d10a0a] hover:bg-[#b00808] text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <ShoppingBag size={14} weight="fill" />
+                              <span>Comprar Online</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleAddToCart(product, false)}
+                              className={`w-full py-2 px-3 rounded-[10px] font-oswald text-[10px] uppercase tracking-wider font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                                isAdded
+                                  ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300'
+                                  : 'bg-black/60 border-white/15 hover:border-white/40 text-gray-200 hover:text-white'
+                              }`}
+                            >
+                              {isAdded ? (
+                                <>
+                                  <Check size={13} weight="bold" />
+                                  <span>Adicionado!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <ShoppingCart size={13} weight="bold" />
+                                  <span>+ Carrinho</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </article>
                   );
@@ -613,6 +664,11 @@ export function Loja() {
 
             {cart.length > 0 && (
               <div className="p-5 border-t border-white/10 space-y-4 bg-black/60">
+                <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-barlow">
+                  <Storefront size={16} weight="fill" className="shrink-0" />
+                  <span>Pague online e retire seu pedido diretamente no balcão do Clube Soho.</span>
+                </div>
+
                 <div className="flex items-center justify-between">
                   <span className="font-oswald text-xs uppercase tracking-widest text-gray-400">
                     Total
@@ -630,7 +686,7 @@ export function Loja() {
                   }}
                   className="w-full bg-[#d10a0a] hover:bg-[#b00808] text-white font-oswald text-sm uppercase tracking-widest font-bold py-3.5 px-6 rounded-[10px] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Finalizar Compra</span>
+                  <span>Pagar Online e Retirar na Loja</span>
                   <ArrowRight size={16} weight="bold" />
                 </button>
               </div>

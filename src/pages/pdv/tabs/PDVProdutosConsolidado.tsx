@@ -5,8 +5,15 @@ import { collection, query, getDocs, getDoc, doc, setDoc, deleteDoc, updateDoc }
 import { db } from '../../../lib/firebase';
 import { getMetricasEstoqueSazonal, MESES_NOMES } from '../../../data/historicoProdutosBar';
 import { ImageInput } from '../../../components/admin/ImageInput';
-import { belongsToStoreGroup, seedStoreExampleProductsIfNeeded } from '../../../data/officialStoreCatalog';
+import { belongsToStoreGroup, isStoreCategory, resolveStoreProductImage, seedStoreExampleProductsIfNeeded } from '../../../data/officialStoreCatalog';
 import { ensurePdvBarMenuSeeded } from '../../../utils/pdvSeedHelper';
+import {
+  PDV_CANONICAL_CATEGORY_ORDER,
+  getPDVCategoryIcon,
+  getPDVCategoryOrderIndex,
+  getPDVCategoryShortLabel,
+  sortPDVCategories,
+} from '../../../utils/pdvCategories';
 // Fracionamento Inteligente de Estoque:
 // - Lata, Caixinha, Pet, Long Neck, Garrafa, Unidade: 1:1, sem fracionamento.
 // - Copo: Fracionamento por 4 (1 garrafa = 4 copos).
@@ -24,11 +31,22 @@ const getFracionamentoInfo = (embalagem: string = "") => {
 
 
 const GRUPOS_MAP: Record<string, string> = {
+  'cervejas & outros': '/cardápio',
   'cervejas': '/cardápio',
+  'bebidas': '/cardápio',
   'refrigerantes': '/cardápio',
   'coquetéis': '/cardápio',
   'doses': '/cardápio',
   'drinks': '/cardápio',
+  'drinks clássicos': '/cardápio',
+  'drinks sofisticados': '/cardápio',
+  'drinks autorais': '/cardápio',
+  'licores': '/cardápio',
+  'snacks': '/cardápio',
+  'aperitivos': '/cardápio',
+  'gins': '/cardápio',
+  'whiskys': '/cardápio',
+  'massagens': '/cardápio',
   'sucos e águas': '/cardápio',
   'sucos e aguas': '/cardápio',
   'sucos': '/cardápio',
@@ -37,14 +55,21 @@ const GRUPOS_MAP: Record<string, string> = {
   'serviços': '/cardápio',
   'combos': '/combos',
   'autorais': '/combos',
-  'toys': '/toys',
-  'Toys': '/toys',
-  'dress': '/toys',
-  'brinquedos': '/toys',
-  'dominacao': '/toys',
-  'dominação': '/toys',
-  'vestuario': '/toys',
-  'vestuário': '/toys',
+  'fetiche & acessórios': '/loja',
+  'fetiche e acessórios': '/loja',
+  'sex shop & toys': '/loja',
+  'sexy shop': '/loja',
+  'underwear & moda': '/loja',
+  'underwear e moda': '/loja',
+  'cosméticos & géis': '/loja',
+  'toys': '/loja',
+  'Toys': '/loja',
+  'dress': '/loja',
+  'brinquedos': '/loja',
+  'dominacao': '/loja',
+  'dominação': '/loja',
+  'vestuario': '/loja',
+  'vestuário': '/loja',
   'camisetas': '/loja',
   'bonés': '/loja',
   'brindes': '/loja',
@@ -178,7 +203,7 @@ const LOJA_DEFAULT_CATALOG = [
   }
 ];
 
-const CATEGORIAS_PADRAO = Object.keys(GRUPOS_MAP);
+const CATEGORIAS_PADRAO = PDV_CANONICAL_CATEGORY_ORDER;
 
 export const PDVProdutosConsolidado = forwardRef(({ 
   readOnlyAddDelete = false, 
@@ -224,7 +249,8 @@ export const PDVProdutosConsolidado = forwardRef(({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [tributacaoSettings, setTributacaoSettings] = useState<any>({});
-  const [categoriasMenu, setCategoriasMenu] = useState<string[]>([]);
+  const [categoriasMenu, setCategoriasMenu] = useState<string[]>(PDV_CANONICAL_CATEGORY_ORDER);
+  const [selectedCategoryTab, setSelectedCategoryTab] = useState<string>('Todos');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingItem, setEditingItem] = useState<any | null>(null);
 
@@ -332,11 +358,9 @@ export const PDVProdutosConsolidado = forwardRef(({
         getDocs(collection(db, 'loja')).catch(() => null)
       ]);
 
-      if (dbConfig.exists()) {
-        setCategoriasMenu(dbConfig.data().categorias || CATEGORIAS_PADRAO);
-      } else {
-        setCategoriasMenu(CATEGORIAS_PADRAO);
-      }
+      const rawDbCats = dbConfig.exists() ? (dbConfig.data().categorias || []) : [];
+      const menuCats = sortPDVCategories([...PDV_CANONICAL_CATEGORY_ORDER, ...rawDbCats]);
+      setCategoriasMenu(menuCats);
 
       const taxesMap: any = {};
       taxSnap.forEach(d => {
@@ -347,7 +371,6 @@ export const PDVProdutosConsolidado = forwardRef(({
       });
       setTributacaoSettings(taxesMap);
 
-      const menuCats = dbConfig.exists() ? (dbConfig.data().categorias || CATEGORIAS_PADRAO) : CATEGORIAS_PADRAO;
       const normalizeProduct = (rawItem: any) => {
          const p = { ...rawItem } as any;
          let currentCat = p.categoria || '';
@@ -359,6 +382,17 @@ export const PDVProdutosConsolidado = forwardRef(({
                 c.toLowerCase().replace(/s$/, '') === currentCat.toLowerCase()
             );
             if (matched) p.categoria = matched;
+         }
+         if (isStoreCategory(p.categoria)) {
+            const resolvedImg = resolveStoreProductImage(p);
+            if (resolvedImg) {
+              p.imagem = resolvedImg;
+              p.image = resolvedImg;
+            }
+            if (!String(p.grupo || '').toLowerCase().includes('/loja')) {
+              p.grupo = '/loja, PDV';
+            }
+            p.hideFromPDV = false;
          }
          
          if (p.showOnSite === undefined) {
@@ -382,8 +416,8 @@ export const PDVProdutosConsolidado = forwardRef(({
           const normalizedLoja = normalizeProduct({
             id: d.id,
             ...raw,
-            grupo: raw.grupo || '/loja',
-            hideFromPDV: raw.hideFromPDV ?? true,
+            grupo: raw.grupo && String(raw.grupo).includes('PDV') ? raw.grupo : '/loja, PDV',
+            hideFromPDV: false,
             showOnSite: raw.showOnSite ?? true
           });
           const existingPdv = mergedById.get(d.id);
@@ -393,7 +427,13 @@ export const PDVProdutosConsolidado = forwardRef(({
         });
       }
 
-      setProdutos(Array.from(mergedById.values()));
+      const finalProducts = Array.from(mergedById.values());
+      const allCats = sortPDVCategories([
+        ...menuCats,
+        ...finalProducts.map(item => item.categoria).filter(Boolean),
+      ]);
+      setCategoriasMenu(allCats);
+      setProdutos(finalProducts);
     } catch (e) {
       console.error(e);
     }
@@ -469,9 +509,10 @@ export const PDVProdutosConsolidado = forwardRef(({
               novoGrupo = '/combos';
            }
            if (novoGrupo) {
-              if (novoGrupo === '/loja' || resolvedGroup === '/loja') {
-                 up.grupo = novoGrupo;
-                 if (novoGrupo === '/loja') up.hideFromPDV = true;
+              if (novoGrupo === '/loja' || isStoreCategory(value as string) || resolvedGroup === '/loja') {
+                 up.grupo = '/loja, PDV';
+                 up.hideFromPDV = false;
+                 up.showOnSite = true;
               } else {
                  up.grupo = `${novoGrupo}, PDV`;
               }
@@ -519,14 +560,7 @@ export const PDVProdutosConsolidado = forwardRef(({
       // Extract clean typed categories from list
       const cleanCats = Array.from(new Set(produtos.map(p => (p.categoria || '').trim()).filter(Boolean))) as string[];
       
-      // Merge with existing categoriasMenu (case-insensitive search to prevent duplicates)
-      const mergedCats = [...categoriasMenu];
-      cleanCats.forEach(c => {
-         const exists = mergedCats.some(mc => mc.toLowerCase() === c.toLowerCase());
-         if (!exists) {
-            mergedCats.push(c);
-         }
-      });
+      const mergedCats = sortPDVCategories([...PDV_CANONICAL_CATEGORY_ORDER, ...categoriasMenu, ...cleanCats]);
 
       // Update system_settings/pdv document categories
       await setDoc(doc(db, 'system_settings', 'pdv'), {
@@ -535,7 +569,16 @@ export const PDVProdutosConsolidado = forwardRef(({
 
       const now = Date.now();
       for (const p of produtos) {
-        let dataToSave = { ...p, updatedAt: now };
+        const isStoreItem = resolvedGroup === '/loja' || belongsToStoreGroup(p) || isStoreCategory(p.categoria) || p.id.startsWith('loja_');
+        let dataToSave = {
+          ...p,
+          ...(isStoreItem ? {
+            grupo: p.grupo && String(p.grupo).includes('/loja') ? p.grupo : '/loja, PDV',
+            hideFromPDV: false,
+            showOnSite: p.showOnSite ?? true,
+          } : {}),
+          updatedAt: now
+        };
         const idToSave = dataToSave.id;
         delete dataToSave.id;
         delete dataToSave._isNew;
@@ -544,7 +587,7 @@ export const PDVProdutosConsolidado = forwardRef(({
         dataToSave = JSON.parse(JSON.stringify(dataToSave));
         
         await setDoc(doc(db, 'pdv_produtos', idToSave), dataToSave, { merge: true });
-        if (resolvedGroup === '/loja' || belongsToStoreGroup(p) || idToSave.startsWith('loja_')) {
+        if (isStoreItem) {
           await setDoc(doc(db, 'loja', idToSave), dataToSave, { merge: true });
         }
       }
@@ -667,11 +710,15 @@ export const PDVProdutosConsolidado = forwardRef(({
   };
 
   const finalBusca = externalBusca !== undefined ? externalBusca : busca;
-  const finalFilterTag = externalFilterTag !== undefined ? externalFilterTag : '';
+  const finalFilterTag = externalFilterTag !== undefined
+    ? externalFilterTag
+    : (selectedCategoryTab === 'Todos' ? '' : selectedCategoryTab);
 
   const finalStatusFilter = externalStatusFilter || statusFilter || 'todos';
   const searchWords = finalBusca.toLowerCase().split(' ').filter(v => v);
-  let filteredProd = produtos.filter(p => {
+
+  // Categorias disponíveis com contagem na ordem canônica solicitada
+  const baseScopedProducts = produtos.filter(p => {
     const isAct = p.ativo !== false && !p.oculto && p.status !== 'inativo';
     if (finalStatusFilter === 'ativos' && !isAct) return false;
     if (finalStatusFilter === 'inativos' && isAct) return false;
@@ -681,6 +728,17 @@ export const PDVProdutosConsolidado = forwardRef(({
         return false;
       }
     }
+    return true;
+  });
+
+  const categoryCounts = new Map<string, number>();
+  baseScopedProducts.forEach(p => {
+    const c = (p.categoria || '').trim();
+    if (c) categoryCounts.set(c, (categoryCounts.get(c) || 0) + 1);
+  });
+  const orderedCategoryTabs = ['Todos', ...sortPDVCategories(Array.from(categoryCounts.keys()))];
+
+  let filteredProd = baseScopedProducts.filter(p => {
     if (finalFilterTag && (p.categoria || '').trim().toLowerCase() !== finalFilterTag.trim().toLowerCase()) {
       return false;
     }
@@ -727,6 +785,13 @@ export const PDVProdutosConsolidado = forwardRef(({
       if (aVal < bVal) return direction === 'asc' ? -1 : 1;
       if (aVal > bVal) return direction === 'asc' ? 1 : -1;
       return 0;
+    });
+  } else {
+    filteredProd.sort((a, b) => {
+      const idxA = getPDVCategoryOrderIndex(a.categoria || '');
+      const idxB = getPDVCategoryOrderIndex(b.categoria || '');
+      if (idxA !== idxB) return idxA - idxB;
+      return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR', { sensitivity: 'base' });
     });
   }
 
@@ -776,6 +841,37 @@ export const PDVProdutosConsolidado = forwardRef(({
              </button>
           </div>
         </div>
+        )}
+
+        {/* BARRA DE CATEGORIAS COM ÍCONES NA ORDEM OFICIAL */}
+        {externalFilterTag === undefined && orderedCategoryTabs.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 pb-1">
+            {orderedCategoryTabs.map((cat) => {
+              const isSelected = selectedCategoryTab === cat;
+              const CatIcon = getPDVCategoryIcon(cat);
+              const shortLabel = getPDVCategoryShortLabel(cat);
+              const count = cat === 'Todos' ? baseScopedProducts.length : (categoryCounts.get(cat) || 0);
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategoryTab(cat)}
+                  title={`${cat} (${count})`}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-[10px] border text-xs font-oswald font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#d10a0a] border-[#EC222C] text-white shadow-[0_0_14px_rgba(236,34,44,0.35)]'
+                      : 'bg-[#111] border-white/15 text-gray-300 hover:border-[#EC222C]/60 hover:text-white'
+                  }`}
+                >
+                  <CatIcon size={16} weight={isSelected ? 'fill' : 'bold'} className="shrink-0" />
+                  <span>{shortLabel}</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${isSelected ? 'bg-black/30 text-white' : 'bg-white/10 text-gray-400'}`}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         )}
 
         {!hideActionsInternal && (
@@ -964,8 +1060,16 @@ export const PDVProdutosConsolidado = forwardRef(({
                             <td className="p-2 text-gray-400 font-mono">{p.codigo || 'N/A'}</td>
 
                             {/* 3. Categoria */}
-                            <td className="p-2 uppercase font-bold text-gray-300 font-oswald truncate max-w-[110px]" title={p.categoria}>
-                               {p.categoria || 'N/A'}
+                            <td className="p-2 uppercase font-bold text-gray-300 font-oswald max-w-[160px]" title={p.categoria}>
+                               {(() => {
+                                 const RowCatIcon = getPDVCategoryIcon(p.categoria || '');
+                                 return (
+                                   <span className="inline-flex items-center gap-1.5 truncate max-w-full">
+                                     <RowCatIcon size={15} weight="bold" className="text-[#F69315] shrink-0" />
+                                     <span className="truncate">{p.categoria || 'N/A'}</span>
+                                   </span>
+                                 );
+                               })()}
                             </td>
 
                             {/* 4. Produto */}
@@ -1110,13 +1214,17 @@ export const PDVProdutosConsolidado = forwardRef(({
 
                          {/* 3. Categoria */}
                          <td className="p-2">
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1.5">
+                               {(() => {
+                                 const RowCatIcon = getPDVCategoryIcon(p.categoria || '');
+                                 return <RowCatIcon size={16} weight="bold" className="text-[#F69315] shrink-0" />;
+                               })()}
                                <input 
                                  type="text" 
                                  value={p.categoria || ''} 
                                  onChange={e => handleChangeRow(p.id, 'categoria', e.target.value)} 
                                  list={`cats_${p.id}`}
-                                 className="w-24 bg-transparent text-gray-300 border-b border-white/10 p-1 outline-none focus:border-[#d10a0a] uppercase font-bold text-xs" 
+                                 className="w-28 bg-transparent text-gray-300 border-b border-white/10 p-1 outline-none focus:border-[#d10a0a] uppercase font-bold text-xs" 
                                  placeholder="Categoria..."
                               />
                               <datalist id={`cats_${p.id}`}>

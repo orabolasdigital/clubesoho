@@ -12,6 +12,8 @@ import {
   UserPlus,
   ArrowsClockwise,
   VinylRecord,
+  BeerBottle,
+  Martini,
 } from '@phosphor-icons/react';
 import { Button } from '../components/ui/Button';
 import { collection, doc, getDoc, onSnapshot } from 'firebase/firestore';
@@ -150,8 +152,69 @@ export function Promocoes() {
             </div>
           </div>
         ) : (
-          <section className="w-full mb-16">
-            {/* 6 BOXES: 3 EM UMA LINHA E 3 EMBAIXO, COM PRIMEIRA HORA EM DESTAQUE */}
+          <section className="w-full mb-16 flex flex-col gap-6 md:gap-8">
+            {/* LINHA 1 (DESTAQUE PRINCIPAL): HAPPY HOUR */}
+            <div className="relative overflow-hidden p-6 md:p-8 lg:p-10 rounded-2xl border-2 border-[#EC222C] bg-gradient-to-br from-[#280711] via-[#13060d] to-[#0b0612] shadow-[0_0_42px_rgba(236,34,44,0.34)] ring-1 ring-[#F69315]/40">
+              <div className="relative z-10 flex flex-col gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#F69315] via-[#EC222C] to-[#C81143] flex items-center justify-center shadow-[0_0_20px_rgba(236,34,44,0.45)] shrink-0">
+                      <BeerBottle size={26} weight="fill" color="#ffffff" />
+                    </div>
+                    <div>
+                      <span className="block font-oswald text-[11px] uppercase tracking-[0.2em] text-[#F69315] font-bold">
+                        Promoção em Destaque
+                      </span>
+                      <h2 className="font-alfa text-2xl sm:text-3xl md:text-4xl uppercase tracking-wide text-white leading-tight">
+                        HAPPY HOUR
+                      </h2>
+                    </div>
+                  </div>
+                  <span
+                    className="font-oswald text-xs px-3.5 py-1.5 tracking-widest uppercase rounded-[8px] font-bold"
+                    style={{
+                      backgroundColor: 'rgba(246, 147, 21, 0.16)',
+                      color: '#F69315',
+                      border: '1px solid rgba(246, 147, 21, 0.5)',
+                    }}
+                  >
+                    SEGUNDA A QUINTA
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  <div className="p-5 rounded-xl bg-black/55 border border-[#EC222C]/45 flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-[#EC222C]/20 border border-[#EC222C]/50 flex items-center justify-center shrink-0 mt-0.5">
+                      <BeerBottle size={22} weight="fill" color="#EC222C" />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="font-oswald text-sm md:text-base uppercase tracking-wider font-bold text-[#F69315]">
+                        Segundas — 19h às 20h
+                      </div>
+                      <p className="font-barlow text-base md:text-lg font-semibold text-white leading-snug">
+                        1h de cerveja e refri liberados
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-5 rounded-xl bg-black/55 border border-[#C81143]/45 flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-[#C81143]/20 border border-[#C81143]/50 flex items-center justify-center shrink-0 mt-0.5">
+                      <Martini size={22} weight="fill" color="#C81143" />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="font-oswald text-sm md:text-base uppercase tracking-wider font-bold text-[#F69315]">
+                        Terças / Quartas / Quintas
+                      </div>
+                      <p className="font-barlow text-base md:text-lg font-semibold text-white leading-snug">
+                        Happy hour com drinks em valores promocionais.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 6 BOXES: 3 ATIVOS EM CIMA E 3 EM BREVE EMBAIXO */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 w-full">
               {promos.map((p, idx) => {
                 const isComingSoon =

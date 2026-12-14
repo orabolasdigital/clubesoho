@@ -63,6 +63,29 @@ export interface PdvQuerySnapshot {
 
 const SYNC_EVENT = 'pdv-firestore-sync';
 
+const PUBLIC_READ_COLLECTIONS = new Set([
+  'events',
+  'promocoes',
+  'pdv_produtos',
+  'settings',
+  'system_settings',
+  'site-content',
+  'bar_items',
+  'toys_items',
+  'loja',
+  'agenda',
+  'interativos',
+  'guides',
+  'gallery',
+  'massagem',
+  'regras',
+]);
+
+function isPublicReadCollection(path: string): boolean {
+  const root = String(path || '').split('/')[0];
+  return PUBLIC_READ_COLLECTIONS.has(root);
+}
+
 function getAdminCredentials() {
   if (typeof window === 'undefined') {
     return { adminUsername: '', adminPassword: '' };
@@ -286,17 +309,45 @@ export function increment(n: number) {
   return { __op: 'increment', value: Number(n) || 0 };
 }
 
+async function readDocFromClient(docRef: PdvDocRef): Promise<PdvDocSnapshot> {
+  const fb = await import('firebase/firestore');
+  const snap = await fb.getDoc(fb.doc(clientDb, docRef.collectionName, docRef.id));
+  return makeDocSnapshot(docRef.collectionName, docRef.id, snap.exists() ? snap.data() : null);
+}
+
+async function readDocsFromClient(
+  path: string,
+  filters: Array<{ field: string; op: WhereOp; value: any }>,
+  orderBys: Array<{ field: string; direction: 'asc' | 'desc' }>,
+  limitCount?: number
+): Promise<PdvQuerySnapshot> {
+  const fb = await import('firebase/firestore');
+  const fbConstraints: any[] = [];
+  for (const f of filters) fbConstraints.push(fb.where(f.field, f.op as any, f.value));
+  for (const o of orderBys) fbConstraints.push(fb.orderBy(o.field, o.direction));
+  if (limitCount) fbConstraints.push(fb.limit(limitCount));
+  const ref = fb.collection(clientDb, path);
+  const snap = await fb.getDocs(fbConstraints.length ? fb.query(ref, ...fbConstraints) : ref);
+  return makeQuerySnapshot(path, snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+}
+
 export async function getDoc(docRef: PdvDocRef): Promise<PdvDocSnapshot> {
   if (!hasAdminSessionCredentials()) {
-    const fb = await import('firebase/firestore');
-    const snap = await fb.getDoc(fb.doc(clientDb, docRef.collectionName, docRef.id));
-    return makeDocSnapshot(docRef.collectionName, docRef.id, snap.exists() ? snap.data() : null);
+    return readDocFromClient(docRef);
   }
-  const data = await postAdminEndpoint('/api/admin/get', {
-    collectionName: docRef.collectionName,
-    docId: docRef.id,
-  });
-  return makeDocSnapshot(docRef.collectionName, docRef.id, data.data ?? null);
+  try {
+    const data = await postAdminEndpoint('/api/admin/get', {
+      collectionName: docRef.collectionName,
+      docId: docRef.id,
+    });
+    return makeDocSnapshot(docRef.collectionName, docRef.id, data.data ?? null);
+  } catch (err) {
+    if (isPublicReadCollection(docRef.collectionName)) {
+      console.warn(`[pdvDb] Fallback de leitura direta para ${docRef.path}:`, (err as any)?.message);
+      return readDocFromClient(docRef);
+    }
+    throw err;
+  }
 }
 
 export async function getDocs(target: PdvCollectionRef | PdvQueryRef): Promise<PdvQuerySnapshot> {
@@ -310,30 +361,31 @@ export async function getDocs(target: PdvCollectionRef | PdvQueryRef): Promise<P
   const limitConstraint = constraints.find((c): c is PdvLimitConstraint => c.__type === 'limit');
 
   if (!hasAdminSessionCredentials()) {
-    const fb = await import('firebase/firestore');
-    const fbConstraints: any[] = [];
-    for (const f of filters) fbConstraints.push(fb.where(f.field, f.op as any, f.value));
-    for (const o of orderBys) fbConstraints.push(fb.orderBy(o.field, o.direction));
-    if (limitConstraint) fbConstraints.push(fb.limit(limitConstraint.count));
-    const ref = fb.collection(clientDb, target.path);
-    const snap = await fb.getDocs(fbConstraints.length ? fb.query(ref, ...fbConstraints) : ref);
-    return makeQuerySnapshot(target.path, snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    return readDocsFromClient(target.path, filters, orderBys, limitConstraint?.count);
   }
 
-  if (filters.length === 0 && orderBys.length === 0 && !limitConstraint) {
-    const res = await postAdminEndpoint('/api/admin/list', {
+  try {
+    if (filters.length === 0 && orderBys.length === 0 && !limitConstraint) {
+      const res = await postAdminEndpoint('/api/admin/list', {
+        collectionName: target.path,
+      });
+      return makeQuerySnapshot(target.path, res.items || res.data || []);
+    }
+
+    const res = await postAdminEndpoint('/api/admin/query', {
       collectionName: target.path,
+      filters,
+      orderBys,
+      limitCount: limitConstraint?.count,
     });
     return makeQuerySnapshot(target.path, res.items || res.data || []);
+  } catch (err) {
+    if (isPublicReadCollection(target.path)) {
+      console.warn(`[pdvDb] Fallback de listagem direta para ${target.path}:`, (err as any)?.message);
+      return readDocsFromClient(target.path, filters, orderBys, limitConstraint?.count);
+    }
+    throw err;
   }
-
-  const res = await postAdminEndpoint('/api/admin/query', {
-    collectionName: target.path,
-    filters,
-    orderBys,
-    limitCount: limitConstraint?.count,
-  });
-  return makeQuerySnapshot(target.path, res.items || res.data || []);
 }
 
 export async function setDoc(

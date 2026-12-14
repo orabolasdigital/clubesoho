@@ -12,9 +12,31 @@ export interface AdminApiResponse {
   error?: string;
 }
 
+function getStoredAdminCreds() {
+  if (typeof window === "undefined") {
+    return { adminUsername: "", adminPassword: "" };
+  }
+  return {
+    adminUsername: sessionStorage.getItem("adminUsername") || localStorage.getItem("adminUsername") || "",
+    adminPassword: sessionStorage.getItem("adminPassword") || localStorage.getItem("adminPassword") || "",
+  };
+}
+
+function notifyPdvSync(collectionName: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.dispatchEvent(
+      new CustomEvent("pdv-firestore-sync", {
+        detail: { collections: [collectionName] },
+      })
+    );
+  } catch {
+    // ignore
+  }
+}
+
 export async function adminGet(collectionName: string, docId: string): Promise<any> {
-  const adminUsername = sessionStorage.getItem("adminUsername") || "";
-  const adminPassword = sessionStorage.getItem("adminPassword") || "";
+  const { adminUsername, adminPassword } = getStoredAdminCreds();
   try {
     const res = await fetch("/api/admin/get", {
       method: "POST",
@@ -36,8 +58,7 @@ export async function adminGet(collectionName: string, docId: string): Promise<a
 }
 
 export async function adminList(collectionName: string): Promise<any[]> {
-  const adminUsername = sessionStorage.getItem("adminUsername") || "";
-  const adminPassword = sessionStorage.getItem("adminPassword") || "";
+  const { adminUsername, adminPassword } = getStoredAdminCreds();
   try {
     const res = await fetch("/api/admin/list", {
       method: "POST",
@@ -64,6 +85,7 @@ async function fallbackDirectSave(collectionName: string, docId: string | null |
     const finalId = docId || Math.random().toString(36).substring(2, 10);
     const cleanPayload = { ...payload, updatedAt: new Date().toISOString() };
     await setDoc(doc(db, collectionName, finalId), cleanPayload, { merge: true });
+    notifyPdvSync(collectionName);
     console.log(`[adminSave] Salvo com sucesso via fallback direto em ${collectionName}/${finalId}`);
     return { success: true, id: finalId };
   } catch (fbErr: any) {
@@ -75,6 +97,7 @@ async function fallbackDirectSave(collectionName: string, docId: string | null |
 async function fallbackDirectDelete(collectionName: string, docId: string): Promise<AdminApiResponse> {
   try {
     await deleteDoc(doc(db, collectionName, docId));
+    notifyPdvSync(collectionName);
     console.log(`[adminDelete] Excluído com sucesso via fallback direto em ${collectionName}/${docId}`);
     return { success: true };
   } catch (fbErr: any) {
@@ -97,6 +120,7 @@ async function fallbackDirectDuplicate(collectionName: string, docId: string): P
     if (copyData.name) copyData.name = `${copyData.name} (Cópia)`.toUpperCase();
     copyData.updatedAt = new Date().toISOString();
     await setDoc(doc(db, collectionName, newId), copyData);
+    notifyPdvSync(collectionName);
     return { success: true, id: newId };
   } catch (fbErr: any) {
     console.error(`[adminDuplicate] Erro no fallback direto:`, fbErr);
@@ -112,8 +136,7 @@ export async function adminSave(
   docId: string | null | undefined,
   payload: any
 ): Promise<AdminApiResponse> {
-  const adminUsername = sessionStorage.getItem("adminUsername") || "";
-  const adminPassword = sessionStorage.getItem("adminPassword") || "";
+  const { adminUsername, adminPassword } = getStoredAdminCreds();
 
   try {
     const res = await fetch("/api/admin/save", {
@@ -145,6 +168,7 @@ export async function adminSave(
       return await fallbackDirectSave(collectionName, docId, payload);
     }
     const data = await res.json();
+    notifyPdvSync(collectionName);
     return data;
   } catch (error: any) {
     console.warn(`[adminSave] Erro de rede ou endpoint (/api/admin/save): ${error?.message}. Executando fallback direto...`);
@@ -159,8 +183,7 @@ export async function adminDelete(
   collectionName: string,
   docId: string
 ): Promise<AdminApiResponse> {
-  const adminUsername = sessionStorage.getItem("adminUsername") || "";
-  const adminPassword = sessionStorage.getItem("adminPassword") || "";
+  const { adminUsername, adminPassword } = getStoredAdminCreds();
 
   try {
     const res = await fetch("/api/admin/delete", {
@@ -191,6 +214,7 @@ export async function adminDelete(
       return await fallbackDirectDelete(collectionName, docId);
     }
     const data = await res.json();
+    notifyPdvSync(collectionName);
     return data;
   } catch (error: any) {
     console.warn(`[adminDelete] Erro de rede: ${error?.message}. Executando fallback direto...`);
@@ -205,8 +229,7 @@ export async function adminDuplicate(
   collectionName: string,
   docId: string
 ): Promise<AdminApiResponse> {
-  const adminUsername = sessionStorage.getItem("adminUsername") || "";
-  const adminPassword = sessionStorage.getItem("adminPassword") || "";
+  const { adminUsername, adminPassword } = getStoredAdminCreds();
 
   try {
     const res = await fetch("/api/admin/duplicate", {
@@ -237,6 +260,7 @@ export async function adminDuplicate(
       return await fallbackDirectDuplicate(collectionName, docId);
     }
     const data = await res.json();
+    notifyPdvSync(collectionName);
     return data;
   } catch (error: any) {
     console.warn(`[adminDuplicate] Erro de rede: ${error?.message}. Executando fallback direto...`);

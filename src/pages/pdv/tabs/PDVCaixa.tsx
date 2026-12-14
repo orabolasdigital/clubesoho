@@ -513,19 +513,42 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
           // ignore
         }
 
-        const snapE = await getDocs(query(collection(db, 'events')));
-        const eList = snapE.docs.map(d => ({ id: d.id, ...d.data() as any }));
-
-        setEventos(eList);
-
-        const snapP = await getDocs(query(collection(db, 'pdv_produtos')));
-        setProdutosDB(snapP.docs.map(d => ({id: d.id, ...d.data()})));
-
       } catch (err) {
         console.error(err);
       }
     };
     fetchDados();
+
+    // Listener em tempo real para eventos cadastrados na Agenda do Painel
+    const unsubEvents = onSnapshot(
+      collection(db, 'events'),
+      (snapE: any) => {
+        const eList = snapE.docs
+          .filter((d: any) => d.id !== '_schema_init' && d.id !== '_init')
+          .map((d: any) => ({ id: d.id, ...d.data() }))
+          .filter((ev: any) => Boolean(ev?.title && String(ev.title).trim()));
+        setEventos(eList);
+      },
+      (err: any) => {
+        console.error('Erro ao sincronizar eventos no PDV Caixa:', err);
+      }
+    );
+
+    // Listener em tempo real para produtos do PDV
+    const unsubProdutos = onSnapshot(
+      collection(db, 'pdv_produtos'),
+      (snapP: any) => {
+        setProdutosDB(snapP.docs.map((d: any) => ({ id: d.id, ...d.data() })));
+      },
+      (err: any) => {
+        console.error('Erro ao sincronizar produtos no PDV Caixa:', err);
+      }
+    );
+
+    return () => {
+      unsubEvents();
+      unsubProdutos();
+    };
   }, []);
 
   // Carregar categorias e itens cadastrados no site (/locacao)
@@ -1215,34 +1238,60 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
     return new Date(Number(year), Number(month) - 1, Number(day)).getDay();
   };
 
+  const parseDayOfWeekValue = (val: any): number => {
+    if (val === null || val === undefined || val === '') return -1;
+    const num = parseInt(String(val), 10);
+    if (!Number.isNaN(num) && num >= 0 && num <= 6) return num;
+    const normalized = String(val)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+    if (normalized.startsWith('dom')) return 0;
+    if (normalized.startsWith('seg')) return 1;
+    if (normalized.startsWith('ter')) return 2;
+    if (normalized.startsWith('qua')) return 3;
+    if (normalized.startsWith('qui')) return 4;
+    if (normalized.startsWith('sex')) return 5;
+    if (normalized.startsWith('sab')) return 6;
+    return -1;
+  };
+
   const [diaSemanaSelecionado, setDiaSemanaSelecionado] = useState(() => {
      return new Date().getDay();
   });
+  const [mostrarTodosEventos, setMostrarTodosEventos] = useState(false);
 
   const evtDayStr = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'][diaSemanaSelecionado];
 
   // Determina a data exata no calendário deste evento para o dia da semana selecionado
   const getEventTargetDate = (evt: any, diaSemana: number, baseDate: string): string => {
     if (!evt) return baseDate;
-    if (evt.frequencyType === 'especial' && evt.specificDate) {
-      return evt.specificDate.split('T')[0].trim();
+    const freq = (evt.frequencyType || '').toLowerCase();
+    const singleDate = evt.specificDate || evt.date;
+    if ((freq === 'especial' || freq === 'unico' || freq === 'único') && singleDate) {
+      return String(singleDate).split('T')[0].trim();
     }
     if (evt.selectedDates && Array.isArray(evt.selectedDates) && evt.selectedDates.length > 0) {
-      const matching = evt.selectedDates
-        .map((d: string) => d.split('T')[0].trim())
-        .filter((d: string) => getDayOfWeekNum(d) === diaSemana)
+      const allDates = evt.selectedDates
+        .map((d: string) => String(d).split('T')[0].trim())
+        .filter(Boolean)
         .sort();
-      if (matching.length > 0) {
-        if (matching.includes(baseDate)) return baseDate;
-        const future = matching.filter((d: string) => d >= baseDate);
+      const matching = allDates.filter((d: string) => getDayOfWeekNum(d) === diaSemana);
+      const pool = matching.length > 0 ? matching : allDates;
+      if (pool.length > 0) {
+        if (pool.includes(baseDate)) return baseDate;
+        const future = pool.filter((d: string) => d >= baseDate);
         if (future.length > 0) return future[0];
-        return matching[matching.length - 1];
+        return pool[pool.length - 1];
       }
     }
+    const evDow = parseDayOfWeekValue(evt.dayOfWeek);
+    const targetDow = mostrarTodosEventos && evDow >= 0 ? evDow : diaSemana;
     // Para semanal ou sem selectedDates, projeta a data mais próxima
     const [y, m, d] = baseDate.split('-');
     const curr = new Date(Number(y), Number(m) - 1, Number(d));
-    const diff = diaSemana - curr.getDay();
+    const diff = targetDow - curr.getDay();
     const addDays = diff >= 0 ? diff : diff + 7;
     curr.setDate(curr.getDate() + addDays);
     const dy = curr.getFullYear();
@@ -1251,21 +1300,29 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
     return `${dy}-${dm}-${dd}`;
   };
 
-  // Filtra os eventos que acontecem no dia da semana selecionado
+  // Filtra os eventos que acontecem no dia da semana selecionado (ou exibe todos se habilitado)
   const eventosDoDia = eventos.filter(ev => {
+    if (mostrarTodosEventos) return true;
+
     const freq = (ev.frequencyType || '').toLowerCase();
-    
-    // Check if specific date matches the weekday
-    if (freq === 'especial' && ev.specificDate && getDayOfWeekNum(ev.specificDate) === diaSemanaSelecionado) return true;
-    
-    // For weekly events, if dayOfWeek matches the selected day
-    if (freq === 'semanal' && parseInt(ev.dayOfWeek) === diaSemanaSelecionado) return true;
-    
-    // For arrays of selectedDates (can be in mensal ou semanal)
-    if (ev.selectedDates && Array.isArray(ev.selectedDates)) {
-       if (ev.selectedDates.some((d: string) => getDayOfWeekNum(d) === diaSemanaSelecionado)) return true;
+    const singleDate = ev.specificDate || ev.date;
+
+    // Eventos pontuais / especiais / únicos com data específica
+    if ((freq === 'especial' || freq === 'unico' || freq === 'único' || !freq) && singleDate) {
+      if (getDayOfWeekNum(String(singleDate)) === diaSemanaSelecionado) return true;
     }
-    
+
+    // Eventos semanais, mensais ou sem frequencyType explícito com dayOfWeek configurado
+    const parsedDow = parseDayOfWeekValue(ev.dayOfWeek);
+    if (parsedDow === diaSemanaSelecionado && (freq === 'semanal' || freq === 'mensal' || !freq)) {
+      return true;
+    }
+
+    // Arrays de selectedDates (mensal, semanal ou especial)
+    if (ev.selectedDates && Array.isArray(ev.selectedDates)) {
+      if (ev.selectedDates.some((d: string) => getDayOfWeekNum(String(d)) === diaSemanaSelecionado)) return true;
+    }
+
     return false;
   }).filter(e => e.title?.toLowerCase().includes(buscaEvento.toLowerCase()));
 
@@ -1284,22 +1341,29 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
   const getUpcomingDatesForEvent = (ev: any, diaSemana: number, baseDate: string): string[] => {
     if (!ev) return [];
     const dates: string[] = [];
+    const freq = (ev.frequencyType || '').toLowerCase();
+    const singleDate = ev.specificDate || ev.date;
 
-    if (ev.frequencyType === 'especial' && ev.specificDate) {
-      return [ev.specificDate.split('T')[0].trim()];
+    if ((freq === 'especial' || freq === 'unico' || freq === 'único') && singleDate) {
+      return [String(singleDate).split('T')[0].trim()];
     }
 
+    const evDow = parseDayOfWeekValue(ev.dayOfWeek);
+    const effectiveDow = mostrarTodosEventos && evDow >= 0 ? evDow : diaSemana;
+
     if (ev.selectedDates && Array.isArray(ev.selectedDates) && ev.selectedDates.length > 0) {
-      const filteredDays = ev.selectedDates
-        .map((d: string) => d.split('T')[0].trim())
-        .filter((d: string) => getDayOfWeekNum(d) === diaSemana)
+      const allDays = ev.selectedDates
+        .map((d: string) => String(d).split('T')[0].trim())
+        .filter(Boolean)
         .sort();
+      const filteredDays = allDays.filter((d: string) => getDayOfWeekNum(d) === effectiveDow);
+      const pool = filteredDays.length > 0 ? filteredDays : allDays;
       
-      const futureOrToday = filteredDays.filter((d: string) => d >= baseDate);
+      const futureOrToday = pool.filter((d: string) => d >= baseDate);
       if (futureOrToday.length > 0) {
         dates.push(...futureOrToday);
       } else {
-        dates.push(...filteredDays.slice(-4));
+        dates.push(...pool.slice(-4));
       }
     }
 
@@ -1307,7 +1371,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
     if (dates.length < 4) {
       const [y, m, d] = baseDate.split('-');
       let curr = new Date(Number(y), Number(m) - 1, Number(d));
-      const diff = diaSemana - curr.getDay();
+      const diff = effectiveDow - curr.getDay();
       const addDays = diff >= 0 ? diff : diff + 7;
       curr.setDate(curr.getDate() + addDays);
 
@@ -1339,7 +1403,9 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
       return;
     }
 
-    const eventoDeHoje = eventosDoDiaOrdenados.find(e => e.targetDate === dataAberturaBase);
+    const eventoDeHoje = !mostrarTodosEventos
+      ? eventosDoDiaOrdenados.find(e => e.targetDate === dataAberturaBase)
+      : null;
 
     if (eventoDeHoje) {
       if (eventoSelecionado !== eventoDeHoje.id || dataEdicaoEvento !== dataAberturaBase) {
@@ -1358,7 +1424,7 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
         setTagEdicaoSelecionada(tag);
       }
     }
-  }, [diaSemanaSelecionado, eventosDoDiaOrdenados.length, dataAberturaBase]);
+  }, [diaSemanaSelecionado, mostrarTodosEventos, eventosDoDiaOrdenados.length, dataAberturaBase]);
 
   const handleSelectEventoCard = (evt: any) => {
     setEventoSelecionado(evt.id);
@@ -1526,15 +1592,34 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
                                     <button
                                        key={d.id}
                                        type="button"
-                                       onClick={() => { setDiaSemanaSelecionado(d.id); }}
-                                       className={`pdv-square-btn no-neon p-2 rounded-xl border font-oswald uppercase tracking-widest text-xs transition-colors cursor-pointer ${diaSemanaSelecionado === d.id ? 'bg-[#d10a0a] text-white border-[#d10a0a] font-bold' : (isLight ? 'bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400' : 'bg-[#0a0a0a] text-white border-white/15 hover:border-gray-400')}`}
+                                       onClick={() => { setMostrarTodosEventos(false); setDiaSemanaSelecionado(d.id); }}
+                                       className={`pdv-square-btn no-neon p-2 rounded-xl border font-oswald uppercase tracking-widest text-xs transition-colors cursor-pointer ${!mostrarTodosEventos && diaSemanaSelecionado === d.id ? 'bg-[#d10a0a] text-white border-[#d10a0a] font-bold' : (isLight ? 'bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400' : 'bg-[#0a0a0a] text-white border-white/15 hover:border-gray-400')}`}
                                     >
                                        {d.label}
                                     </button>
                                  ))}
                               </div>
 
-                              <label className="block font-oswald uppercase tracking-widest text-xs text-gray-400 mb-2">Eventos de {evtDayStr.toLowerCase()} *</label>
+                              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <label className="block font-oswald uppercase tracking-widest text-xs text-gray-400">
+                                  {mostrarTodosEventos
+                                    ? `Todos os eventos cadastrados (${eventosDoDiaOrdenados.length}) *`
+                                    : `Eventos de ${evtDayStr.toLowerCase()} *`}
+                                </label>
+                                {eventos.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setMostrarTodosEventos(prev => !prev)}
+                                    className={`pdv-square-btn no-neon px-3 py-1.5 rounded-xl border font-oswald uppercase tracking-wider text-[11px] font-bold transition-colors cursor-pointer ${
+                                      mostrarTodosEventos
+                                        ? 'bg-[#d10a0a] text-white border-[#d10a0a]'
+                                        : (isLight ? 'bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400' : 'bg-[#0a0a0a] text-gray-300 border-white/15 hover:border-white/40 hover:text-white')
+                                    }`}
+                                  >
+                                    {mostrarTodosEventos ? `Filtrar por ${evtDayStr.split('-')[0]}` : `Ver todos os eventos (${eventos.length})`}
+                                  </button>
+                                )}
+                              </div>
 
                               {/* Grid com dois boxes por linha mantido, estilo negativo clean de duas cores */}
                               {eventosDoDiaOrdenados.length > 0 ? (
@@ -1577,9 +1662,17 @@ export function PDVCaixa({ caixaAberto, onFecharCaixa, onAbrirCaixa, horaAbertur
                                   })}
                                 </div>
                               ) : (
-                                <div className={`p-6 text-center text-xs font-barlow border rounded-lg ${isLight ? "border-slate-200 bg-white text-slate-600" : "border-white/10 bg-[#0a0a0a] text-gray-400"}`}>
-
-                                   Nenhum evento cadastrado para {evtDayStr}.
+                                <div className={`p-6 text-center text-xs font-barlow border rounded-lg flex flex-col items-center gap-3 ${isLight ? "border-slate-200 bg-white text-slate-600" : "border-white/10 bg-[#0a0a0a] text-gray-400"}`}>
+                                   <span>Nenhum evento cadastrado para {evtDayStr}.</span>
+                                   {eventos.length > 0 && !mostrarTodosEventos && (
+                                     <button
+                                       type="button"
+                                       onClick={() => setMostrarTodosEventos(true)}
+                                       className="pdv-square-btn no-neon px-4 py-2 rounded-xl bg-[#d10a0a] text-white font-oswald uppercase tracking-wider text-xs font-bold cursor-pointer hover:bg-[#b00808] transition-colors"
+                                     >
+                                       Exibir todos os {eventos.length} eventos cadastrados
+                                     </button>
+                                   )}
                                 </div>
                               )}
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, MagnifyingGlass, User, WhatsappLogo, EnvelopeSimple, IdentificationCard, Ticket, Storefront, Globe, Star, Tag, Cake, Crown, Percent, Target, ArrowsLeftRight, CheckCircle, Warning, UserCheck } from '@phosphor-icons/react';
-import { collection, query, where, getDocs, getDoc, setDoc, doc, updateDoc, addDoc, arrayUnion, writeBatch } from "../../../lib/pdvDb";
+import { collection, query, where, getDocs, getDoc, setDoc, doc, updateDoc, addDoc, arrayUnion, writeBatch, onSnapshot } from "../../../lib/pdvDb";
 import { db } from '../../../lib/firebase';
 import { ValidatedInput } from '../../../components/ValidatedInput';
 import { validateName, validateSobrenome, validatePhone, formatPhone, validateEmail, validateCPF, formatName, formatCPF } from '../../../lib/validations';
@@ -110,23 +110,22 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
     }
   }, [eventoCaixa]);
   const [subTipoVip, setSubTipoVip] = useState('convidado');
-  const [subTipoPromo, setSubTipoPromo] = useState('PRIMEIRA HORA');
+  const [subTipoPromo, setSubTipoPromo] = useState('HORA RELAX');
   const [codigoSite, setCodigoSite] = useState('');
   const [dataNasc, setDataNasc] = useState('');
   const [dbPromos, setDbPromos] = useState<any[]>([]);
 
   useEffect(() => {
-    const fetchDbPromos = async () => {
-      try {
-        const snap = await getDocs(collection(db, 'promocoes'));
-        if (!snap.empty) {
-          setDbPromos(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-        }
-      } catch (e) {
-        console.error("Erro ao buscar promoções do banco:", e);
+    const unsub = onSnapshot(
+      collection(db, 'promocoes'),
+      (snap: any) => {
+        setDbPromos(snap.docs.map((d: any) => ({ id: d.id, ...d.data() })));
+      },
+      (e: any) => {
+        console.error("Erro ao sincronizar promoções do banco:", e);
       }
-    };
-    fetchDbPromos();
+    );
+    return () => unsub();
   }, []);
   
   const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
@@ -2791,6 +2790,17 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                               isAvailable: todayName === 'Sábado'
                             }];
 
+                          const parseTimeToMinutes = (timeStr?: string): number | null => {
+                            if (!timeStr || typeof timeStr !== 'string') return null;
+                            const parts = timeStr.trim().split(':');
+                            if (parts.length < 2) return null;
+                            const hh = parseInt(parts[0], 10);
+                            const mm = parseInt(parts[1], 10);
+                            if (Number.isNaN(hh) || Number.isNaN(mm)) return null;
+                            return hh * 60 + mm;
+                          };
+                          const nowMinutes = currentHour * 60 + new Date().getMinutes();
+
                           dbPromos.forEach((p: any) => {
                             const pNameUpper = (p.nome || '').toUpperCase().trim();
                             const deprecatedNames = [
@@ -2811,7 +2821,7 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                             ];
                             if (deprecatedNames.includes(pNameUpper)) return;
 
-                            let avail = p.status === 'Ativa';
+                            let avail = p.status !== 'Inativa';
                             if (Array.isArray(p.diasDisponiveis) && p.diasDisponiveis.length > 0) {
                               avail = avail && p.diasDisponiveis.includes(todayName);
                             }
@@ -2823,7 +2833,17 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                               }
                             }
                             if (Array.isArray(p.eventosDisponiveis) && p.eventosDisponiveis.length > 0) {
-                              avail = avail && p.eventosDisponiveis.some((ev: string) => eventTitle.includes(ev.toUpperCase()));
+                              avail = avail && p.eventosDisponiveis.some((ev: string) => eventTitle.includes(String(ev).toUpperCase()));
+                            }
+                            const startMin = parseTimeToMinutes(p.horarioInicio);
+                            const endMin = parseTimeToMinutes(p.horarioFim);
+                            if (startMin !== null && endMin !== null) {
+                              if (endMin > startMin) {
+                                avail = avail && nowMinutes >= startMin && nowMinutes < endMin;
+                              } else {
+                                // Faixa que cruza a meia-noite (ex: 22:00 às 02:00)
+                                avail = avail && (nowMinutes >= startMin || nowMinutes < endMin);
+                              }
                             }
 
                             const existing = promoCandidates.find(
@@ -2835,8 +2855,10 @@ export function PDVCrmSearchModal({ armario, onClose, onSuccess, eventoCaixa }: 
                                 (c.id === 'promo_top_membro' && pNameUpper === 'TOP MEMBRO')
                             );
                             if (existing) {
-                              if (p.status === 'Inativa') existing.isAvailable = false;
-                              if (p.valor !== undefined && Number(p.valor) > 0) existing.valor = Number(p.valor);
+                              existing.isAvailable = avail;
+                              if (p.valor !== undefined && p.valor !== null && !Number.isNaN(Number(p.valor))) {
+                                existing.valor = Number(p.valor);
+                              }
                               if (p.descricao || p.observacoes) existing.desc = p.descricao || p.observacoes;
                             } else if (p.status === 'Ativa') {
                               promoCandidates.push({

@@ -776,7 +776,11 @@ app.get("/api/proxy-image", async (req, res) => {
   }
 });
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+const IS_PROD_SERVER =
+  process.env.NODE_ENV === "production" ||
+  (fs.existsSync(path.join(process.cwd(), "dist", "index.html")) &&
+    !process.argv.some((arg) => arg.endsWith("server.ts")));
 
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
@@ -3054,6 +3058,44 @@ app.post("/api/admin/list", async (req, res) => {
     return res.json({ success: true, items, data: items });
   } catch (e: any) {
     return res.status(500).json({ error: e.message });
+  }
+});
+
+app.get("/api/admin/diag-firebase", async (_req, res) => {
+  try {
+    const cfg = loadFirebaseAppletConfig();
+    const admin = await getFirebaseAdmin();
+    const db = await getFirestoreDB(admin);
+    const usingAdminSdk = !(db as any).isClientFallback;
+    let eventsCount = 0;
+    let promocoesCount = 0;
+    let readError: string | null = null;
+    try {
+      const [evSnap, prSnap] = await Promise.all([
+        db.collection("events").get(),
+        db.collection("promocoes").get(),
+      ]);
+      eventsCount = evSnap.size ?? evSnap.docs?.length ?? 0;
+      promocoesCount = prSnap.size ?? prSnap.docs?.length ?? 0;
+    } catch (readErr: any) {
+      readError = readErr?.message || String(readErr);
+    }
+    return res.json({
+      ok: !readError,
+      projectId: cfg.projectId || null,
+      dbId: process.env.FIREBASE_DATABASE_ID || process.env.FIRESTORE_DATABASE_ID || cfg.firestoreDatabaseId || "(default)",
+      usingAdminSdk,
+      hasAdminEnvCreds: Boolean(
+        process.env.FIREBASE_PROJECT_ID &&
+        process.env.FIREBASE_CLIENT_EMAIL &&
+        process.env.FIREBASE_PRIVATE_KEY
+      ),
+      eventsCount,
+      promocoesCount,
+      readError,
+    });
+  } catch (e: any) {
+    return res.status(500).json({ ok: false, error: e?.message || String(e) });
   }
 });
 
@@ -8112,20 +8154,68 @@ app.post("/api/mercadopago/create-preference", async (req, res) => {
   }
 });
 
+let cachedAppletConfig: Record<string, any> | null = null;
+
+function loadFirebaseAppletConfig(): Record<string, any> {
+  if (cachedAppletConfig) return cachedAppletConfig;
+
+  const candidatePaths: Array<string | URL> = [
+    path.resolve(process.cwd(), "firebase-applet-config.json"),
+    "./firebase-applet-config.json",
+  ];
+  try {
+    candidatePaths.push(new URL("./firebase-applet-config.json", import.meta.url));
+  } catch {
+    // ignore URL resolution errors in CJS bundles
+  }
+
+  let fileConfig: Record<string, any> = {};
+  for (const candidate of candidatePaths) {
+    try {
+      const raw = fs.readFileSync(candidate, "utf8");
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && parsed.projectId) {
+        fileConfig = parsed;
+        break;
+      }
+    } catch {
+      // try next path
+    }
+  }
+
+  const rawEnvProjectId = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID;
+  const safeEnvProjectId =
+    rawEnvProjectId && !rawEnvProjectId.includes(":") && !rawEnvProjectId.startsWith("1:")
+      ? rawEnvProjectId
+      : undefined;
+
+  cachedAppletConfig = {
+    projectId: safeEnvProjectId || fileConfig.projectId || "clubesoho-cloud",
+    appId: process.env.VITE_FIREBASE_APP_ID || fileConfig.appId || "1:891070906222:web:72501c6aaa367caa590b7f",
+    apiKey: process.env.VITE_FIREBASE_API_KEY || fileConfig.apiKey || "",
+    authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN || fileConfig.authDomain || "clubesoho-cloud.firebaseapp.com",
+    firestoreDatabaseId:
+      process.env.FIREBASE_DATABASE_ID ||
+      process.env.FIRESTORE_DATABASE_ID ||
+      fileConfig.firestoreDatabaseId ||
+      "(default)",
+    storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET || fileConfig.storageBucket || "clubesoho-cloud.firebasestorage.app",
+    messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || fileConfig.messagingSenderId || "891070906222",
+    measurementId: process.env.VITE_FIREBASE_MEASUREMENT_ID || fileConfig.measurementId || "G-XQW3WGGWWN",
+  };
+
+  return cachedAppletConfig;
+}
+
 export const getFirebaseAdmin = async () => {
   const adminApp = await import("firebase-admin/app");
   const { initializeApp, cert, getApps } = adminApp;
   
   const currentApps = getApps();
   if (!currentApps.length) {
+    const appletConfig = loadFirebaseAppletConfig();
     const rawProjectId = process.env.FIREBASE_PROJECT_ID;
-    let appletProjectId = "clubesoho-cloud";
-    try {
-      const cfg = JSON.parse(fs.readFileSync("./firebase-applet-config.json", "utf8"));
-      if (cfg?.projectId) appletProjectId = cfg.projectId;
-    } catch {
-      // fallback to default projectId
-    }
+    const appletProjectId = appletConfig.projectId || "clubesoho-cloud";
     const projectId = (rawProjectId && (rawProjectId.includes(':') || rawProjectId.startsWith('1:'))) ? appletProjectId : (rawProjectId || appletProjectId);
     const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
     const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
@@ -8340,13 +8430,7 @@ class ClientDbAsAdmin {
 }
 
 export const getFirestoreDB = async (admin: any) => {
-  let config: any = {};
-  try {
-    const fs = await import("fs");
-    config = JSON.parse(fs.readFileSync('./firebase-applet-config.json', 'utf8'));
-  } catch (err: any) {
-    // ignore
-  }
+  const config = loadFirebaseAppletConfig();
 
   const rawDbId = process.env.FIREBASE_DATABASE_ID || process.env.FIRESTORE_DATABASE_ID || config.firestoreDatabaseId || "(default)";
   const dbId = (rawDbId === "(default)" || !rawDbId) ? "" : rawDbId;
@@ -8366,7 +8450,7 @@ export const getFirestoreDB = async (admin: any) => {
     }
   }
 
-  // Fallback seguro usando CLIENT-SIDE SDK apontando para o novo banco configurado em firebase-applet-config.json
+  // Fallback seguro usando CLIENT-SIDE SDK apontando para o projeto configurado em firebase-applet-config.json
   console.log("[FIRESTORE] Inicializando conexão via Client-Side SDK para:", config.projectId || "clubesoho-cloud");
   const { initializeApp: initClientApp, getApps: getClientApps } = await import("firebase/app");
   const firestoreModule = await import("firebase/firestore");
@@ -12177,8 +12261,8 @@ app.get([
       image = DEFAULT_SITE_THUMBNAIL;
     }
 
-    const indexPath = process.env.NODE_ENV === "production" 
-      ? path.join(process.cwd(), "dist", "index.html") 
+    const indexPath = IS_PROD_SERVER
+      ? path.join(process.cwd(), "dist", "index.html")
       : path.join(process.cwd(), "index.html");
 
     if (!fs.existsSync(indexPath)) {
@@ -12230,7 +12314,7 @@ app.get([
 
     html = html.replace("</head>", `${metaTags}\n</head>`);
 
-    if (process.env.NODE_ENV !== "production") {
+    if (!IS_PROD_SERVER) {
       const viteDevServer = app.get("vite");
       if (viteDevServer) {
         html = await viteDevServer.transformIndexHtml(req.url, html);
@@ -12238,6 +12322,7 @@ app.get([
     }
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     return res.send(html);
 
   } catch (error) {
@@ -12248,7 +12333,7 @@ app.get([
 
 // Vite middleware for development (async setup)
 async function startViteServer() {
-  if (process.env.NODE_ENV !== "production") {
+  if (!IS_PROD_SERVER) {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true, hmr: false },
@@ -12264,18 +12349,22 @@ async function startViteServer() {
       immutable: true,
       setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) {
-          res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         } else {
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         }
       }
     }));
     app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+      if (req.path.startsWith("/assets/")) {
+        return res.status(404).end();
+      }
+      res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+      return res.sendFile(path.join(distPath, "index.html"));
     });
   }
 
-  if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) {
+  if (!IS_PROD_SERVER || !process.env.VERCEL) {
     app.listen(Number(PORT), "0.0.0.0", () => {
       console.log(`Server running on http://localhost:${PORT}`);
       // Executa rotinas de manutenção em segundo plano após o servidor estar pronto para responder requisições

@@ -35,18 +35,22 @@ export function buildDefaultArmariosList(configsArm: any[] = DEFAULT_ARMARIOS_CO
 }
 
 export const DEFAULT_PDV_CATEGORIES = [
-  'Cervejas',
-  'Refrigerantes',
-  'Drinks',
-  'Coquetéis',
-  'Sucos e Águas',
-  'Energéticos',
-  'Autorais',
-  'Combos',
-  'Serviços',
+  'Cervejas & Outros',
+  'Bebidas',
   'Doses',
-  'Toys',
-  'Loja',
+  'Drinks Clássicos',
+  'Drinks Sofisticados',
+  'Drinks Autorais',
+  'Licores',
+  'Snacks',
+  'Fetiche & Acessórios',
+  'Sex Shop & Toys',
+  'Underwear & Moda',
+  'Cosméticos & Géis',
+  'Aperitivos',
+  'Gins',
+  'Whiskys',
+  'Massagens',
 ];
 
 export const DEFAULT_PDV_TRIBUTACAO: Record<string, any> = {
