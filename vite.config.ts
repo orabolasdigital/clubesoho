@@ -46,12 +46,9 @@ export default defineConfig(() => {
                 return 'vendor-utils';
               }
             }
-            if (id.includes('src/components/admin')) {
-              return 'admin-panel';
-            }
-            if (id.includes('src/pages/pdv')) {
-              return 'pdv-system';
-            }
+            // Código da aplicação (admin/pdv) fica com a divisão automática do Rollup
+            // para evitar dependência circular entre chunks (ReferenceError: Cannot access before initialization).
+            return undefined;
           }
         }
       }
