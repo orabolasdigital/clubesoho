@@ -28,8 +28,70 @@ export interface StoreExampleProduct {
   isExampleSeed?: boolean;
 }
 
+const LEGACY_WIX_LOGO_MARKER = '02c8e0_827767fb2fad49289a2f2533ed345909';
+
 const DEFAULT_STORE_IMAGE =
   'https://static.wixstatic.com/media/02c8e0_827767fb2fad49289a2f2533ed345909~mv2.png';
+
+export const STORE_PRODUCT_IMAGE_MAP: Record<string, string> = {
+  soho_loja_spray_devorous_morango: '/products/loja/spray_devorous_morango.jpg',
+  soho_loja_anel_estimulador_vibro: '/products/loja/anel_estimulador_vibro.jpg',
+  soho_loja_gel_horas_bolas: '/products/loja/gel_horas_bolas.jpg',
+  soho_loja_gel_espada_sao_jorge: '/products/loja/gel_espada_sao_jorge.jpg',
+  soho_loja_gel_lamb_morango_choc: '/products/loja/gel_lamb_morango_choc.jpg',
+  soho_loja_gel_berinjelo: '/products/loja/gel_berinjelo.jpg',
+  soho_loja_gel_volumao: '/products/loja/gel_volumao.jpg',
+  soho_loja_gel_lamb_menta: '/products/loja/gel_lamb_menta.jpg',
+  soho_loja_gel_lamb_morango_leite: '/products/loja/gel_lamb_morango_leite.jpg',
+  soho_loja_cuecas: '/products/loja/cuecas.jpg',
+  soho_loja_cuecas_jockstrap: '/products/loja/cuecas_jockstrap.jpg',
+  soho_loja_cueca_fio_dental: '/products/loja/cueca_fio_dental.jpg',
+  soho_loja_cueca_metal: '/products/loja/cueca_metal.jpg',
+  soho_loja_harness_reforcada: '/products/loja/harness_reforcada.jpg',
+  soho_loja_harness_color: '/products/loja/harness_color.jpg',
+  soho_loja_sungas: '/products/loja/sungas.jpg',
+  soho_loja_camiseta_regata: '/products/loja/camiseta_regata.jpg',
+  soho_loja_algema: '/products/loja/algema.jpg',
+  soho_loja_kit_chicote: '/products/loja/kit_chicote.jpg',
+  soho_loja_anel_peniano: '/products/loja/anel_peniano.jpg',
+  soho_loja_lubrificante_ky_sache: '/products/loja/lubrificante_ky_sache.jpg',
+  soho_loja_egg_masturbador: '/products/loja/egg_masturbador.jpg',
+  soho_loja_chibata: '/products/loja/chibata.jpg',
+  soho_loja_coleira: '/products/loja/coleira.jpg',
+  soho_loja_leque_p: '/products/loja/leque_p.jpg',
+  soho_loja_leque_g: '/products/loja/leque_g.jpg',
+  soho_loja_protese_vibro_25_5cm: '/products/loja/protese_vibro_25_5cm.jpg',
+  soho_loja_protese_ventosa_24cm: '/products/loja/protese_ventosa_24cm.jpg',
+};
+
+function normalizeText(value: unknown): string {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export function isStoreCategory(category?: string): boolean {
+  const n = normalizeText(category);
+  if (!n) return false;
+  return (
+    n === 'loja' ||
+    n.includes('fetiche') ||
+    n.includes('acessorio') ||
+    n.includes('sex shop') ||
+    n.includes('sexy shop') ||
+    n.includes('toy') ||
+    n.includes('brinquedo') ||
+    n.includes('dominacao') ||
+    n.includes('underwear') ||
+    n.includes('moda') ||
+    n.includes('vestuario') ||
+    n.includes('dress') ||
+    n.includes('cosmetico') ||
+    n.includes('geis')
+  );
+}
 
 function makeStoreProduct(
   idx: number,
@@ -39,15 +101,16 @@ function makeStoreProduct(
   categoria: string,
   descricao: string,
   variacoes: string = '',
-  imagem: string = DEFAULT_STORE_IMAGE
+  imagem?: string
 ): StoreExampleProduct {
+  const finalImg = imagem || STORE_PRODUCT_IMAGE_MAP[id] || DEFAULT_STORE_IMAGE;
   return {
     id,
     codigo: String(9100 + idx),
     nome,
     descricao,
     categoria,
-    grupo: '/loja',
+    grupo: '/loja, PDV',
     embalagem: 'Unidade',
     especificacao: categoria,
     variacoes,
@@ -60,9 +123,9 @@ function makeStoreProduct(
     tributacao: 'Isento',
     ativo: true,
     status: 'ativo',
-    imagem,
-    image: imagem,
-    images: [imagem],
+    imagem: finalImg,
+    image: finalImg,
+    images: [finalImg],
     hideFromPDV: false,
     showOnSite: true,
   };
@@ -99,13 +162,53 @@ export const STORE_EXAMPLE_PRODUCTS: StoreExampleProduct[] = [
   makeStoreProduct(28, 'soho_loja_protese_ventosa_24cm', 'Prótese com Ventosa 24cm', 170, 'Sex Shop & Toys', 'Prótese de 24cm com base de ventosa para fixação firme.'),
 ];
 
+const STORE_IMAGE_BY_NORMALIZED_NAME: Record<string, string> = Object.fromEntries(
+  STORE_EXAMPLE_PRODUCTS.map((p) => [normalizeText(p.nome), p.imagem])
+);
+
+export function resolveStoreProductImage(p: any): string {
+  if (!p) return DEFAULT_STORE_IMAGE;
+
+  const candidates = [
+    p.imagem,
+    p.image,
+    Array.isArray(p.images) ? p.images[0] : '',
+    p.imageUrl,
+  ]
+    .map((v) => String(v || '').trim())
+    .filter(Boolean);
+
+  for (const url of candidates) {
+    if (!url.includes(LEGACY_WIX_LOGO_MARKER)) {
+      return url;
+    }
+  }
+
+  const idKey = String(p.id || '').trim();
+  if (idKey && STORE_PRODUCT_IMAGE_MAP[idKey]) {
+    return STORE_PRODUCT_IMAGE_MAP[idKey];
+  }
+
+  const nameNorm = normalizeText(p.nome || p.name);
+  if (nameNorm && STORE_IMAGE_BY_NORMALIZED_NAME[nameNorm]) {
+    return STORE_IMAGE_BY_NORMALIZED_NAME[nameNorm];
+  }
+
+  return candidates[0] || DEFAULT_STORE_IMAGE;
+}
+
 export function belongsToStoreGroup(p: any): boolean {
   if (!p) return false;
   const groups = String(p.grupo || '')
     .split(',')
     .map((g) => g.trim().toLowerCase());
-  const catLower = String(p.categoria || '').trim().toLowerCase();
-  return groups.includes('/loja') || catLower === 'loja';
+  const cat = p.categoria || p.category || '';
+  return (
+    groups.includes('/loja') ||
+    groups.includes('loja') ||
+    isStoreCategory(cat) ||
+    String(p.id || '').startsWith('soho_loja_')
+  );
 }
 
 export function isStoreProductRecord(p: any): boolean {
