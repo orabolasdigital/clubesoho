@@ -159,7 +159,14 @@ export function Promocoes() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#F69315] via-[#EC222C] to-[#C81143] flex items-center justify-center shadow-[0_0_20px_rgba(236,34,44,0.45)] shrink-0">
-                      <BeerBottle size={26} weight="fill" color="#ffffff" />
+                      <BeerBottle
+                        size={26}
+                        weight="fill"
+                        color="#ffffff"
+                        className="no-icon-grad text-white"
+                        data-icon-keep="true"
+                        style={{ color: '#ffffff', fill: '#ffffff' }}
+                      />
                     </div>
                     <div>
                       <span className="block font-oswald text-[11px] uppercase tracking-[0.2em] text-[#F69315] font-bold">

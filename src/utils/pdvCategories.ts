@@ -8,7 +8,6 @@ import {
   Fire,
   Flask,
   Cookie,
-  Link as LinkIcon,
   Heart,
   TShirt,
   Drop,
@@ -31,15 +30,13 @@ export const PDV_CANONICAL_CATEGORY_ORDER: string[] = [
   'Drinks Sofisticados',
   'Drinks Autorais',
   'Licores',
-  'Snacks',
-  'Fetiche & Acessórios',
-  'Sex Shop & Toys',
-  'Underwear & Moda',
-  'Cosméticos & Géis',
-  'Aperitivos',
   'Gins',
   'Whiskys',
+  'Sex Shop & Toys',
   'Massagens',
+  'Snacks',
+  'Aperitivos',
+  'Underwear & Moda',
 ];
 
 function normCat(catName: string): string {
@@ -50,8 +47,81 @@ function normCat(catName: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+/**
+ * Unifica Fetiche & Acessórios, Cosméticos & Géis e variações de Sex Shop/Toys
+ * na categoria única "Sex Shop & Toys".
+ */
+export function normalizePDVCategory(catName: string): string {
+  const trimmed = String(catName || '').trim();
+  if (!trimmed) return '';
+  const n = normCat(trimmed);
+  if (
+    n.includes('fetiche') ||
+    n.includes('acessorio') ||
+    n.includes('cosmetico') ||
+    n.includes('geis') ||
+    n.includes('sex shop') ||
+    n.includes('sexy shop') ||
+    n === 'toys' ||
+    n === 'toy' ||
+    n.includes('brinquedo') ||
+    n.includes('dominacao')
+  ) {
+    return 'Sex Shop & Toys';
+  }
+  if (n === 'whiskies' || n === 'whiskys' || n === 'whisky' || n === 'whiskey') {
+    return 'Whiskys';
+  }
+  return trimmed;
+}
+
+/**
+ * Indica se a categoria pertence exclusivamente às bebidas/drinks do Cardápio público.
+ * Remove Sex Shop / Loja, Massagens, Snacks e Aperitivos.
+ */
+export function isCardapioDrinkCategory(catName: string): boolean {
+  const n = normCat(normalizePDVCategory(catName));
+  if (!n) return false;
+  if (
+    n.includes('sex shop') ||
+    n.includes('sexy shop') ||
+    n.includes('fetiche') ||
+    n.includes('acessorio') ||
+    n.includes('cosmetico') ||
+    n.includes('geis') ||
+    n.includes('underwear') ||
+    n.includes('moda') ||
+    n.includes('toy') ||
+    n.includes('loja') ||
+    n.includes('massag') ||
+    n.includes('snack') ||
+    n.includes('aperitiv') ||
+    n.includes('servi') ||
+    n.includes('combo')
+  ) {
+    return false;
+  }
+  return (
+    n.includes('cerveja') ||
+    n === 'bebidas' ||
+    n === 'bebida' ||
+    n.includes('refri') ||
+    n.includes('suco') ||
+    n.includes('agua') ||
+    n.includes('energ') ||
+    n === 'doses' ||
+    n === 'dose' ||
+    n.includes('drink') ||
+    n.includes('coquet') ||
+    n.includes('licor') ||
+    n.includes('gin') ||
+    n.includes('whisky') ||
+    n.includes('whiskey')
+  );
+}
+
 export function getPDVCategoryOrderIndex(catName: string): number {
-  const n = normCat(catName);
+  const n = normCat(normalizePDVCategory(catName));
   if (n === 'todos') return 0;
   if (n.includes('cerveja')) return 1;
   if (n === 'bebidas' || n === 'bebida' || n.includes('refri') || n.includes('suco') || n.includes('agua') || n.includes('energ')) return 2;
@@ -60,29 +130,27 @@ export function getPDVCategoryOrderIndex(catName: string): number {
   if (n.includes('sofistic')) return 5;
   if (n.includes('autora') || n === 'drinks' || n === 'coqueteis' || n === 'coquetel') return 6;
   if (n.includes('licor')) return 7;
-  if (n.includes('snack')) return 8;
-  if (n.includes('fetiche') || n.includes('acessorio')) return 9;
-  if (n.includes('sex shop') || n.includes('sexy shop') || n.includes('toy')) return 10;
-  if (n.includes('underwear') || n.includes('moda') || n.includes('camiseta')) return 11;
-  if (n.includes('cosmetico') || n.includes('geis')) return 12;
+  if (n.includes('gin')) return 8;
+  if (n.includes('whisky') || n.includes('whiskey')) return 9;
+  if (n.includes('sex shop') || n.includes('sexy shop') || n.includes('toy') || n.includes('fetiche') || n.includes('acessorio') || n.includes('cosmetico') || n.includes('geis')) return 10;
+  if (n.includes('massag')) return 11;
+  if (n.includes('snack')) return 12;
   if (n.includes('aperitiv')) return 13;
-  if (n.includes('gin')) return 14;
-  if (n.includes('whisky') || n.includes('whiskey')) return 15;
-  if (n.includes('massag')) return 16;
-  if (n.includes('combo')) return 17;
-  if (n.includes('servi')) return 18;
-  if (n.includes('loja')) return 19;
+  if (n.includes('underwear') || n.includes('moda') || n.includes('camiseta')) return 14;
+  if (n.includes('combo')) return 15;
+  if (n.includes('servi')) return 16;
+  if (n.includes('loja')) return 17;
   return 99;
 }
 
 export function sortPDVCategories(categories: string[]): string[] {
   const uniqueMap = new Map<string, string>();
   for (const raw of categories) {
-    const trimmed = String(raw || '').trim();
-    if (!trimmed) continue;
-    const key = normCat(trimmed);
+    const normalized = normalizePDVCategory(raw);
+    if (!normalized) continue;
+    const key = normCat(normalized);
     if (!uniqueMap.has(key)) {
-      uniqueMap.set(key, trimmed);
+      uniqueMap.set(key, normalized);
     }
   }
   return Array.from(uniqueMap.values()).sort((a, b) => {
@@ -94,7 +162,7 @@ export function sortPDVCategories(categories: string[]): string[] {
 }
 
 export function getPDVCategoryIcon(catName: string): React.ElementType {
-  const n = normCat(catName);
+  const n = normCat(normalizePDVCategory(catName));
   if (n === 'todos') return SquaresFour;
   if (n.includes('cerveja')) return BeerBottle;
   if (n === 'bebidas' || n === 'bebida' || n.includes('refri')) return CupSoda;
@@ -106,15 +174,13 @@ export function getPDVCategoryIcon(catName: string): React.ElementType {
   if (n.includes('autora')) return Fire;
   if (n.includes('drink')) return Martini;
   if (n.includes('licor')) return Flask;
-  if (n.includes('snack')) return Cookie;
-  if (n.includes('fetiche') || n.includes('acessorio')) return LinkIcon;
-  if (n.includes('sex shop') || n.includes('sexy shop') || n.includes('toy')) return Heart;
-  if (n.includes('underwear') || n.includes('moda') || n.includes('camiseta')) return TShirt;
-  if (n.includes('cosmetico') || n.includes('geis')) return Drop;
-  if (n.includes('aperitiv')) return ForkKnife;
   if (n.includes('gin')) return Sparkle;
   if (n.includes('whisky') || n.includes('whiskey')) return Cheers;
+  if (n.includes('sex shop') || n.includes('sexy shop') || n.includes('toy')) return Heart;
   if (n.includes('massag')) return HandHeart;
+  if (n.includes('snack')) return Cookie;
+  if (n.includes('aperitiv')) return ForkKnife;
+  if (n.includes('underwear') || n.includes('moda') || n.includes('camiseta')) return TShirt;
   if (n.includes('combo')) return Cheers;
   if (n.includes('servi')) return Coffee;
   if (n.includes('loja')) return Storefront;
@@ -122,7 +188,8 @@ export function getPDVCategoryIcon(catName: string): React.ElementType {
 }
 
 export function getPDVCategoryShortLabel(catName: string): string {
-  const n = normCat(catName);
+  const normalized = normalizePDVCategory(catName);
+  const n = normCat(normalized);
   if (n === 'todos') return 'Todos';
   if (n.includes('cerveja')) return 'Cervejas';
   if (n === 'bebidas' || n === 'bebida') return 'Bebidas';
@@ -131,14 +198,12 @@ export function getPDVCategoryShortLabel(catName: string): string {
   if (n.includes('sofistic')) return 'D. Sofist.';
   if (n.includes('autora')) return 'D. Autorais';
   if (n.includes('licor')) return 'Licores';
-  if (n.includes('snack')) return 'Snacks';
-  if (n.includes('fetiche')) return 'Fetiche';
-  if (n.includes('sex shop') || n.includes('sexy shop') || n.includes('toy')) return 'Sex Shop';
-  if (n.includes('underwear')) return 'Underwear';
-  if (n.includes('cosmetico') || n.includes('geis')) return 'Cosméticos';
-  if (n.includes('aperitiv')) return 'Aperitivos';
   if (n.includes('gin')) return 'Gins';
   if (n.includes('whisky') || n.includes('whiskey')) return 'Whiskys';
+  if (n.includes('sex shop') || n.includes('sexy shop') || n.includes('toy')) return 'Sex Shop';
   if (n.includes('massag')) return 'Massagens';
-  return catName;
+  if (n.includes('snack')) return 'Snacks';
+  if (n.includes('aperitiv')) return 'Aperitivos';
+  if (n.includes('underwear')) return 'Underwear';
+  return normalized;
 }

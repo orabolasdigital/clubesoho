@@ -231,12 +231,6 @@ export function Header() {
                     <span>Agenda</span>
                 </Link>
               )}
-              {(!visibility || visibility.Locacao) && (
-                <Link to="/locacao" className={`nav-item ${isRouteActive('/locacao') ? 'active' : ''}`}>
-                    <Key size={17} weight="duotone" style={{ fill: 'url(#rg-header-icon-grad)' }} />
-                    <span>Locação</span>
-                </Link>
-              )}
               <Link to="/massagem" className={`nav-item ${isRouteActive('/massagem') ? 'active' : ''}`}>
                   <HandHeart size={17} weight="duotone" style={{ fill: 'url(#rg-header-icon-grad)' }} />
                   <span>Massagem</span>
@@ -328,12 +322,6 @@ export function Header() {
                 <Link to="/agenda" className="nav-item text-left justify-start w-full flex items-center gap-3.5" onClick={toggleMenu}>
                     <CalendarCheck size={20} weight="duotone" style={{ fill: 'url(#rg-header-icon-grad)' }} className="shrink-0" />
                     <span>Agenda de Festas</span>
-                </Link>
-              )}
-              {(!visibility || visibility.Locacao) && (
-                <Link to="/locacao" className="nav-item text-left justify-start w-full flex items-center gap-3.5" onClick={toggleMenu}>
-                    <Key size={20} weight="duotone" style={{ fill: 'url(#rg-header-icon-grad)' }} className="shrink-0" />
-                    <span>Locação</span>
                 </Link>
               )}
               <Link to="/massagem" className="nav-item text-left justify-start w-full flex items-center gap-3.5" onClick={toggleMenu}>

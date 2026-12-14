@@ -12,6 +12,7 @@ import {
   getPDVCategoryIcon,
   getPDVCategoryOrderIndex,
   getPDVCategoryShortLabel,
+  normalizePDVCategory,
   sortPDVCategories,
 } from '../../../utils/pdvCategories';
 // Fracionamento Inteligente de Estoque:
@@ -373,8 +374,9 @@ export const PDVProdutosConsolidado = forwardRef(({
 
       const normalizeProduct = (rawItem: any) => {
          const p = { ...rawItem } as any;
-         let currentCat = p.categoria || '';
+         let currentCat = normalizePDVCategory(p.categoria || '');
          if (currentCat) {
+            p.categoria = currentCat;
             const matched = menuCats.find((c: string) => 
                 c.toLowerCase() === currentCat.toLowerCase() || 
                 c.toLowerCase().replace(/s$/, '') === currentCat.toLowerCase().replace(/s$/, '') ||
@@ -569,9 +571,11 @@ export const PDVProdutosConsolidado = forwardRef(({
 
       const now = Date.now();
       for (const p of produtos) {
-        const isStoreItem = resolvedGroup === '/loja' || belongsToStoreGroup(p) || isStoreCategory(p.categoria) || p.id.startsWith('loja_');
+        const normalizedCat = normalizePDVCategory(p.categoria || '');
+        const isStoreItem = resolvedGroup === '/loja' || belongsToStoreGroup({ ...p, categoria: normalizedCat }) || isStoreCategory(normalizedCat) || p.id.startsWith('loja_');
         let dataToSave = {
           ...p,
+          categoria: normalizedCat || p.categoria,
           ...(isStoreItem ? {
             grupo: p.grupo && String(p.grupo).includes('/loja') ? p.grupo : '/loja, PDV',
             hideFromPDV: false,

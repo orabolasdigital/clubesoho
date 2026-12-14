@@ -42,15 +42,13 @@ export const DEFAULT_PDV_CATEGORIES = [
   'Drinks Sofisticados',
   'Drinks Autorais',
   'Licores',
-  'Snacks',
-  'Fetiche & Acessórios',
-  'Sex Shop & Toys',
-  'Underwear & Moda',
-  'Cosméticos & Géis',
-  'Aperitivos',
   'Gins',
   'Whiskys',
+  'Sex Shop & Toys',
   'Massagens',
+  'Snacks',
+  'Aperitivos',
+  'Underwear & Moda',
 ];
 
 export const DEFAULT_PDV_TRIBUTACAO: Record<string, any> = {

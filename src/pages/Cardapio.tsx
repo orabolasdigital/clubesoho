@@ -1,12 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { BeerBottle, Brandy, Drop, Lightning, Martini, Wine, Bell, ListDashes, Fire, Sparkle } from '@phosphor-icons/react';
-import { motion } from 'motion/react';
+import { Martini } from '@phosphor-icons/react';
 import { db } from '../lib/firebase';
-import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { DEFAULT_MENU_DATA } from '../data/defaultMenu';
-import { OFFICIAL_MASSAGES } from '../data/officialSchedule';
 import { PromoBannerRenderer } from '../components/PromoBannerRenderer';
 import { SEO } from '../components/seo/SEO';
+import {
+  getPDVCategoryIcon,
+  getPDVCategoryOrderIndex,
+  isCardapioDrinkCategory,
+  normalizePDVCategory,
+} from '../utils/pdvCategories';
+import { isStoreCategory } from '../data/officialStoreCatalog';
 
 export function Cardapio() {
   const [menuCategories, setMenuCategories] = useState<any[]>([]);
@@ -16,107 +21,72 @@ export function Cardapio() {
     const fetchMenu = async () => {
       try {
         const snap = await getDocs(collection(db, 'pdv_produtos'));
-        let allProds = snap.docs.map(d => ({ id: d.id, ...d.data() } as any));
-        
-        // Filter out those not meant to be in cardapio
-        // Only keep items matching the allowed categories or having the group /cardápio
-        const allowedCats = [
-          'Drinks Clássicos',
-          'Drinks Sofisticados',
-          'Drinks Autorais',
-          'Aperitivos',
-          'Bebidas',
-          'Cervejas & Outros',
-          'Doses',
-          'Gins',
-          'Licores',
-          'Whiskys',
-          'Snacks',
-          'Massagens',
-          'Massagem',
-        ];
-        
-        let menuProds = allProds.filter(p => {
-           if (p.hideFromSite || p.ativo === false || p.oculto === true || p.status === 'inativo' || p.showOnSite === false) return false;
-           
-           if (allowedCats.includes(p.categoria)) return true;
-           if (p.grupo?.includes('/cardápio') && !p.grupo?.includes('/combos') && !p.grupo?.includes('/toys') && p.categoria !== 'Toys' && p.categoria !== 'Loja' && p.categoria !== 'Combos') return true;
-           return false;
+        const allProds = snap.docs.map(d => ({ id: d.id, ...d.data() } as any));
+
+        // Mantém somente bebidas e drinks na mesma ordem do Balcão PDV (remove Sex Shop/Loja, Massagens, Snacks, Aperitivos)
+        const menuProds = allProds.filter(p => {
+          if (
+            !p ||
+            p.deletedPlaceholder ||
+            !p.nome ||
+            p.hideFromSite ||
+            p.ativo === false ||
+            p.oculto === true ||
+            p.status === 'inativo' ||
+            p.showOnSite === false
+          ) {
+            return false;
+          }
+
+          const cat = normalizePDVCategory(p.categoria || p.category || '');
+          if (!cat) return false;
+          if (isStoreCategory(cat)) return false;
+          if (String(p.grupo || '').toLowerCase().includes('/loja') && !isCardapioDrinkCategory(cat)) return false;
+
+          return isCardapioDrinkCategory(cat);
         });
 
-        // Group them
         const grouped: Record<string, any[]> = {};
-        const findMassageImage = (name: string) => {
-           const low = String(name || '').toLowerCase();
-           if (low.includes('esfoliante')) return OFFICIAL_MASSAGES.find((m) => m.id === 'massagem-esfoliante-40')?.image;
-           if (low.includes('desportiva')) return OFFICIAL_MASSAGES.find((m) => m.id === 'massagem-desportiva-30')?.image;
-           if (low.includes('relaxante') && low.includes('ventosa')) return OFFICIAL_MASSAGES.find((m) => m.id === 'massagem-relaxante-ventosas-40')?.image;
-           if (low.includes('ventosa')) return OFFICIAL_MASSAGES.find((m) => m.id === 'massagem-ventosas-2-grupos')?.image;
-           if (low.includes('relaxante')) return OFFICIAL_MASSAGES.find((m) => m.id === 'massagem-relaxante-30')?.image;
-           return '';
-        };
 
         menuProds.forEach(p => {
-           const cName = p.categoria || 'Outros';
-           if (!grouped[cName]) grouped[cName] = [];
-           const isMassage = cName.toLowerCase().includes('massag');
-           const priceVal = isMassage ? Math.max(120, Number(p.venda || 120)) : Number(p.venda || 0);
-           const baseDesc = String(p.descricao || '').trim();
-           const finalDesc = isMassage && !baseDesc.toLowerCase().includes('massoterapeuta')
-             ? (baseDesc ? `${baseDesc} • Consulte o massoterapeuta.` : 'Consulte o massoterapeuta.')
-             : baseDesc;
-           grouped[cName].push({
-               name: p.nome,
-               price: isMassage
-                 ? `A partir de R$ ${priceVal.toFixed(2).replace('.', ',')}`
-                 : `R$ ${priceVal.toFixed(2).replace('.', ',')}`,
-               desc: finalDesc,
-               image: p.imagem || p.image || (isMassage ? findMassageImage(p.nome) : '')
-           });
+          const cName = normalizePDVCategory(p.categoria || p.category || '');
+          if (!cName) return;
+          if (!grouped[cName]) grouped[cName] = [];
+          const priceVal = Number(p.venda || p.preco || 0);
+          grouped[cName].push({
+            name: p.nome,
+            price: `R$ ${priceVal.toFixed(2).replace('.', ',')}`,
+            desc: String(p.descricao || '').trim(),
+            image: p.imagem || p.image || '',
+          });
         });
 
-        // Garante exibição da tabela oficial de massagens mesmo se não estiver cadastrada separadamente
-        if (!grouped['Massagens'] && !grouped['Massagem']) {
-          grouped['Massagens'] = OFFICIAL_MASSAGES.map((m) => ({
-            name: m.name,
-            price: `A partir de R$ ${Math.max(120, m.price).toFixed(2).replace('.', ',')}`,
-            desc: `${m.description} • Consulte o massoterapeuta.`,
-            image: m.image,
-          }));
-        }
-
         const formattedCategories = Object.keys(grouped).map(k => ({
-           id: k.toLowerCase().replace(/\s+/g, '-'),
-           title: k,
-           icon: getIconForCat(k),
-           items: grouped[k]
+          id: k.toLowerCase().replace(/\s+/g, '-'),
+          title: k,
+          items: grouped[k].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
         }));
-        
+
         if (formattedCategories.length > 0) {
-            // Sort by predefined order
-            const orderMap: Record<string, number> = {
-               'Drinks Clássicos': 1,
-               'Drinks Sofisticados': 2,
-               'Drinks Autorais': 3,
-               'Aperitivos': 4,
-               'Bebidas': 5,
-               'Cervejas & Outros': 6,
-               'Doses': 7,
-               'Gins': 8,
-               'Licores': 9,
-               'Whiskys': 10,
-               'Snacks': 11,
-               'Massagens': 12,
-               'Massagem': 12,
-            };
-            formattedCategories.sort((a, b) => (orderMap[a.title] || 99) - (orderMap[b.title] || 99));
-            setMenuCategories(formattedCategories);
+          formattedCategories.sort((a, b) => {
+            const idxA = getPDVCategoryOrderIndex(a.title);
+            const idxB = getPDVCategoryOrderIndex(b.title);
+            if (idxA !== idxB) return idxA - idxB;
+            return a.title.localeCompare(b.title, 'pt-BR');
+          });
+          setMenuCategories(formattedCategories);
         } else {
-           setMenuCategories(DEFAULT_MENU_DATA);
+          const fallbackDrinks = DEFAULT_MENU_DATA
+            .filter(cat => isCardapioDrinkCategory(cat.title))
+            .sort((a, b) => getPDVCategoryOrderIndex(a.title) - getPDVCategoryOrderIndex(b.title));
+          setMenuCategories(fallbackDrinks);
         }
       } catch (error) {
-        console.error("Error fetching menu:", error);
-        setMenuCategories(DEFAULT_MENU_DATA);
+        console.error('Error fetching menu:', error);
+        const fallbackDrinks = DEFAULT_MENU_DATA
+          .filter(cat => isCardapioDrinkCategory(cat.title))
+          .sort((a, b) => getPDVCategoryOrderIndex(a.title) - getPDVCategoryOrderIndex(b.title));
+        setMenuCategories(fallbackDrinks);
       } finally {
         setLoading(false);
       }
@@ -124,75 +94,47 @@ export function Cardapio() {
     fetchMenu();
   }, []);
 
-  
-  const getIconForCat = (catStr: string) => {
-     const c = catStr.toLowerCase();
-     if (c.includes('cerveja')) return 'BeerBottle';
-     if (c.includes('autorais') || c.includes('licor') || c.includes('vinho')) return 'Wine';
-     if (c.includes('drink') || c.includes('coquet')) return 'Martini';
-     if (c.includes('aperitiv') || c.includes('snack')) return 'Fire';
-     if (c.includes('bebida') || c.includes('água') || c.includes('agua') || c.includes('suco') || c.includes('refri')) return 'Drop';
-     if (c.includes('energético') || c.includes('energetico')) return 'Lightning';
-     if (c.includes('dose') || c.includes('gin') || c.includes('whisky') || c.includes('shot')) return 'Brandy';
-     if (c.includes('massag')) return 'Sparkle';
-     if (c.includes('servi')) return 'Bell';
-     return 'Bell';
-  };
-
-  const ICONS_MAP: Record<string, React.ElementType> = {
-    BeerBottle: BeerBottle,
-    Wine: Wine,
-    Lightning: Lightning,
-    Drop: Drop,
-    Fire: Fire,
-    Martini: Martini,
-    Brandy: Brandy,
-    Bell: Bell,
-    ListDashes: ListDashes,
-    Sparkle: Sparkle
-  };
-
   const renderPrice = (p: string | number) => {
-    if (!p) return "";
+    if (!p) return '';
     const str = String(p).trim();
     return str.startsWith('R$') ? str : `R$ ${str}`;
   };
 
   return (
     <div className="w-full flex-grow flex flex-col items-center">
-      <SEO 
-         title="Cardápio & Massagens | Clube Soho" 
-         description="Conheça o cardápio completo de cervejas, drinks, doses, bebidas e a tabela oficial de massagens do Clube Soho em Brasília." 
+      <SEO
+        title="Cardápio | Clube Soho"
+        description="Conheça o cardápio de cervejas, bebidas, doses, drinks clássicos, sofisticados, autorais, licores, gins e whiskys do Clube Soho em Brasília."
       />
 
       <header className="mb-6 md:mb-10 mt-16 md:mt-20 flex flex-col items-center text-center px-4 w-full pt-6">
         <h1 className="font-alfa bg-gradient-to-r from-[#EC222C] via-[#C81143] to-[#F69315] bg-clip-text text-transparent uppercase text-3xl md:text-5xl lg:text-[56px] tracking-wide text-glow leading-tight mb-3">
-          Cardápio & Massagens
+          Cardápio
         </h1>
         <p className="font-oswald text-gray-400 text-xs md:text-sm uppercase tracking-[0.2em]">
-          CERVEJAS, DRINKS, DOSES, BEBIDAS E TABELA DE MASSAGENS • CLUBE SOHO
+          CERVEJAS, BEBIDAS, DOSES, DRINKS, LICORES, GINS E WHISKYS • CLUBE SOHO
         </p>
       </header>
 
       <div className="w-full max-w-7xl mx-auto px-4 lg:px-8 pb-16 flex flex-col items-center">
-         <PromoBannerRenderer page="cardapio" position="top" />
-            
-         {loading ? (
+        <PromoBannerRenderer page="cardapio" position="top" />
+
+        {loading ? (
           <div className="w-full text-center py-24 text-[#EC222C] font-oswald uppercase tracking-widest text-lg animate-pulse flex items-center justify-center gap-3">
-             <div className="w-5 h-5 border-2 border-[#EC222C] border-t-transparent rounded-full animate-spin"></div>
-             Carregando cardápio...
+            <div className="w-5 h-5 border-2 border-[#EC222C] border-t-transparent rounded-full animate-spin"></div>
+            Carregando cardápio...
           </div>
         ) : (
           <div className="columns-1 md:columns-2 gap-8 md:gap-12 w-full max-w-7xl mt-4 md:mt-8">
             {menuCategories.map((cat, idx) => {
-              const IconComponent = ICONS_MAP[cat.icon] || Martini;
+              const IconComponent = getPDVCategoryIcon(cat.title) || Martini;
               return (
                 <div key={idx} className="w-full break-inside-avoid mb-8 md:mb-10">
                   <div className="flex justify-start items-center gap-3 mb-4 border-b border-white/10 pb-3">
-                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#EC222C]/20 via-[#C81143]/20 to-[#49286E]/30 border border-[#C81143]/45 flex items-center justify-center shrink-0">
-                       <IconComponent size={24} weight="duotone" className="text-[#EC222C]" />
-                     </div>
-                     <h2 className="font-oswald md:font-alfa font-bold text-xl md:text-2xl text-white uppercase tracking-wider">{cat.title}</h2>
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#EC222C]/20 via-[#C81143]/20 to-[#49286E]/30 border border-[#C81143]/45 flex items-center justify-center shrink-0">
+                      <IconComponent size={24} weight="duotone" className="text-[#EC222C]" />
+                    </div>
+                    <h2 className="font-oswald md:font-alfa font-bold text-xl md:text-2xl text-white uppercase tracking-wider">{cat.title}</h2>
                   </div>
                   <div className="flex flex-col gap-2 bg-[#0c070b] border border-white/10 rounded-2xl overflow-hidden p-2">
                     {cat.items && cat.items.map((item: any, itemIdx: number) => (

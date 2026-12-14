@@ -43,6 +43,7 @@ import {
 import {
   getPDVCategoryIcon,
   getPDVCategoryShortLabel,
+  normalizePDVCategory,
   sortPDVCategories,
 } from "../../../utils/pdvCategories";
 import {
@@ -450,10 +451,11 @@ export function PDVConsumo({
         }
 
         await updateDoc(ref, docPayload);
-        if (isStoreCategory(showEditProductModal.category || showEditProductModal.categoria)) {
+        const normalizedEditCat = normalizePDVCategory(showEditProductModal.category || showEditProductModal.categoria);
+        if (isStoreCategory(normalizedEditCat)) {
           await setDoc(doc(db, "loja", showEditProductModal.id), {
             ...docPayload,
-            categoria: showEditProductModal.category || showEditProductModal.categoria,
+            categoria: normalizedEditCat,
             grupo: "/loja, PDV",
             hideFromPDV: false,
             updatedAt: Date.now(),
@@ -700,9 +702,9 @@ export function PDVConsumo({
         venda: priceNum,
         price: priceNum,
         preco: priceNum,
-        categoria: newProductCategory,
-        category: newProductCategory,
-        tributacao: newProductCategory,
+        categoria: normalizePDVCategory(newProductCategory),
+        category: normalizePDVCategory(newProductCategory),
+        tributacao: normalizePDVCategory(newProductCategory),
         ncm: catTrib?.ncm || "",
         cfop: catTrib?.cfop || "5405",
         aliquota: catTrib?.aliquota !== undefined ? Number(catTrib.aliquota) : 4,
@@ -713,13 +715,13 @@ export function PDVConsumo({
         cstCofins: catTrib?.cstCofins || "04",
         cstIpi: catTrib?.cstIpi || "99",
         tipo: catTrib?.tipo || "produto",
-        grupo: isStoreCategory(newProductCategory) ? "/loja, PDV" : "/cardápio, PDV",
+        grupo: isStoreCategory(normalizePDVCategory(newProductCategory)) ? "/loja, PDV" : "/cardápio, PDV",
         ativo: true,
         status: "ativo",
         showOnSite: true,
         hideFromSite: false,
         hideFromPDV: false,
-        exibirNoCardapio: !isStoreCategory(newProductCategory),
+        exibirNoCardapio: !isStoreCategory(normalizePDVCategory(newProductCategory)),
         criadoEm: new Date().toISOString(),
         atualizadoEm: new Date().toISOString()
       };
@@ -1750,7 +1752,8 @@ export function PDVConsumo({
           if (!data || data.deletedPlaceholder) return;
           const prodName = data.nome || data.name;
           if (!prodName) return;
-          const isStoreItem = isStoreCategory(data.categoria || data.category);
+          const normalizedCat = normalizePDVCategory(data.categoria || data.category || "Geral");
+          const isStoreItem = isStoreCategory(normalizedCat);
           const isInactive = data.ativo === false || data.status === 'inativo' || data.oculto === true || (!isStoreItem && data.hideFromPDV === true);
           const resolvedImg = isStoreItem
             ? resolveStoreProductImage({ id: docId, ...data })
@@ -1760,7 +1763,7 @@ export function PDVConsumo({
             id: docId,
             name: prodName,
             price: Number(data.venda || data.preco || data.price) || 0,
-            category: data.categoria || data.category || "Geral",
+            category: normalizedCat,
             origin: data.sourceCollection || sourceOrigin,
             description: data.descricao || data.description || "",
             embalagem: (data.embalagem || data.especificacao || "").replace(/Porção|Porcao/gi, "Unidade").replace(/^Caixinha$/i, "Caixinha 200ml"),
