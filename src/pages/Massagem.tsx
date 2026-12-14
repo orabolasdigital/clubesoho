@@ -484,8 +484,8 @@ export function Massagem() {
                   <span className="absolute top-3 left-3 font-oswald text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-black/80 border border-white/15 text-gray-200">
                     {m.durationOrDetail}
                   </span>
-                  <span className="absolute bottom-3 right-3 font-alfa text-xl px-3.5 py-1 rounded-full bg-gradient-to-r from-[#EC222C] to-[#C81143] text-white shadow-[0_0_16px_rgba(236,34,44,0.45)]">
-                    R$ {m.price}
+                  <span className="absolute bottom-3 right-3 font-alfa text-sm sm:text-base px-3.5 py-1 rounded-full bg-gradient-to-r from-[#EC222C] to-[#C81143] text-white shadow-[0_0_16px_rgba(236,34,44,0.45)]">
+                    A partir de R$ {Math.max(120, m.price)}
                   </span>
                 </div>
 
@@ -510,6 +510,9 @@ export function Massagem() {
                       <span>Atendimento privativo na sala de massagem</span>
                     </li>
                   </ul>
+                  <p className="mt-3 text-[11px] font-barlow italic text-gray-500">
+                    Valores a partir de R$ 120,00 • Consulte o massoterapeuta.
+                  </p>
                 </div>
               </div>
 
@@ -571,7 +574,7 @@ export function Massagem() {
                   >
                     {massages.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.name} — R$ {m.price},00
+                        {m.name} — A partir de R$ {Math.max(120, m.price)},00
                       </option>
                     ))}
                   </select>

@@ -20,14 +20,27 @@ export function Cardapio() {
         
         // Filter out those not meant to be in cardapio
         // Only keep items matching the allowed categories or having the group /cardápio
-        const allowedCats = ["Cervejas", "Refrigerantes", "Coquetéis", "Drinks", "Doses", "Sucos e Águas", "Águas", "Energéticos", "Serviços", "Massagens", "Massagem"];
+        const allowedCats = [
+          'Drinks Clássicos',
+          'Drinks Sofisticados',
+          'Drinks Autorais',
+          'Aperitivos',
+          'Bebidas',
+          'Cervejas & Outros',
+          'Doses',
+          'Gins',
+          'Licores',
+          'Whiskys',
+          'Snacks',
+          'Massagens',
+          'Massagem',
+        ];
         
         let menuProds = allProds.filter(p => {
            if (p.hideFromSite || p.ativo === false || p.oculto === true || p.status === 'inativo' || p.showOnSite === false) return false;
            
            if (allowedCats.includes(p.categoria)) return true;
-           // Fallback for group
-           if (p.grupo?.includes('/cardápio') && !p.grupo?.includes('/combos') && !p.grupo?.includes('/toys') && p.categoria !== 'Toys' && p.categoria !== 'Loja' && p.categoria !== 'Autorais' && p.categoria !== 'Combos') return true;
+           if (p.grupo?.includes('/cardápio') && !p.grupo?.includes('/combos') && !p.grupo?.includes('/toys') && p.categoria !== 'Toys' && p.categoria !== 'Loja' && p.categoria !== 'Combos') return true;
            return false;
         });
 
@@ -47,10 +60,17 @@ export function Cardapio() {
            const cName = p.categoria || 'Outros';
            if (!grouped[cName]) grouped[cName] = [];
            const isMassage = cName.toLowerCase().includes('massag');
+           const priceVal = isMassage ? Math.max(120, Number(p.venda || 120)) : Number(p.venda || 0);
+           const baseDesc = String(p.descricao || '').trim();
+           const finalDesc = isMassage && !baseDesc.toLowerCase().includes('massoterapeuta')
+             ? (baseDesc ? `${baseDesc} • Consulte o massoterapeuta.` : 'Consulte o massoterapeuta.')
+             : baseDesc;
            grouped[cName].push({
                name: p.nome,
-               price: `R$ ${Number(p.venda || 0).toFixed(2).replace('.', ',')}`,
-               desc: p.descricao,
+               price: isMassage
+                 ? `A partir de R$ ${priceVal.toFixed(2).replace('.', ',')}`
+                 : `R$ ${priceVal.toFixed(2).replace('.', ',')}`,
+               desc: finalDesc,
                image: p.imagem || p.image || (isMassage ? findMassageImage(p.nome) : '')
            });
         });
@@ -59,8 +79,8 @@ export function Cardapio() {
         if (!grouped['Massagens'] && !grouped['Massagem']) {
           grouped['Massagens'] = OFFICIAL_MASSAGES.map((m) => ({
             name: m.name,
-            price: `R$ ${m.price.toFixed(2).replace('.', ',')}`,
-            desc: m.description,
+            price: `A partir de R$ ${Math.max(120, m.price).toFixed(2).replace('.', ',')}`,
+            desc: `${m.description} • Consulte o massoterapeuta.`,
             image: m.image,
           }));
         }
@@ -75,17 +95,19 @@ export function Cardapio() {
         if (formattedCategories.length > 0) {
             // Sort by predefined order
             const orderMap: Record<string, number> = {
-               "Cervejas": 1,
-               "Refrigerantes": 2,
-               "Coquetéis": 3,
-               "Drinks": 4,
-               "Doses": 5,
-               "Sucos e Águas": 6,
-               "Águas": 6,
-               "Energéticos": 7,
-               "Serviços": 8,
-               "Massagens": 9,
-               "Massagem": 9
+               'Drinks Clássicos': 1,
+               'Drinks Sofisticados': 2,
+               'Drinks Autorais': 3,
+               'Aperitivos': 4,
+               'Bebidas': 5,
+               'Cervejas & Outros': 6,
+               'Doses': 7,
+               'Gins': 8,
+               'Licores': 9,
+               'Whiskys': 10,
+               'Snacks': 11,
+               'Massagens': 12,
+               'Massagem': 12,
             };
             formattedCategories.sort((a, b) => (orderMap[a.title] || 99) - (orderMap[b.title] || 99));
             setMenuCategories(formattedCategories);
@@ -106,13 +128,12 @@ export function Cardapio() {
   const getIconForCat = (catStr: string) => {
      const c = catStr.toLowerCase();
      if (c.includes('cerveja')) return 'BeerBottle';
-     if (c.includes('vinho')) return 'Wine';
-     if (c.includes('água') || c.includes('agua') || c.includes('suco')) return 'Drop';
+     if (c.includes('autorais') || c.includes('licor') || c.includes('vinho')) return 'Wine';
+     if (c.includes('drink') || c.includes('coquet')) return 'Martini';
+     if (c.includes('aperitiv') || c.includes('snack')) return 'Fire';
+     if (c.includes('bebida') || c.includes('água') || c.includes('agua') || c.includes('suco') || c.includes('refri')) return 'Drop';
      if (c.includes('energético') || c.includes('energetico')) return 'Lightning';
-     if (c.includes('refri')) return 'Drop';
-     if (c.includes('dose') || c.includes('shot')) return 'Brandy';
-     if (c.includes('coquet')) return 'Martini';
-     if (c.includes('drinq') || c.includes('drink')) return 'Wine';
+     if (c.includes('dose') || c.includes('gin') || c.includes('whisky') || c.includes('shot')) return 'Brandy';
      if (c.includes('massag')) return 'Sparkle';
      if (c.includes('servi')) return 'Bell';
      return 'Bell';

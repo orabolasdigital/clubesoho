@@ -792,6 +792,7 @@ export function EventDetails() {
 
         {/* Interativos Convidados & Horário Oficial dos Interativos */}
         {(() => {
+          if (linkedInterativos.length === 0) return null;
           const refDateStr = passedDate || event.specificDate || event.date || '';
           const refDow = refDateStr
             ? new Date(`${refDateStr}T12:00:00`).getDay()
@@ -976,7 +977,10 @@ export function EventDetails() {
             
             <div className="flex flex-col gap-2 w-full md:w-3/5">
               <span className="font-barlow text-gray-400 italic text-sm text-center md:text-left">{eventConfig?.ticketBlockText || 'Tipo de ingresso'}</span>
-              <h2 className="font-oswald text-2xl md:text-4xl text-[#d10a0a] font-bold uppercase tracking-wide text-center md:text-left">{eventConfig?.ticketBlockTitle || 'Entrada Antecipada'}</h2>
+              <h2 className="font-oswald text-2xl md:text-4xl text-[#d10a0a] font-bold uppercase tracking-wide text-center md:text-left inline-flex items-center justify-center md:justify-start gap-2 flex-wrap">
+                <span>{eventConfig?.ticketBlockTitle || 'Entrada Antecipada'}</span>
+                <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#EC222C] via-[#C81143] to-[#F69315] text-white font-oswald text-[10px] font-bold uppercase tracking-wider leading-none">Em breve</span>
+              </h2>
               <ul className="text-gray-300 font-barlow text-sm md:text-base mt-2 md:mt-3 flex flex-col gap-1.5 md:gap-2 italic w-full text-center md:text-left">
                 {eventConfig?.ticketRulesList?.split(/\\n|\n/).map((i: string) => i.trim()).filter(Boolean).map((rule: string, rIdx: number) => (
                   <li key={rIdx}>• {rule}</li>
@@ -999,8 +1003,9 @@ export function EventDetails() {
                  </div>
                )}
                <div className="flex flex-col items-center md:items-end w-full mb-4 md:mb-3">
-                  <span className="font-oswald text-xs uppercase tracking-widest text-gray-400">
-                    Antecipado
+                  <span className="inline-flex items-center gap-1.5 font-oswald text-xs uppercase tracking-widest text-gray-400">
+                    <span>Antecipado</span>
+                    <span className="px-1.5 py-[2px] rounded-full bg-gradient-to-r from-[#EC222C] via-[#C81143] to-[#F69315] text-white text-[9px] font-bold uppercase tracking-wider leading-none">Em breve</span>
                   </span>
                   <div className="flex items-baseline justify-center md:justify-end gap-2 flex-wrap">
                     <span className="font-oswald text-2xl md:text-4xl text-[#d10a0a] font-bold">R$ {Number(event.priceAdvance || 0).toFixed(2).replace('.', ',')}</span>

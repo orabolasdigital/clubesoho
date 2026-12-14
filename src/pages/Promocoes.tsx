@@ -73,9 +73,9 @@ export function Promocoes() {
           if (data.nome) dbDocsMap.set(String(data.nome).toUpperCase(), data);
         });
 
-        // Ordem oficial obrigatória (6 boxes em 2 linhas x 3 colunas):
-        // Linha 1: 1. Primeira Hora (DESTAQUE), 2. Residência de DJs, 3. Seja um Interativo
-        // Linha 2: 4. VIP Aniversário, 5. Junte e Ganhe, 6. Top Membros
+        const COMING_SOON_IDS = new Set(['promo_primeira_hora', 'promo_junte_ganhe', 'promo_top_membro']);
+
+        // Promoções ativas primeiro; Hora Relax, Junte e Ganhe e Top Membros por último (inativas / Em breve)
         const officialList = getOfficialPromotions(wppNum)
           .map((item) => {
             const dbMatch = dbDocsMap.get(item.id) || dbDocsMap.get(item.nomePDV.toUpperCase());
@@ -86,7 +86,13 @@ export function Promocoes() {
               valor: dbMatch.valor !== undefined ? Number(dbMatch.valor) : item.valor,
             };
           })
-          .filter((item) => item.status !== 'Inativa');
+          .filter((item) => item.status !== 'Inativa' || COMING_SOON_IDS.has(item.id))
+          .sort((a, b) => {
+            const aSoon = COMING_SOON_IDS.has(a.id) ? 1 : 0;
+            const bSoon = COMING_SOON_IDS.has(b.id) ? 1 : 0;
+            if (aSoon !== bSoon) return aSoon - bSoon;
+            return (a.order || 0) - (b.order || 0);
+          });
 
         setPromos(officialList);
         setLoading(false);
@@ -148,45 +154,46 @@ export function Promocoes() {
             {/* 6 BOXES: 3 EM UMA LINHA E 3 EMBAIXO, COM PRIMEIRA HORA EM DESTAQUE */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 w-full">
               {promos.map((p, idx) => {
-                const isMain = Boolean(p.destaque || p.id === 'promo_primeira_hora');
-                const accentColor = p.color || '#EC222C';
+                const isComingSoon =
+                  p.id === 'promo_primeira_hora' ||
+                  p.id === 'promo_junte_ganhe' ||
+                  p.id === 'promo_top_membro';
+                const isMain = !isComingSoon && Boolean(p.destaque);
+                const accentColor = isComingSoon ? '#9ca3af' : (p.color || '#EC222C');
 
                 return (
                   <div
                     key={p.id || idx}
-                    className={`relative overflow-hidden p-6 md:p-8 flex flex-col justify-between transition-all duration-300 group hover:-translate-y-1 rounded-2xl ${
-                      isMain
-                        ? 'border-2 border-[#EC222C] bg-gradient-to-br from-[#230710] via-[#13060d] to-[#0b0612] shadow-[0_0_38px_rgba(236,34,44,0.32)] ring-1 ring-[#C81143]/60'
-                        : 'neon-box'
+                    className={`relative overflow-hidden p-6 md:p-8 flex flex-col justify-between transition-all duration-300 rounded-2xl ${
+                      isComingSoon
+                        ? 'bg-[#0b0b0e] border border-white/15 grayscale opacity-75'
+                        : isMain
+                        ? 'group hover:-translate-y-1 border-2 border-[#EC222C] bg-gradient-to-br from-[#230710] via-[#13060d] to-[#0b0612] shadow-[0_0_38px_rgba(236,34,44,0.32)] ring-1 ring-[#C81143]/60'
+                        : 'group hover:-translate-y-1 neon-box'
                     }`}
                   >
-                    {isMain && (
-                      <>
-                        <div className="absolute -right-14 -top-14 w-48 h-48 rounded-full bg-[#EC222C]/22 blur-3xl pointer-events-none" />
-                        <div className="absolute -left-14 -bottom-14 w-48 h-48 rounded-full bg-[#49286E]/35 blur-3xl pointer-events-none" />
-                      </>
+                    {isComingSoon && (
+                      <div className="relative z-20 mb-4 flex items-center justify-between">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full bg-white text-black font-oswald text-[10px] font-bold uppercase tracking-widest">
+                          Em breve
+                        </span>
+                        <span className="font-oswald text-[10px] uppercase tracking-widest text-gray-400">
+                          Temporariamente inativa
+                        </span>
+                      </div>
                     )}
 
                     <div className="relative z-10">
-                      {isMain && (
-                        <div className="mb-4">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#EC222C] to-[#C81143] text-white font-oswald text-[10px] font-bold uppercase tracking-widest shadow-[0_0_16px_rgba(236,34,44,0.45)]">
-                            <Lightning size={13} weight="fill" />
-                            PROMOÇÃO PRINCIPAL
-                          </span>
-                        </div>
-                      )}
-
                       <div className="flex justify-between items-center mb-5 gap-2">
                         <div className="flex items-center shrink-0">
-                          {renderBlockIcon(p.icon || 'tag', accentColor, isMain ? 36 : 32)}
+                          {renderBlockIcon(p.icon || 'tag', accentColor, 32)}
                         </div>
                         {p.tag && (
                           <span
                             className="font-oswald text-[10px] md:text-xs px-3 py-1 tracking-wider uppercase rounded-[8px] ml-auto font-bold text-right"
                             style={{
                               backgroundColor: `${accentColor}1c`,
-                              color: isMain ? '#ff9eb5' : accentColor,
+                              color: accentColor,
                               border: `1px solid ${accentColor}55`,
                             }}
                           >
@@ -195,21 +202,15 @@ export function Promocoes() {
                         )}
                       </div>
 
-                      <h2
-                        className={`font-alfa text-xl md:text-2xl mb-3 uppercase tracking-wide ${
-                          isMain
-                            ? 'bg-gradient-to-r from-[#F69315] via-[#EC222C] to-[#ff6b98] bg-clip-text text-transparent'
-                            : 'text-white'
-                        }`}
-                      >
+                      <h2 className="font-alfa text-xl md:text-2xl mb-3 uppercase tracking-wide text-white">
                         {p.nome}
                       </h2>
 
-                      {isMain && (
-                        <div className="mb-4 p-3 rounded-xl bg-black/55 border border-[#EC222C]/40 flex items-center justify-between gap-3">
-                          <div className="font-oswald text-xs uppercase tracking-wider text-gray-200 leading-tight">
+                      {p.id === 'promo_primeira_hora' && (
+                        <div className="mb-4 p-3 rounded-xl bg-black/55 border border-white/15 flex items-center justify-between gap-3">
+                          <div className="font-oswald text-xs uppercase tracking-wider text-gray-300 leading-tight">
                             <span className="block text-white font-bold">SEGUNDA A QUINTA</span>
-                            <span className="text-[#f3bfd0]">CHEGANDO DAS 15H ÀS 17H</span>
+                            <span className="text-gray-400">CHEGANDO DAS 15H ÀS 17H</span>
                           </div>
                           <span className="font-alfa text-2xl text-white shrink-0">R$ 35</span>
                         </div>
@@ -229,15 +230,19 @@ export function Promocoes() {
 
                     {p.buttonText && p.buttonLink && (
                       <div className="relative z-10 mt-auto pt-4 border-t border-white/10">
-                        <Button
-                          href={p.buttonLink}
-                          variant={isMain ? 'primary' : 'outline'}
-                          className={`w-full tracking-wider uppercase text-xs font-oswald font-bold py-3 ${
-                            isMain ? 'rounded-full shadow-[0_0_20px_rgba(236,34,44,0.4)]' : ''
-                          }`}
-                        >
-                          {p.buttonText}
-                        </Button>
+                        {isComingSoon ? (
+                          <div className="w-full text-center tracking-wider uppercase text-xs font-oswald font-bold py-3 rounded-[10px] border border-white/15 bg-white/5 text-gray-400 cursor-not-allowed select-none">
+                            EM BREVE
+                          </div>
+                        ) : (
+                          <Button
+                            href={p.buttonLink}
+                            variant="outline"
+                            className="w-full tracking-wider uppercase text-xs font-oswald font-bold py-3"
+                          >
+                            {p.buttonText}
+                          </Button>
+                        )}
                       </div>
                     )}
                   </div>

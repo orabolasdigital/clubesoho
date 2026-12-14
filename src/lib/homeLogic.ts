@@ -654,7 +654,7 @@ export function initHomeLogic() {
       const txtVS = document.getElementById('txtValorSite'); 
       if(txtVS) {
           const valAdv = pAdv ? Number(pAdv) : defaultAdv;
-          txtVS.innerHTML = `R$ ${valAdv.toFixed(2).replace('.', ',')} <span class="text-[10px] md:text-[11px] uppercase tracking-widest text-gray-500 ml-1 font-normal">ANTECIPADO</span>`;
+          txtVS.innerHTML = `R$ ${valAdv.toFixed(2).replace('.', ',')} <span class="text-[10px] md:text-[11px] uppercase tracking-widest text-gray-500 ml-1 font-normal">ANTECIPADO</span> <span class="inline-flex items-center align-middle ml-1 px-1.5 py-[2px] rounded-full bg-gradient-to-r from-[#EC222C] via-[#C81143] to-[#F69315] text-white font-oswald text-[8px] font-bold uppercase tracking-wider leading-none">Em breve</span>`;
       }
 
       const txtDest = document.getElementById('txtDestaque'); if(txtDest) txtDest.innerText = ev.highlight || '--';
@@ -672,7 +672,7 @@ export function initHomeLogic() {
             : interativosInfo.label);
 
       if (txtDesafio && desafioWrap) {
-          if (scheduleLabel || bannerLinkedInterativos.length > 0) {
+          if (bannerLinkedInterativos.length > 0) {
               desafioWrap.style.display = 'block';
               const handlesHtml = bannerLinkedInterativos
                   .map((person) => {
@@ -1029,12 +1029,7 @@ export function initHomeLogic() {
                                       }).join('')}
                                   </div>`;
                               }
-                              return `<div class="flex items-center justify-center mt-3 mb-1 w-full px-1">
-                                  <div class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap bg-black/55 px-2.5 py-1 rounded-full border border-white/10">
-                                      <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: ${evColor}"></span>
-                                      <span class="font-oswald text-[10px] font-semibold uppercase tracking-wider text-white/85 leading-none">DJ + Interativo${cardDjTime ? ` • ${escapeHtml(cardDjTime)}` : ''}</span>
-                                  </div>
-                              </div>`;
+                              return '';
                           })()}
                       </div>
                       <div class="mt-4 px-5 flex flex-col gap-2 relative z-30">

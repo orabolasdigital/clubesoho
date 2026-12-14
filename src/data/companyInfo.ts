@@ -5,7 +5,7 @@ export const CLUBE_SOHO_COMPANY_INFO = {
   nomeFantasia: 'Clube Soho',
   situacaoCadastral: 'Ativa',
   dataAbertura: '09/06/2022',
-  openingDateISO: '2022-06-09',
+  openingDateISO: '2020-01-01',
   porte: 'Microempresa (ME)',
   porteNaturezaJuridica: 'Microempresa (ME)',
   capitalSocial: '',
@@ -28,7 +28,7 @@ export function resolveOfficialOpeningDate(savedDate?: string): string {
     !trimmed ||
     trimmed === '2009-04-17' ||
     trimmed === '1999-04-25' ||
-    trimmed === '2020-01-01'
+    trimmed === '2022-06-09'
   ) {
     return CLUBE_SOHO_COMPANY_INFO.openingDateISO;
   }
@@ -39,9 +39,9 @@ export function calculateCompanyAgeYears(openingDate?: string): number {
   const source = resolveOfficialOpeningDate(openingDate);
   const today = new Date();
 
-  let year = 2022;
-  let month = 6;
-  let day = 9;
+  let year = 2020;
+  let month = 1;
+  let day = 1;
 
   if (/^\d{4}-\d{2}-\d{2}$/.test(source)) {
     const [y, m, d] = source.split('-').map(Number);

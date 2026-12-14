@@ -1118,7 +1118,9 @@ export function Home() {
                             }}
                             className="btn-ingresso-destaque w-full text-center py-4 font-oswald text-[14px] md:text-[16px] font-bold uppercase tracking-widest rounded-[10px] flex items-center justify-center gap-2"
                         >
-                            COMPRAR INGRESSO ANTECIPADO &rarr;
+                            <span>COMPRAR INGRESSO ANTECIPADO</span>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-gradient-to-r from-[#EC222C] via-[#C81143] to-[#F69315] text-white font-oswald text-[9px] font-bold uppercase tracking-wider leading-none border border-white/25">Em breve</span>
+                            <span>&rarr;</span>
                         </a>
                     </div>
 
@@ -1256,7 +1258,10 @@ export function Home() {
                                             <span className="font-alfa text-sm xl:text-base text-white whitespace-nowrap">{op.priceDoor}</span>
                                         </div>
                                         <div className="flex justify-between items-center gap-1.5 text-[11px] xl:text-xs font-oswald uppercase text-gray-400">
-                                            <span className="tracking-wider whitespace-nowrap">ANTECIPADO</span>
+                                            <span className="inline-flex items-center gap-1 tracking-wider whitespace-nowrap">
+                                                <span>ANTECIPADO</span>
+                                                <span className="px-1.5 py-[1px] rounded-full bg-gradient-to-r from-[#EC222C] via-[#C81143] to-[#F69315] text-white text-[8px] font-bold uppercase tracking-wider leading-tight">Em breve</span>
+                                            </span>
                                             <span className="font-alfa text-sm xl:text-base text-gray-300 whitespace-nowrap">{op.priceAdv}</span>
                                         </div>
                                     </div>

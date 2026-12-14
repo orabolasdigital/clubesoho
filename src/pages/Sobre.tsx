@@ -223,7 +223,7 @@ function AnimatedYearsBadge({ openingDate }: { openingDate: string }) {
     return () => cancelAnimationFrame(rafId);
   }, [targetYears]);
 
-  const startYear = /^\d{4}/.test(openingDate) ? openingDate.slice(0, 4) : '2022';
+  const startYear = /^\d{4}/.test(openingDate) ? openingDate.slice(0, 4) : '2020';
 
   return (
     <span className="mt-3 inline-flex items-center gap-2.5 px-5 py-1.5 rounded-full bg-[#0c070b] border border-[#C81143]/55 shadow-[0_0_24px_rgba(236,34,44,0.22)]">
