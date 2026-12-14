@@ -1,6 +1,5 @@
 import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
-import { BRAND_LOGOS } from './assets';
 
 export interface StoreExampleProduct {
   id: string;
@@ -29,7 +28,8 @@ export interface StoreExampleProduct {
   isExampleSeed?: boolean;
 }
 
-const DEFAULT_STORE_IMAGE = BRAND_LOGOS.squareColor;
+const DEFAULT_STORE_IMAGE =
+  'https://static.wixstatic.com/media/02c8e0_827767fb2fad49289a2f2533ed345909~mv2.png';
 
 function makeStoreProduct(
   idx: number,
