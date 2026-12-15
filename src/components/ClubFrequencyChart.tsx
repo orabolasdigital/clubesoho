@@ -198,15 +198,16 @@ export function ClubFrequencyChart() {
 
     const dayPeak = OFFICIAL_DAY_ESTIMATED_AUDIENCE[diaIndex] || 100;
     const djWin = getInterativosWindowForDay(diaIndex);
-    const djStart = djWin.startHour ? parseInt(djWin.startHour.split(':')[0], 10) : (diaIndex === 5 || diaIndex === 6 ? 21 : diaIndex === 3 || diaIndex === 4 ? 20 : 19);
-    const djEnd = djWin.endHour ? parseInt(djWin.endHour.split(':')[0], 10) : djStart + 2;
+    const hasInterativosToday = djWin.isOpen && (diaIndex === 4 || diaIndex === 5 || diaIndex === 6 || diaIndex === 0);
+    const djStart = hasInterativosToday && djWin.startHour ? parseInt(djWin.startHour.split(':')[0], 10) : -1;
+    const djEnd = hasInterativosToday && djWin.endHour ? parseInt(djWin.endHour.split(':')[0], 10) : -1;
 
     return source.map((item: any) => {
       const timeStr = String(item.time || item.start_time || '');
       const parsedHour = typeof item.val === 'number' ? item.val : parseInt(timeStr.replace(/\D/g, ''), 10) || 15;
       const sortHour = parsedHour < 6 ? parsedHour + 24 : parsedHour;
       const isRelaxPhase = sortHour >= 15 && sortHour < 18;
-      const isInterativos = sortHour >= djStart && sortHour < djEnd;
+      const isInterativos = hasInterativosToday && sortHour >= djStart && sortHour < djEnd;
 
       let lot = 0;
       if (item.lotacao !== undefined && item.lotacao !== null) {

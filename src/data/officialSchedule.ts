@@ -253,6 +253,16 @@ export function getInterativosWindowForDay(dayOfWeek: number): {
   count: number;
   summary: string;
 } {
+  if (dayOfWeek === 4) {
+    return {
+      isOpen: true,
+      label: 'DJ + Interativo (20h às 22h)',
+      startHour: '20:00',
+      endHour: '22:00',
+      count: 2,
+      summary: 'Com DJ + Interativo',
+    };
+  }
   if (dayOfWeek === 5) {
     return {
       isOpen: true,
@@ -283,26 +293,7 @@ export function getInterativosWindowForDay(dayOfWeek: number): {
       summary: 'Com DJ + Interativo',
     };
   }
-  if (dayOfWeek === 1 || dayOfWeek === 2) {
-    return {
-      isOpen: false,
-      label: '19h às 21h',
-      startHour: '19:00',
-      endHour: '21:00',
-      count: 0,
-      summary: '',
-    };
-  }
-  if (dayOfWeek === 3 || dayOfWeek === 4) {
-    return {
-      isOpen: false,
-      label: '20h às 22h',
-      startHour: '20:00',
-      endHour: '22:00',
-      count: 0,
-      summary: '',
-    };
-  }
+  // Segunda (1), Terça (2) e Quarta (3): sem Interativo e sem DJ
   return {
     isOpen: false,
     label: '',
@@ -544,8 +535,8 @@ const RADAR_SEGUNDA: OfficialRadarSlot[] = [
   { time: '16h', start_time: '16:00', end_time: '17:00', val: 16, lotacao: 14, pct: 26, vibe: 'Clima tranquilo' },
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 18, pct: 34, vibe: 'Relax na sauna' },
   { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 36, pct: 68, vibe: 'Começa a esquentar' },
-  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 50, pct: 100, vibe: 'Pegando fogo', isInterativos: true },
-  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 44, pct: 88, vibe: 'Agora é a hora', isInterativos: true },
+  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 50, pct: 100, vibe: 'Pegando fogo' },
+  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 44, pct: 88, vibe: 'Agora é a hora' },
   { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 24, pct: 52, vibe: 'Reta final' },
 ];
 
@@ -554,8 +545,8 @@ const RADAR_TERCA: OfficialRadarSlot[] = [
   { time: '16h', start_time: '16:00', end_time: '17:00', val: 16, lotacao: 16, pct: 26, vibe: 'Clima tranquilo' },
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 22, pct: 34, vibe: 'Relax na sauna' },
   { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 44, pct: 72, vibe: 'Começa a esquentar' },
-  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 60, pct: 100, vibe: 'Pegando fogo', isInterativos: true },
-  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 52, pct: 86, vibe: 'Agora é a hora', isInterativos: true },
+  { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 60, pct: 100, vibe: 'Pegando fogo' },
+  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 52, pct: 86, vibe: 'Agora é a hora' },
   { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 28, pct: 50, vibe: 'Reta final' },
 ];
 
@@ -565,8 +556,8 @@ const RADAR_QUARTA: OfficialRadarSlot[] = [
   { time: '17h', start_time: '17:00', end_time: '18:00', val: 17, lotacao: 26, pct: 34, vibe: 'Relax na sauna' },
   { time: '18h', start_time: '18:00', end_time: '19:00', val: 18, lotacao: 54, pct: 68, vibe: 'Começa a esquentar' },
   { time: '19h', start_time: '19:00', end_time: '20:00', val: 19, lotacao: 68, pct: 84, vibe: 'Está quente' },
-  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 80, pct: 100, vibe: 'Pegando fogo', isInterativos: true },
-  { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 74, pct: 92, vibe: 'Agora é a hora', isInterativos: true },
+  { time: '20h', start_time: '20:00', end_time: '21:00', val: 20, lotacao: 80, pct: 100, vibe: 'Pegando fogo' },
+  { time: '21h', start_time: '21:00', end_time: '22:00', val: 21, lotacao: 74, pct: 92, vibe: 'Agora é a hora' },
   { time: '22h', start_time: '22:00', end_time: '23:00', val: 22, lotacao: 44, pct: 56, vibe: 'Reta final' },
 ];
 

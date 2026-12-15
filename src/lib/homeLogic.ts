@@ -240,8 +240,9 @@ export function initHomeLogic() {
           : (OFFICIAL_RADAR_SCHEDULE[day] || OFFICIAL_RADAR_SCHEDULE[6]);
 
       const interativosWin = getInterativosWindowForDay(day);
-      const djStartVal = interativosWin.startHour ? parseTimeString(interativosWin.startHour) : (day === 5 || day === 6 ? 21 : day === 3 || day === 4 ? 20 : 19);
-      const djEndVal = interativosWin.endHour ? parseTimeString(interativosWin.endHour) : djStartVal + 2;
+      const hasInterativosToday = interativosWin.isOpen && (day === 4 || day === 5 || day === 6 || day === 0);
+      const djStartVal = hasInterativosToday && interativosWin.startHour ? parseTimeString(interativosWin.startHour) : -1;
+      const djEndVal = hasInterativosToday && interativosWin.endHour ? parseTimeString(interativosWin.endHour) : -1;
 
       const customRadarParams = customRadarParamsRaw.map((p: any) => {
         let val = p.val;
@@ -250,8 +251,8 @@ export function initHomeLogic() {
           val = parseTimeString(p.start_time);
         }
         const sortVal = val < 6 ? val + 24 : val;
-        // Sempre aplica a janela oficial exata de 2h de DJ / Interativo (Seg/Ter/Dom: 19h-21h | Qua/Qui: 20h-22h | Sex/Sáb: 21h-23h)
-        const isDjWindow = sortVal >= djStartVal && sortVal < djEndVal;
+        // Janela oficial de DJ / Interativo somente às quintas, sextas, sábados e domingos (seg, ter e qua sem tag)
+        const isDjWindow = hasInterativosToday && sortVal >= djStartVal && sortVal < djEndVal;
         // Zona Sauna & Relax: das 15h até 18h (barras 15h, 16h, 17h) com altura controlada e visual calmo
         const isRelaxPhase = sortVal >= 15 && sortVal < 18;
         const isHotPhase = sortVal >= 18 && !isDjWindow;
@@ -393,10 +394,10 @@ export function initHomeLogic() {
 
       if (!existingContainer || w._lastRadarRenderSignature !== renderSignature) {
         w._lastRadarRenderSignature = renderSignature;
-        const djWindowShort = `${formatHourLabel(djStartVal)}–${formatHourLabel(djEndVal)}`;
+        const djWindowShort = hasInterativosToday ? `${formatHourLabel(djStartVal)}–${formatHourLabel(djEndVal)}` : '';
         const djTitleShort = day === 5 ? 'BINGO + DJ' : 'DJ + INTERATIVO';
-        const highlightLegendText = `★ ${djTitleShort} • ${djWindowShort}`;
-        const pillBadgeLabel = `★ ${djTitleShort} • ${djWindowShort}`;
+        const highlightLegendText = hasInterativosToday ? `★ ${djTitleShort} • ${djWindowShort}` : '';
+        const pillBadgeLabel = hasInterativosToday ? `★ ${djTitleShort} • ${djWindowShort}` : '';
 
         main.innerHTML = `
           <div class="radar-chart-area w-full" id="chart-bars-radar">
@@ -417,10 +418,11 @@ export function initHomeLogic() {
               <span class="radar-legend-swatch-hot"></span>
               <span>18H+ • ESQUENTA</span>
             </span>
+            ${hasInterativosToday ? `
             <span class="radar-legend-item" style="color: #ffd166; font-weight: 700;">
               <span class="radar-legend-swatch-interativos"></span>
               <span>${escapeHtml(highlightLegendText)}</span>
-            </span>
+            </span>` : ''}
           </div>
         `;
 
