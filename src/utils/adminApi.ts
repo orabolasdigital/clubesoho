@@ -5,6 +5,11 @@
 
 import { db } from "../lib/firebase";
 import { collection, doc, setDoc, deleteDoc, getDoc, getDocs } from "firebase/firestore";
+import {
+  TRIAL_READONLY_ERROR_CODE,
+  isTrialReadOnlyUser,
+  triggerTrialContractModal,
+} from "./trialRestriction";
 
 export interface AdminApiResponse {
   success: boolean;
@@ -138,6 +143,11 @@ export async function adminSave(
 ): Promise<AdminApiResponse> {
   const { adminUsername, adminPassword } = getStoredAdminCreds();
 
+  if (isTrialReadOnlyUser(adminUsername)) {
+    triggerTrialContractModal("salvar");
+    return { success: false, error: TRIAL_READONLY_ERROR_CODE };
+  }
+
   try {
     const res = await fetch("/api/admin/save", {
       method: "POST",
@@ -155,14 +165,20 @@ export async function adminSave(
 
     if (!res.ok) {
       let errMsg = "Falha no servidor administrativo";
+      let errCode = "";
       try {
         const errJson = await res.json();
         errMsg = errJson.error || errMsg;
+        errCode = errJson.code || "";
       } catch (e) {
         try {
           const text = await res.text();
           errMsg = text.substring(0, 150) || errMsg;
         } catch (e2) {}
+      }
+      if (res.status === 403 && errCode === TRIAL_READONLY_ERROR_CODE) {
+        triggerTrialContractModal("salvar");
+        return { success: false, error: TRIAL_READONLY_ERROR_CODE };
       }
       console.warn(`[adminSave] Backend retornou erro (${errMsg}). Executando fallback direto...`);
       return await fallbackDirectSave(collectionName, docId, payload);
@@ -185,6 +201,11 @@ export async function adminDelete(
 ): Promise<AdminApiResponse> {
   const { adminUsername, adminPassword } = getStoredAdminCreds();
 
+  if (isTrialReadOnlyUser(adminUsername)) {
+    triggerTrialContractModal("excluir");
+    return { success: false, error: TRIAL_READONLY_ERROR_CODE };
+  }
+
   try {
     const res = await fetch("/api/admin/delete", {
       method: "POST",
@@ -201,14 +222,20 @@ export async function adminDelete(
 
     if (!res.ok) {
       let errMsg = "Erro ao excluir";
+      let errCode = "";
       try {
         const errJson = await res.json();
         errMsg = errJson.error || errMsg;
+        errCode = errJson.code || "";
       } catch (e) {
         try {
           const text = await res.text();
           errMsg = text.substring(0, 150) || errMsg;
         } catch (e2) {}
+      }
+      if (res.status === 403 && errCode === TRIAL_READONLY_ERROR_CODE) {
+        triggerTrialContractModal("excluir");
+        return { success: false, error: TRIAL_READONLY_ERROR_CODE };
       }
       console.warn(`[adminDelete] Backend retornou erro (${errMsg}). Executando fallback direto...`);
       return await fallbackDirectDelete(collectionName, docId);
@@ -231,6 +258,11 @@ export async function adminDuplicate(
 ): Promise<AdminApiResponse> {
   const { adminUsername, adminPassword } = getStoredAdminCreds();
 
+  if (isTrialReadOnlyUser(adminUsername)) {
+    triggerTrialContractModal("duplicar");
+    return { success: false, error: TRIAL_READONLY_ERROR_CODE };
+  }
+
   try {
     const res = await fetch("/api/admin/duplicate", {
       method: "POST",
@@ -247,14 +279,20 @@ export async function adminDuplicate(
 
     if (!res.ok) {
       let errMsg = "Erro ao duplicar documento";
+      let errCode = "";
       try {
         const errJson = await res.json();
         errMsg = errJson.error || errMsg;
+        errCode = errJson.code || "";
       } catch (e) {
         try {
           const text = await res.text();
           errMsg = text.substring(0, 150) || errMsg;
         } catch (e2) {}
+      }
+      if (res.status === 403 && errCode === TRIAL_READONLY_ERROR_CODE) {
+        triggerTrialContractModal("duplicar");
+        return { success: false, error: TRIAL_READONLY_ERROR_CODE };
       }
       console.warn(`[adminDuplicate] Backend retornou erro (${errMsg}). Executando fallback direto...`);
       return await fallbackDirectDuplicate(collectionName, docId);

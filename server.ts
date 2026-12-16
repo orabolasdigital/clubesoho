@@ -2876,6 +2876,19 @@ const isBlockedLegacyAdmin = (value?: string) => {
   );
 };
 
+const isTrialReadOnlyServerUser = (user: any, adminUsername?: string) => {
+  const keys = [
+    normalizeAdminIdentifier(user?.id),
+    normalizeAdminIdentifier(user?.name),
+    normalizeAdminIdentifier(user?.email),
+    normalizeAdminIdentifier(adminUsername),
+  ].filter(Boolean);
+  if (keys.includes("suporte") || keys.includes("orabolasdigital")) {
+    return false;
+  }
+  return keys.some((k) => k === "sergio" || k === "evaldo" || k.startsWith("sergio@") || k.startsWith("evaldo@"));
+};
+
 const authorizeAdmin = async (db: any, username?: string, password?: string) => {
   if (!username || !password) {
     return false;
@@ -3314,6 +3327,13 @@ app.post("/api/admin/save", async (req, res) => {
     if (!user) {
       return res.status(403).json({ error: "Acesso administrativo negado: Credenciais inválidas ou Usuário sem permissão" });
     }
+    if (isTrialReadOnlyServerUser(user, adminUsername)) {
+      return res.status(403).json({
+        success: false,
+        code: "TRIAL_READONLY_BLOCKED",
+        error: "Modo visualização: contrate os módulos pelo WhatsApp para fazer alterações.",
+      });
+    }
     
     console.log(`[ADMIN SAVE] Usuário ${user.name || adminUsername} salvando em ${collectionName}/${docId || 'novo-doc'}`);
     
@@ -3359,6 +3379,13 @@ app.post("/api/admin/update", async (req, res) => {
     if (!user) {
       return res.status(403).json({ error: "Acesso administrativo negado" });
     }
+    if (isTrialReadOnlyServerUser(user, adminUsername)) {
+      return res.status(403).json({
+        success: false,
+        code: "TRIAL_READONLY_BLOCKED",
+        error: "Modo visualização: contrate os módulos pelo WhatsApp para fazer alterações.",
+      });
+    }
 
     const cleanPayload = await resolveAdminFieldValues(db, { ...(payload || {}) });
     const targetRef = db.collection(collectionName).doc(docId);
@@ -3390,6 +3417,13 @@ app.post("/api/admin/batch", async (req, res) => {
     const user = await authorizeAdmin(db, adminUsername, adminPassword);
     if (!user) {
       return res.status(403).json({ error: "Acesso administrativo negado" });
+    }
+    if (isTrialReadOnlyServerUser(user, adminUsername)) {
+      return res.status(403).json({
+        success: false,
+        code: "TRIAL_READONLY_BLOCKED",
+        error: "Modo visualização: contrate os módulos pelo WhatsApp para fazer alterações.",
+      });
     }
 
     const batch = db.batch();
@@ -3627,6 +3661,13 @@ app.post("/api/admin/delete", async (req, res) => {
     if (!user) {
       return res.status(403).json({ error: "Acesso administrativo negado: Credenciais inválidas ou Usuário sem permissão" });
     }
+    if (isTrialReadOnlyServerUser(user, adminUsername)) {
+      return res.status(403).json({
+        success: false,
+        code: "TRIAL_READONLY_BLOCKED",
+        error: "Modo visualização: contrate os módulos pelo WhatsApp para fazer alterações.",
+      });
+    }
     
     console.log(`[ADMIN DELETE] Usuário ${user.name || adminUsername} excluindo ${collectionName}/${docId}`);
     
@@ -3652,6 +3693,13 @@ app.post("/api/admin/duplicate", async (req, res) => {
     const user = await authorizeAdmin(db, adminUsername, adminPassword);
     if (!user) {
       return res.status(403).json({ error: "Acesso administrativo negado: Credenciais inválidas ou Usuário sem permissão" });
+    }
+    if (isTrialReadOnlyServerUser(user, adminUsername)) {
+      return res.status(403).json({
+        success: false,
+        code: "TRIAL_READONLY_BLOCKED",
+        error: "Modo visualização: contrate os módulos pelo WhatsApp para fazer alterações.",
+      });
     }
     
     console.log(`[ADMIN DUPLICATE] Usuário ${user.name || adminUsername} duplicando ${collectionName}/${docId}`);

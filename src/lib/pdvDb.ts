@@ -6,6 +6,11 @@
  */
 
 import { db as clientDb } from './firebase';
+import {
+  TRIAL_READONLY_ERROR_CODE,
+  isTrialReadOnlyUser,
+  triggerTrialContractModal,
+} from '../utils/trialRestriction';
 
 type WhereOp = '==' | '!=' | '<' | '<=' | '>' | '>=' | 'in' | 'not-in' | 'array-contains' | 'array-contains-any';
 
@@ -393,6 +398,10 @@ export async function setDoc(
   data: Record<string, any>,
   options?: { merge?: boolean }
 ): Promise<void> {
+  if (isTrialReadOnlyUser()) {
+    triggerTrialContractModal('salvar');
+    throw new Error(TRIAL_READONLY_ERROR_CODE);
+  }
   if (!hasAdminSessionCredentials()) {
     const fb = await import('firebase/firestore');
     await fb.setDoc(fb.doc(clientDb, docRef.collectionName, docRef.id), data, options || {});
@@ -408,6 +417,10 @@ export async function setDoc(
 }
 
 export async function updateDoc(docRef: PdvDocRef, data: Record<string, any>): Promise<void> {
+  if (isTrialReadOnlyUser()) {
+    triggerTrialContractModal('atualizar');
+    throw new Error(TRIAL_READONLY_ERROR_CODE);
+  }
   if (!hasAdminSessionCredentials()) {
     const fb = await import('firebase/firestore');
     await fb.updateDoc(fb.doc(clientDb, docRef.collectionName, docRef.id), data);
@@ -422,6 +435,10 @@ export async function updateDoc(docRef: PdvDocRef, data: Record<string, any>): P
 }
 
 export async function addDoc(colRef: PdvCollectionRef, data: Record<string, any>): Promise<PdvDocRef> {
+  if (isTrialReadOnlyUser()) {
+    triggerTrialContractModal('criar');
+    throw new Error(TRIAL_READONLY_ERROR_CODE);
+  }
   if (!hasAdminSessionCredentials()) {
     const fb = await import('firebase/firestore');
     const created = await fb.addDoc(fb.collection(clientDb, colRef.path), data);
@@ -449,6 +466,10 @@ export async function addDoc(colRef: PdvCollectionRef, data: Record<string, any>
 }
 
 export async function deleteDoc(docRef: PdvDocRef): Promise<void> {
+  if (isTrialReadOnlyUser()) {
+    triggerTrialContractModal('excluir');
+    throw new Error(TRIAL_READONLY_ERROR_CODE);
+  }
   if (!hasAdminSessionCredentials()) {
     const fb = await import('firebase/firestore');
     await fb.deleteDoc(fb.doc(clientDb, docRef.collectionName, docRef.id));
@@ -497,6 +518,10 @@ export function writeBatch(_db?: any) {
     },
     async commit() {
       if (ops.length === 0) return;
+      if (isTrialReadOnlyUser()) {
+        triggerTrialContractModal('salvar');
+        throw new Error(TRIAL_READONLY_ERROR_CODE);
+      }
       await postAdminEndpoint('/api/admin/batch', { operations: ops });
       notifyLocalSync(ops.map((o) => o.collectionName));
     },
