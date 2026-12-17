@@ -636,7 +636,7 @@ export function AdminDashboard() {
         displayName={currentAdminUser?.name}
         onLogout={handleLogout}
       />
-      <div className={`w-full mx-auto ${activeTab === 'bar' || activeTab === 'relatorios' || activeTab === 'pdv' ? 'max-w-[98vw] px-2 md:px-4' : 'max-w-[1400px] px-4 md:px-8'}`}>
+      <div className={`w-full mx-auto ${activeTab === 'bar' || activeTab === 'relatorios' || activeTab === 'pdv' || activeTab === 'crm' ? 'max-w-[99vw] px-2 md:px-4' : 'max-w-[1400px] px-4 md:px-8'}`}>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 py-6 border-b border-white/10 gap-6">
           <div className="flex flex-col w-full md:w-auto">
             <div className="flex gap-2 mb-4 items-center flex-wrap">

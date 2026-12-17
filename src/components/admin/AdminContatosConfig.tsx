@@ -1527,17 +1527,17 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
       )}
 
       {/* TABLE */}
-      <div className="flex-1 flex flex-col min-h-0 bg-black rounded pb-32">
-        <Table className="max-h-[70vh] overflow-y-auto whitespace-nowrap relative">
+      <div className="flex-1 flex flex-col min-h-0 bg-black rounded pb-32 w-full">
+        <Table className="max-h-[75vh] overflow-y-auto lg:overflow-x-hidden whitespace-nowrap relative [&_th]:px-2 [&_th]:py-2.5 [&_th]:text-[11px] [&_td]:px-2 [&_td]:py-2 [&_td]:text-xs">
            <Thead className="sticky top-0 z-20 shadow-md">
-              <Tr className="text-xs uppercase tracking-widest text-gray-400">
-                 <Th className="w-[40px] min-w-[40px] sticky left-0 top-0 bg-[#111] z-30 border-r border-white/5">
+              <Tr className="text-[11px] uppercase tracking-wider text-gray-400">
+                 <Th className="w-[34px] sticky top-0 bg-[#111] z-20 border-r border-white/5 text-center">
                    <input type="checkbox" className="accent-[#d10a0a]" checked={selectedIds.length === filteredContacts.length && filteredContacts.length > 0} onChange={(e) => setSelectedIds(e.target.checked ? filteredContacts.map(c => c.id!) : [])} />
                  </Th>
-                 <Th className="w-[110px] min-w-[110px] cursor-pointer select-none hover:text-white sticky left-[40px] top-0 bg-[#111] z-30 border-r border-white/5" onClick={() => requestSort('createdAt')}>Cadastro <span className={sortConfig?.key === 'createdAt' ? "text-[#d10a0a] ml-1 font-bold" : "text-white/40 ml-1"}>{sortConfig?.key === 'createdAt' ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '↕'}</span></Th>
-                 <Th className="w-[150px] min-w-[150px] cursor-pointer select-none hover:text-white sticky left-[150px] top-0 bg-[#111] z-30 border-r-2 border-[#d10a0a]/30 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.5)]" onClick={() => requestSort('nome')}>Nome <span className={sortConfig?.key === 'nome' ? "text-[#d10a0a] ml-1 font-bold" : "text-white/40 ml-1"}>{sortConfig?.key === 'nome' ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '↕'}</span></Th>
-                 <Th className="cursor-pointer select-none hover:text-white sticky top-0 bg-[#111] z-10" onClick={() => requestSort('sobrenome')}>Sobrenome <span className={sortConfig?.key === 'sobrenome' ? "text-[#d10a0a] ml-1 font-bold" : "text-white/40 ml-1"}>{sortConfig?.key === 'sobrenome' ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '↕'}</span></Th>
-                 <Th className="cursor-pointer select-none hover:text-white sticky top-0 bg-[#111] z-10" onClick={() => requestSort('whatsapp')}>WhatsApp <span className={sortConfig?.key === 'whatsapp' ? "text-[#d10a0a] ml-1 font-bold" : "text-white/40 ml-1"}>{sortConfig?.key === 'whatsapp' ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '↕'}</span></Th>
+                 <Th className="w-[86px] cursor-pointer select-none hover:text-white sticky top-0 bg-[#111] z-20 border-r border-white/5" onClick={() => requestSort('createdAt')}>Cadastro <span className={sortConfig?.key === 'createdAt' ? "text-[#d10a0a] ml-0.5 font-bold" : "text-white/40 ml-0.5"}>{sortConfig?.key === 'createdAt' ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '↕'}</span></Th>
+                 <Th className="cursor-pointer select-none hover:text-white sticky top-0 bg-[#111] z-20 border-r border-white/5" onClick={() => requestSort('nome')}>Nome <span className={sortConfig?.key === 'nome' ? "text-[#d10a0a] ml-0.5 font-bold" : "text-white/40 ml-0.5"}>{sortConfig?.key === 'nome' ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '↕'}</span></Th>
+                 <Th className="cursor-pointer select-none hover:text-white sticky top-0 bg-[#111] z-10" onClick={() => requestSort('sobrenome')}>Sobrenome <span className={sortConfig?.key === 'sobrenome' ? "text-[#d10a0a] ml-0.5 font-bold" : "text-white/40 ml-0.5"}>{sortConfig?.key === 'sobrenome' ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '↕'}</span></Th>
+                 <Th className="cursor-pointer select-none hover:text-white sticky top-0 bg-[#111] z-10" onClick={() => requestSort('whatsapp')}>WhatsApp <span className={sortConfig?.key === 'whatsapp' ? "text-[#d10a0a] ml-0.5 font-bold" : "text-white/40 ml-0.5"}>{sortConfig?.key === 'whatsapp' ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '↕'}</span></Th>
                  
                  {activeTab === 'WHATSAPP' ? (
                    <>
@@ -1609,33 +1609,33 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
                 <Tr><Td colSpan={10} className="text-center p-8 text-gray-500 font-oswald uppercase">Nenhum cadastro encontrado.</Td></Tr>
               ) : (
                 filteredContacts.map(c => (
-                  <Tr key={c.id} className={`transition-colors text-sm font-barlow text-gray-300 group ${selectedIds.includes(c.id!) ? 'bg-[#d10a0a]/10' : ''}`}>
-                    <Td className={`w-[40px] min-w-[40px] sticky left-0 z-20 ${selectedIds.includes(c.id!) ? 'bg-[#2a1306]' : 'bg-[#050505] group-hover:bg-[#1a1a1a]'} border-r border-white/5`} onClick={(e) => e.stopPropagation()}>
+                  <Tr key={c.id} className={`transition-colors text-xs font-barlow text-gray-300 group ${selectedIds.includes(c.id!) ? 'bg-[#d10a0a]/10' : ''}`}>
+                    <Td className="w-[34px] text-center border-r border-white/5" onClick={(e) => e.stopPropagation()}>
                        <input type="checkbox" className="accent-[#d10a0a]" checked={selectedIds.includes(c.id!)} onChange={(e) => {
                           if (e.target.checked) setSelectedIds([...selectedIds, c.id!]);
                           else setSelectedIds(selectedIds.filter(id => id !== c.id!));
                        }} />
                     </Td>
-                    <Td className={`w-[110px] min-w-[110px] sticky left-[40px] z-20 ${selectedIds.includes(c.id!) ? 'bg-[#2a1306]' : 'bg-[#050505] group-hover:bg-[#1a1a1a]'} border-r border-white/5`} onClick={() => setSelectedContact(c)}>
+                    <Td className="w-[86px] border-r border-white/5" onClick={() => setSelectedContact(c)}>
                        <span className="cursor-pointer">{formatDate(c.updatedAt || c.createdAt || c.dataCadastro)}</span>
                     </Td>
                     
                     {/* Nome (Editable) */}
-                    <Td className={`w-[150px] min-w-[150px] sticky left-[150px] z-20 ${selectedIds.includes(c.id!) ? 'bg-[#2a1306]' : 'bg-[#050505] group-hover:bg-[#1a1a1a]'} border-r-2 border-[#d10a0a]/30 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.5)]`} onDoubleClick={() => handleEditStart(c, 'nome', c.nome)}>
+                    <Td className="max-w-[120px] truncate border-r border-white/5" title={c.nome || ''} onDoubleClick={() => handleEditStart(c, 'nome', c.nome)}>
                        {editingCell?.id === c.id && editingCell?.field === 'nome' ? (
                           <input autoFocus value={editValue} onChange={e=>setEditValue(e.target.value)} onBlur={() => handleEditSave(c)} onKeyDown={(e) => e.key === 'Enter' && handleEditSave(c)} className="bg-white/10 text-white px-2 py-1 outline-none w-full" />
                        ) : ( <span className="text-white font-bold cursor-pointer hover:underline" onClick={() => setSelectedContact(c)}>{c.nome || '-'}</span> )}
                     </Td>
                     
                     {/* Sobrenome (Editable) */}
-                    <Td onDoubleClick={() => handleEditStart(c, 'sobrenome', c.sobrenome || '')}>
+                    <Td className="max-w-[140px] truncate" title={c.sobrenome || ''} onDoubleClick={() => handleEditStart(c, 'sobrenome', c.sobrenome || '')}>
                        {editingCell?.id === c.id && editingCell?.field === 'sobrenome' ? (
                           <input autoFocus value={editValue} onChange={e=>setEditValue(e.target.value)} onBlur={() => handleEditSave(c)} onKeyDown={(e) => e.key === 'Enter' && handleEditSave(c)} className="bg-white/10 text-white px-2 py-1 outline-none w-full" />
                        ) : ( c.sobrenome || '-' )}
                     </Td>
 
                     {/* WhatsApp */}
-                    <Td onDoubleClick={() => handleEditStart(c, 'whatsapp', c.whatsapp || '')}>
+                    <Td className="whitespace-nowrap" onDoubleClick={() => handleEditStart(c, 'whatsapp', c.whatsapp || '')}>
                        {editingCell?.id === c.id && editingCell?.field === 'whatsapp' ? (
                           <input autoFocus value={editValue} onChange={e=>setEditValue(e.target.value)} onBlur={() => handleEditSave(c)} className="bg-white/10 text-white px-2 py-1 outline-none w-full" />
                        ) : ( c.whatsapp || '-' )}
@@ -1686,7 +1686,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
                     ) : activeTab === 'VOUCHER' ? (
                       <>
                         {/* E-mail */}
-                        <Td onDoubleClick={() => handleEditStart(c, 'email', c.email || '')}>
+                        <Td className="max-w-[210px] truncate" title={c.email || ''} onDoubleClick={() => handleEditStart(c, 'email', c.email || '')}>
                            {editingCell?.id === c.id && editingCell?.field === 'email' ? (
                               <input autoFocus value={editValue} onChange={e=>setEditValue(e.target.value)} onBlur={() => handleEditSave(c)} className="bg-white/10 text-white px-2 py-1 outline-none w-full" />
                            ) : ( c.email || '-' )}
@@ -1769,7 +1769,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
                     ) : activeTab === 'ANTECIPADO' ? (
                       <>
                         {/* E-mail */}
-                        <Td onDoubleClick={() => handleEditStart(c, 'email', c.email || '')}>
+                        <Td className="max-w-[210px] truncate" title={c.email || ''} onDoubleClick={() => handleEditStart(c, 'email', c.email || '')}>
                            {editingCell?.id === c.id && editingCell?.field === 'email' ? (
                               <input autoFocus value={editValue} onChange={e=>setEditValue(e.target.value)} onBlur={() => handleEditSave(c)} className="bg-white/10 text-white px-2 py-1 outline-none w-full" />
                            ) : ( c.email || '-' )}
@@ -1828,7 +1828,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
                     ) : activeTab === 'BALCÃO' ? (
                       <>
                         {/* E-mail */}
-                        <Td onDoubleClick={() => handleEditStart(c, 'email', c.email || '')}>
+                        <Td className="max-w-[210px] truncate" title={c.email || ''} onDoubleClick={() => handleEditStart(c, 'email', c.email || '')}>
                            {editingCell?.id === c.id && editingCell?.field === 'email' ? (
                               <input autoFocus value={editValue} onChange={e=>setEditValue(e.target.value)} onBlur={() => handleEditSave(c)} className="bg-white/10 text-white px-2 py-1 outline-none w-full" />
                            ) : ( c.email || '-' )}
@@ -1893,7 +1893,7 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
                     ) : (
                       <>
                         {/* E-mail */}
-                        <Td onDoubleClick={() => handleEditStart(c, 'email', c.email || '')}>
+                        <Td className="max-w-[210px] truncate" title={c.email || ''} onDoubleClick={() => handleEditStart(c, 'email', c.email || '')}>
                            {editingCell?.id === c.id && editingCell?.field === 'email' ? (
                               <input autoFocus value={editValue} onChange={e=>setEditValue(e.target.value)} onBlur={() => handleEditSave(c)} className="bg-white/10 text-white px-2 py-1 outline-none w-full" />
                            ) : ( c.email || '-' )}
