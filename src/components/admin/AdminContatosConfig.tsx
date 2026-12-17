@@ -107,28 +107,6 @@ export function AdminContatosConfig({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     fetchTags();
     fetchContacts();
-
-    // Auto-seed for testing (runs once)
-    const seed = async () => {
-      if (localStorage.getItem('crm_seeded')) return;
-      try {
-         await addDoc(collection(db, 'crm_contatos'), {
-           nome: 'Carlos', sobrenome: 'Silva', whatsapp: '11999998888', email: 'carlos@teste.com', documento: '123.456.789-00',
-           tags: ['Cliente', 'VIP'], canais: ['WhatsApp'], valorTotalGasto: 1500.0, historico: [{ date: new Date().toISOString(), description: 'Primeiro contato, dúvida sobre entrada.' }], status: 'Ativo', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-         });
-         await addDoc(collection(db, 'crm_contatos'), {
-           nome: 'Mariana', sobrenome: 'Souza', whatsapp: '21988887777', email: 'mariana@teste.com', documento: '222.333.444-55',
-           tags: ['Nova'], canais: ['Ingressos'], valorTotalGasto: 150.0, eventoNome: 'VRAU 2025', eventoData: '24/10/2025', historico: [{ date: new Date().toISOString(), description: 'Comprou ingresso Lote 1' }], status: 'Ativo', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-         });
-         await addDoc(collection(db, 'crm_contatos'), {
-           nome: 'Roberto', sobrenome: 'Almeida', whatsapp: '31977776666', email: 'roberto@teste.com', documento: '333.444.555-66',
-           tags: ['LEATHER', 'Cliente'], canais: ['Loja'], valorTotalGasto: 400.0, produtoComprado: 'Bota Couro', historico: [{ date: new Date().toISOString(), description: 'Compra na loja oficial' }], status: 'Ativo', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-         });
-         localStorage.setItem('crm_seeded', 'true');
-         fetchContacts();
-      } catch (err) { console.error(err); }
-    };
-    seed();
   }, []);
 
   const fetchTags = async () => {
