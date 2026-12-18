@@ -245,12 +245,25 @@ export function TrialDegustacaoGuard({
 
   const remainingSeconds = Math.max(0, TRIAL_LIMIT_SECONDS - usedSeconds);
   const isExpired = remainingSeconds <= 0;
-  const ownerDisplay = activeIdentifier === "evaldo" ? "Evaldo" : "Sérgio";
+  const rawDisplay = (
+    displayName ||
+    (typeof window !== "undefined" ? sessionStorage.getItem("adminDisplayName") : "") ||
+    activeIdentifier
+  ).trim();
+  const normDisplay = normalizeTrialKey(rawDisplay);
+  const ownerDisplay =
+    normDisplay === "sergio"
+      ? "Sérgio"
+      : normDisplay === "evaldo"
+      ? "Evaldo"
+      : rawDisplay
+      ? rawDisplay.charAt(0).toUpperCase() + rawDisplay.slice(1)
+      : "Visitante";
   const whatsappExpiredUrl = `https://wa.me/${CONTRACT_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Olá! Sou ${ownerDisplay} do Clube Soho. Meu tempo de 5 minutos no Painel de Controles acabou e quero contratar os módulos!`
+    `Olá! Sou ${ownerDisplay} do Clube Soho. Meu tempo de 5 minutos de degustação no Painel de Controles acabou e quero contratar os módulos!`
   )}`;
   const whatsappEditUrl = `https://wa.me/${CONTRACT_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Olá! Sou ${ownerDisplay} do Clube Soho. Quero contratar os módulos do Painel de Controles para liberar edições e alterações no sistema!`
+    `Olá! Sou ${ownerDisplay} do Clube Soho. Estava testando o modo demonstrativo do Painel de Controles e quero contratar os módulos para liberar edições e gravações!`
   )}`;
 
   const handleExit = () => {
@@ -278,11 +291,11 @@ export function TrialDegustacaoGuard({
         <div
           data-trial-allow="true"
           className="fixed bottom-4 left-4 z-[99990] flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#0d080c]/95 border border-[#EC222C]/50 shadow-[0_8px_28px_rgba(0,0,0,0.65)] backdrop-blur-md select-none"
-          title="Modo visualização (até 5 minutos — contrate os módulos para editar)"
+          title="Modo demonstrativo / degustação (até 5 minutos — contrate os módulos para gravar e alterar)"
         >
           <Timer size={18} weight="bold" data-icon-keep="true" className="text-[#F69315] no-icon-grad shrink-0" />
           <div className="flex items-center gap-2 text-xs font-oswald uppercase tracking-wider">
-            <span className="text-gray-300">Visualização:</span>
+            <span className="text-gray-300">Degustação:</span>
             <span
               className={`font-mono font-bold text-sm ${
                 remainingSeconds <= 60 ? "text-[#EC222C] animate-pulse" : "text-white"
@@ -319,16 +332,16 @@ export function TrialDegustacaoGuard({
 
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-[#EC222C]/15 border border-[#EC222C]/40 text-[#F69315] font-oswald text-[11px] font-bold uppercase tracking-[0.2em] mb-3">
                 <LockKey size={13} weight="bold" data-icon-keep="true" className="text-[#F69315] no-icon-grad" />
-                Módulo Não Contratado
+                Modo Demonstrativo • Degustação
               </span>
 
               <h2 className="font-oswald md:font-alfa font-bold text-2xl sm:text-3xl uppercase tracking-wide bg-gradient-to-r from-[#F69315] via-[#EC222C] to-[#C81143] bg-clip-text text-transparent mb-3">
-                Contrate o Módulo para Editar
+                Contrate os Módulos para Editar
               </h2>
 
               <p className="font-barlow text-gray-300 text-sm sm:text-base leading-relaxed max-w-md mb-6">
-                Olá, <strong className="text-white">{ownerDisplay}</strong>! Seu acesso está liberado apenas para{" "}
-                <strong className="text-white">visualização</strong>. Para realizar alterações, salvar ou gerenciar os módulos do Painel de Controles, entre em contato pelo WhatsApp e contrate o módulo.
+                Olá, <strong className="text-white">{ownerDisplay}</strong>! Este login está em{" "}
+                <strong className="text-white">modo demonstrativo (degustação)</strong> e não permite gravar ou alterar informações. Para contratar os módulos e liberar o uso completo, fale com o suporte pelo WhatsApp.
               </p>
 
               <div className="w-full flex flex-col gap-3">
@@ -374,7 +387,7 @@ export function TrialDegustacaoGuard({
 
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-[#EC222C]/15 border border-[#EC222C]/40 text-[#F69315] font-oswald text-[11px] font-bold uppercase tracking-[0.2em] mb-3">
                 <LockKey size={13} weight="bold" data-icon-keep="true" className="text-[#F69315] no-icon-grad" />
-                Tempo de Acesso Encerrado
+                Tempo de Degustação Encerrado
               </span>
 
               <h2 className="font-oswald md:font-alfa font-bold text-2xl sm:text-3xl uppercase tracking-wide bg-gradient-to-r from-[#F69315] via-[#EC222C] to-[#C81143] bg-clip-text text-transparent mb-3">
@@ -382,9 +395,8 @@ export function TrialDegustacaoGuard({
               </h2>
 
               <p className="font-barlow text-gray-300 text-sm sm:text-base leading-relaxed max-w-md mb-6">
-                Olá, <strong className="text-white">{ownerDisplay}</strong>! Seu limite de{" "}
-                <strong className="text-white">5 minutos logado</strong> no Painel de Controles foi atingido.
-                Para contratar os módulos e liberar o acesso completo com edições ilimitadas, entre em contato pelo WhatsApp.
+                Olá, <strong className="text-white">{ownerDisplay}</strong>! Seu período demonstrativo de{" "}
+                <strong className="text-white">5 minutos</strong> foi encerrado. Para contratar os módulos e liberar o acesso completo com gravação e edição ilimitadas, fale agora com o suporte pelo WhatsApp.
               </p>
 
               <div className="w-full flex flex-col gap-3">

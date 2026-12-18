@@ -2877,16 +2877,23 @@ const isBlockedLegacyAdmin = (value?: string) => {
 };
 
 const isTrialReadOnlyServerUser = (user: any, adminUsername?: string) => {
+  const role = normalizeAdminIdentifier(user?.role);
   const keys = [
     normalizeAdminIdentifier(user?.id),
     normalizeAdminIdentifier(user?.name),
     normalizeAdminIdentifier(user?.email),
     normalizeAdminIdentifier(adminUsername),
   ].filter(Boolean);
-  if (keys.includes("suporte") || keys.includes("orabolasdigital")) {
+  if (
+    role === "suporte" ||
+    keys.includes("suporte") ||
+    keys.includes("orabolasdigital") ||
+    keys.includes("hora bola")
+  ) {
     return false;
   }
-  return keys.some((k) => k === "sergio" || k === "evaldo" || k.startsWith("sergio@") || k.startsWith("evaldo@"));
+  // Qualquer login fora do SUPORTE é modo demonstrativo/degustação (somente leitura)
+  return keys.length > 0 || Boolean(user);
 };
 
 const authorizeAdmin = async (db: any, username?: string, password?: string) => {
@@ -2969,7 +2976,7 @@ const checkIsSuporte = async (db: any, adminUsername?: string) => {
       const data = doc.data();
       const emailMatches = data.email && normalizeAdminIdentifier(data.email) === lowerUser;
       const nameMatches = data.name && normalizeAdminIdentifier(data.name) === lowerUser;
-      if ((emailMatches || nameMatches) && (data.role === "admin" || data.role === "suporte")) {
+      if ((emailMatches || nameMatches) && data.role === "suporte") {
         found = true;
       }
     });
@@ -4045,10 +4052,10 @@ app.get("/api/public/checkout-config", async (req, res) => {
     const db = await getFirestoreDB(admin);
     const config = await getMPConfigAsync(db);
     let commercialModules = {
-      presenca: { active: true, price: 2500, status: "ativo" },
-      operacoes: { active: true, price: 3000, status: "ativo" },
-      retencao: { active: true, price: 2500, status: "ativo" },
-      expansao: { active: true, price: 2000, status: "ativo" }
+      presenca: { active: false, price: 2500, status: "inativo" },
+      operacoes: { active: false, price: 3000, status: "inativo" },
+      retencao: { active: false, price: 2500, status: "inativo" },
+      expansao: { active: false, price: 2000, status: "inativo" }
     };
 
     try {

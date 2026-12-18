@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '../../lib/firebase';
-import { doc, setDoc, collection, getDocs, addDoc } from 'firebase/firestore';
 import { useThemeConfig, DEFAULT_THEME, CLUBE_SOHO_OFFICIAL_PRESET, ThemeConfig } from '../../contexts/ThemeContext';
 import { adminSave } from '../../utils/adminApi';
 
@@ -10,77 +8,15 @@ export default function AdminLayoutConfig({ onBack, activeTabId }: { onBack: () 
   const [theme, setTheme] = useState<ThemeConfig>(currentTheme || DEFAULT_THEME);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [presets, setPresets] = useState<{id: string, name: string, theme: any}[]>([]);
-  const [newPresetName, setNewPresetName] = useState('');
+  const [copiedJson, setCopiedJson] = useState(false);
 
-  useEffect(() => {
-    const loadPresets = async () => {
-      try {
-        const officialDocData = {
-          name: CLUBE_SOHO_OFFICIAL_PRESET.name,
-          description: CLUBE_SOHO_OFFICIAL_PRESET.description,
-          theme: CLUBE_SOHO_OFFICIAL_PRESET.theme,
-          updatedAt: new Date().toISOString(),
-        };
-
-        const querySnapshot = await getDocs(collection(db, 'layout_presets'));
-        const loadedPresets: {id: string, name: string, theme: any}[] = [];
-        let hasOfficialInDb = false;
-
-        querySnapshot.forEach((docSnap) => {
-          if (docSnap.id === CLUBE_SOHO_OFFICIAL_PRESET.id) {
-            hasOfficialInDb = true;
-          }
-          if (docSnap.id !== 'orange-black-straight-line' && docSnap.data()?.theme?.preset !== 'orange-black-straight-line') {
-            loadedPresets.push({ id: docSnap.id, ...(docSnap.data() as any) });
-          }
-        });
-
-        // Garante que todo o layout oficial construido esteja gravado no banco de layouts
-        if (!hasOfficialInDb) {
-          try {
-            await setDoc(doc(db, 'layout_presets', CLUBE_SOHO_OFFICIAL_PRESET.id), officialDocData, { merge: true });
-          } catch {
-            await adminSave('layout_presets', CLUBE_SOHO_OFFICIAL_PRESET.id, officialDocData);
-          }
-          loadedPresets.unshift({
-            id: CLUBE_SOHO_OFFICIAL_PRESET.id,
-            ...officialDocData,
-          });
-        } else {
-          try {
-            await setDoc(doc(db, 'layout_presets', CLUBE_SOHO_OFFICIAL_PRESET.id), officialDocData, { merge: true });
-          } catch {
-            await adminSave('layout_presets', CLUBE_SOHO_OFFICIAL_PRESET.id, officialDocData);
-          }
-        }
-
-        setPresets(loadedPresets);
-      } catch (e) {
-        console.error("Erro ao carregar presets", e);
-      }
-    };
-    loadPresets();
-  }, []);
-
-  const handleSavePreset = async () => {
-    if (!newPresetName.trim()) return alert("Digite um nome para o layout");
+  const handleCopyDesignSystemJson = async () => {
     try {
-      const presetData = { name: newPresetName.trim(), theme, updatedAt: new Date().toISOString() };
-      const slug = `preset_${Date.now()}`;
-      try {
-        const docRef = await addDoc(collection(db, 'layout_presets'), presetData);
-        setPresets([...presets, { id: docRef.id, ...presetData }]);
-      } catch {
-        const res = await adminSave('layout_presets', slug, presetData);
-        if (!res.success) throw new Error(res.error || 'Falha ao salvar preset');
-        setPresets([...presets, { id: slug, ...presetData }]);
-      }
-      setNewPresetName('');
-      alert("Layout salvo com sucesso no Banco de Layouts!");
-    } catch (e) {
-      console.error(e);
-      alert("Erro ao salvar layout.");
+      await navigator.clipboard.writeText(JSON.stringify(CLUBE_SOHO_OFFICIAL_PRESET, null, 2));
+      setCopiedJson(true);
+      setTimeout(() => setCopiedJson(false), 2000);
+    } catch {
+      alert('Não foi possível copiar automaticamente.');
     }
   };
 
@@ -100,11 +36,12 @@ export default function AdminLayoutConfig({ onBack, activeTabId }: { onBack: () 
     setSaving(true);
     setSuccess(false);
     try {
-      try {
-        await setDoc(doc(db, 'settings', 'layout_config'), theme);
-      } catch {
-        const res = await adminSave('settings', 'layout_config', theme);
-        if (!res.success) throw new Error(res.error || 'Erro ao gravar layout');
+      const res = await adminSave('settings', 'layout_config', theme);
+      if (!res.success) {
+        if (!String(res.error || '').includes('TRIAL_READONLY_BLOCKED')) {
+          throw new Error(res.error || 'Erro ao gravar layout');
+        }
+        return;
       }
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
@@ -585,197 +522,61 @@ export default function AdminLayoutConfig({ onBack, activeTabId }: { onBack: () 
 
         {activeTab === 'preset' && (
           <div className="space-y-6">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 border-b border-white/10 pb-6">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 border-b border-white/10 pb-6 gap-4">
               <div>
-                <h4 className="font-oswald text-2xl text-white uppercase tracking-widest mb-2">Banco de Layouts</h4>
-                <p className="text-gray-400 text-sm">Escolha uma pré-definição de layout salva ou um dos temas originais.</p>
+                <h4 className="font-oswald text-2xl text-white uppercase tracking-widest mb-2">Banco de Layouts — Design System Oficial</h4>
+                <p className="text-gray-400 text-sm">Apenas o Design System oficial atual do Clube Soho está ativo no sistema. Todos os presets antigos foram removidos.</p>
               </div>
-              <div className="mt-4 md:mt-0 flex items-center gap-2">
-                <input 
-                  type="text" 
-                  value={newPresetName}
-                  onChange={(e) => setNewPresetName(e.target.value)}
-                  placeholder="Nome do novo layout..." 
-                  className="bg-black/50 border border-white/10 p-2 text-white font-barlow text-sm"
-                />
-                <button 
-                  onClick={handleSavePreset}
-                  className="bg-[#d10a0a] text-white font-oswald uppercase tracking-widest px-4 py-2 hover:bg-[#b00808] transition-colors"
-                >
-                  Salvar Atual
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleCopyDesignSystemJson}
+                className="bg-white/10 hover:bg-[#EC222C] text-white font-oswald text-xs uppercase tracking-widest px-4 py-2.5 rounded-lg border border-white/15 transition-colors flex items-center gap-2 cursor-pointer"
+              >
+                <i className={`ph ${copiedJson ? 'ph-check' : 'ph-copy'} text-base`}></i>
+                {copiedJson ? 'JSON Copiado!' : 'Copiar JSON do Design System'}
+              </button>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {/* Layout Oficial Atual Clube Soho (sempre gravado no banco de layouts e selecionado por padrão) */}
-              <div 
-                className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                  theme.preset === CLUBE_SOHO_OFFICIAL_PRESET.theme.preset || theme.preset === CLUBE_SOHO_OFFICIAL_PRESET.id
-                    ? 'border-[#3b4cff] bg-[#1c1a8f]/20'
-                    : 'border-white/10 hover:border-white/30 bg-black/30'
-                }`}
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Único Design System mantido: Layout Oficial Atual Clube Soho */}
+              <div
+                className="border border-[#EC222C]/70 bg-[#EC222C]/10 rounded-xl p-6 cursor-pointer transition-all shadow-[0_0_24px_rgba(236,34,44,0.18)]"
                 onClick={() => setTheme(CLUBE_SOHO_OFFICIAL_PRESET.theme)}
               >
                 <div className="flex items-center justify-between mb-3">
-                  <h5 className="text-white font-oswald font-bold tracking-widest uppercase">
-                    {CLUBE_SOHO_OFFICIAL_PRESET.name}
-                  </h5>
-                  {(theme.preset === CLUBE_SOHO_OFFICIAL_PRESET.theme.preset || theme.preset === CLUBE_SOHO_OFFICIAL_PRESET.id) && (
-                    <i className="ph-fill ph-check-circle"></i>
-                  )}
-                </div>
-                <p className="text-gray-400 text-xs mb-4">{CLUBE_SOHO_OFFICIAL_PRESET.description}</p>
-                <div className="flex gap-2">
-                  <div className="w-8 h-8 bg-[#02040a] border border-white/20 rounded"></div>
-                  <div className="w-8 h-8 bg-[#1c1a8f] rounded"></div>
-                  <div className="w-8 h-8 bg-[#d10a0a] rounded"></div>
-                </div>
-              </div>
-              
-              {/* The Mans */}
-              <div 
-                className={`border rounded-lg p-4 cursor-pointer transition-all ${theme.preset === 'the-mans' ? 'border-[#3b4cff] bg-[#1c1a8f]/15' : 'border-white/10 hover:border-white/30 bg-black/30'}`}
-                onClick={() => setTheme({
-                  ...theme, 
-                  preset: 'the-mans', 
-                  colors: {
-                    primary: '#d4af37',
-                    secondary: '#8c6239',
-                    backgroundPrimary: '#0f0f0e',
-                    backgroundSecondary: '#181816',
-                    textPrimary: '#f4f4f0',
-                    textSecondary: '#a09c95',
-                    lines: '#2c2824'
-                  },
-                  panels: { theme: 'dark' },
-                  fonts: {
-                    h1: { family: 'Playfair Display, serif', weight: '700', style: 'normal' },
-                    h2: { family: 'Playfair Display, serif', weight: '600', style: 'normal' },
-                    h3: { family: 'Playfair Display, serif', weight: '500', style: 'normal' },
-                    body: { family: 'Inter, sans-serif', weight: '400', style: 'normal' }
-                  },
-                  buttons: {
-                    primary: { shape: 'rounded', radius: '6px', fill: 'solid', outlineThickness: '0px', outlineColor: '#d4af37', border: 'none', bg: '#d4af37', text: '#000000', hoverBg: '#f4f4f0', hoverText: '#000000' },
-                    secondary: { shape: 'rounded', radius: '6px', fill: 'solid', outlineThickness: '1px', outlineColor: '#d4af37', border: '1px solid #d4af37', bg: 'transparent', text: '#d4af37', hoverBg: '#d4af37', hoverText: '#000000' }
-                  },
-                  background: { type: 'dark', value: '#0f0f0e' }
-                })}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <h5 className="text-white font-oswald font-bold tracking-widest uppercase">The Mans</h5>
-                  {theme.preset === 'the-mans' && <i className="ph-fill ph-check-circle"></i>}
-                </div>
-                <p className="text-gray-400 text-xs mb-4">Masculino, sóbrio e sofisticado</p>
-                <div className="flex gap-2">
-                  <div className="w-8 h-8 bg-[#0f0f0e] border border-white/20"></div>
-                  <div className="w-8 h-8 bg-[#d4af37]"></div>
-                  <div className="w-8 h-8 bg-[#8c6239]"></div>
-                </div>
-              </div>
-
-              {/* Champion Blue Red */}
-              <div 
-                className={`border rounded-lg p-4 cursor-pointer transition-all ${theme.preset === 'champion-blue-red' ? 'border-[#3b4cff] bg-[#1c1a8f]/15' : 'border-white/10 hover:border-white/30 bg-black/30'}`}
-                onClick={() => setTheme({
-                  ...theme, 
-                  preset: 'champion-blue-red', 
-                  colors: {
-                    primary: '#0052cc',
-                    secondary: '#ff003c',
-                    backgroundPrimary: '#0a0f1d',
-                    backgroundSecondary: '#111827',
-                    textPrimary: '#ffffff',
-                    textSecondary: '#9ca3af',
-                    lines: '#1f2937'
-                  },
-                  panels: { theme: 'dark' },
-                  fonts: {
-                    h1: { family: 'Oswald, sans-serif', weight: '700', style: 'normal' },
-                    h2: { family: 'Oswald, sans-serif', weight: '600', style: 'normal' },
-                    h3: { family: 'Oswald, sans-serif', weight: '500', style: 'normal' },
-                    body: { family: 'Inter, sans-serif', weight: '400', style: 'normal' }
-                  },
-                  buttons: {
-                    primary: { shape: 'rounded', radius: '10px', fill: 'solid', outlineThickness: '0px', outlineColor: '#0052cc', border: 'none', bg: '#0052cc', text: '#ffffff', hoverBg: '#ff003c', hoverText: '#ffffff' },
-                    secondary: { shape: 'rounded', radius: '10px', fill: 'solid', outlineThickness: '1px', outlineColor: '#0052cc', border: '1px solid #0052cc', bg: 'transparent', text: '#0052cc', hoverBg: '#0052cc', hoverText: '#ffffff' }
-                  },
-                  background: { type: 'dark', value: '#0a0f1d' }
-                })}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <h5 className="text-white font-oswald font-bold tracking-widest uppercase">Champion Blue Red</h5>
-                  {theme.preset === 'champion-blue-red' && <i className="ph-fill ph-check-circle"></i>}
-                </div>
-                <p className="text-gray-400 text-xs mb-4">Esportivo, dinâmico e de alto impacto</p>
-                <div className="flex gap-2">
-                  <div className="w-8 h-8 bg-[#0a0f1d] border border-white/20"></div>
-                  <div className="w-8 h-8 bg-[#0052cc]"></div>
-                  <div className="w-8 h-8 bg-[#ff003c]"></div>
-                </div>
-              </div>
-              
-              {/* Rhinos Green Gold */}
-              <div 
-                className={`border rounded-lg p-4 cursor-pointer transition-all ${theme.preset === 'rhinos-green-gold' ? 'border-[#3b4cff] bg-[#1c1a8f]/15' : 'border-white/10 hover:border-white/30 bg-black/30'}`}
-                onClick={() => setTheme({
-                  ...theme, 
-                  preset: 'rhinos-green-gold', 
-                  colors: {
-                    primary: '#c5a059',
-                    secondary: '#1b4332',
-                    backgroundPrimary: '#081c15',
-                    backgroundSecondary: '#0f2b20',
-                    textPrimary: '#f4f9f4',
-                    textSecondary: '#74c69d',
-                    lines: '#1b4332'
-                  },
-                  panels: { theme: 'dark' },
-                  fonts: {
-                    h1: { family: 'Space Grotesk, sans-serif', weight: '700', style: 'normal' },
-                    h2: { family: 'Space Grotesk, sans-serif', weight: '600', style: 'normal' },
-                    h3: { family: 'Space Grotesk, sans-serif', weight: '500', style: 'normal' },
-                    body: { family: 'Inter, sans-serif', weight: '400', style: 'normal' }
-                  },
-                  buttons: {
-                    primary: { shape: 'rounded', radius: '8px', fill: 'solid', outlineThickness: '0px', outlineColor: '#c5a059', border: 'none', bg: '#c5a059', text: '#081c15', hoverBg: '#1b4332', hoverText: '#f4f9f4' },
-                    secondary: { shape: 'rounded', radius: '8px', fill: 'solid', outlineThickness: '1px', outlineColor: '#c5a059', border: '1px solid #c5a059', bg: 'transparent', text: '#c5a059', hoverBg: '#c5a059', hoverText: '#081c15' }
-                  },
-                  background: { type: 'dark', value: '#081c15' }
-                })}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <h5 className="text-white font-oswald font-bold tracking-widest uppercase">Rhinos Green Gold</h5>
-                  {theme.preset === 'rhinos-green-gold' && <i className="ph-fill ph-check-circle"></i>}
-                </div>
-                <p className="text-gray-400 text-xs mb-4">Poderoso, clássico e marcante</p>
-                <div className="flex gap-2">
-                  <div className="w-8 h-8 bg-[#081c15] border border-white/20"></div>
-                  <div className="w-8 h-8 bg-[#c5a059]"></div>
-                  <div className="w-8 h-8 bg-[#1b4332]"></div>
-                </div>
-              </div>
-              {presets
-                .filter(p => p.id !== CLUBE_SOHO_OFFICIAL_PRESET.id && p.theme?.preset !== 'orange-black-straight-line')
-                .map(p => (
-                <div 
-                  key={p.id}
-                  className={`border rounded-lg p-4 cursor-pointer transition-all ${theme.preset === p.id ? 'border-[#3b4cff] bg-[#1c1a8f]/15' : 'border-white/10 hover:border-white/30 bg-black/30'}`}
-                  onClick={() => setTheme({...p.theme, preset: p.id || 'custom'})}
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <h5 className="text-white font-oswald font-bold tracking-widest uppercase">{p.name}</h5>
-                    {theme.preset === p.id && <i className="ph-fill ph-check-circle"></i>}
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-[#EC222C] text-white text-[10px] font-oswald uppercase tracking-widest">
+                      Ativo • Oficial
+                    </span>
+                    <h5 className="text-white font-oswald font-bold tracking-widest uppercase">
+                      {CLUBE_SOHO_OFFICIAL_PRESET.name}
+                    </h5>
                   </div>
-                  <p className="text-gray-400 text-xs mb-4">Layout Personalizado</p>
-                  <div className="flex gap-2">
-                    <div className="w-8 h-8 border border-white/20" style={{backgroundColor: p.theme.colors?.backgroundPrimary || '#000'}}></div>
-                    <div className="w-8 h-8 border border-white/20" style={{backgroundColor: p.theme.colors?.primary || '#000'}}></div>
-                    <div className="w-8 h-8 border border-white/20" style={{backgroundColor: p.theme.colors?.secondary || '#000'}}></div>
-                  </div>
+                  <i className="ph-fill ph-check-circle text-[#F69315] text-xl"></i>
                 </div>
-              ))}
-
+                <p className="text-gray-300 text-xs leading-relaxed mb-5">
+                  {CLUBE_SOHO_OFFICIAL_PRESET.description}
+                </p>
+                <div className="flex flex-wrap gap-2.5 items-center">
+                  {[
+                    { hex: '#050507', label: 'Fundo' },
+                    { hex: '#0c070b', label: 'Superfície' },
+                    { hex: '#F69315', label: 'Laranja Chama' },
+                    { hex: '#EC222C', label: 'Vermelho Fogo' },
+                    { hex: '#C81143', label: 'Rosa Queimado' },
+                    { hex: '#9E1644', label: 'Vinho Magenta' },
+                    { hex: '#49286E', label: 'Roxo Profundo' },
+                  ].map((sw) => (
+                    <div key={sw.hex} className="flex items-center gap-1.5 bg-black/50 border border-white/10 rounded-md px-2 py-1">
+                      <span
+                        className="w-4 h-4 rounded-sm border border-white/20 shrink-0"
+                        style={{ backgroundColor: sw.hex }}
+                      ></span>
+                      <span className="text-[10px] font-mono text-gray-300">{sw.hex}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         )}
