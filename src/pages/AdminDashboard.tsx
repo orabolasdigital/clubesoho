@@ -641,10 +641,10 @@ export function AdminDashboard() {
           <div className="flex flex-col w-full md:w-auto">
             <div className="flex gap-2 mb-4 items-center flex-wrap">
               <span className="font-barlow text-xs text-gray-500 uppercase tracking-widest mr-2">Módulos Contratados:</span>
-              <span className={`text-[10px] uppercase font-oswald tracking-widest px-2.5 py-1 rounded-md border ${modules?.presenca ? 'border-[#EC222C]/60 bg-[#EC222C]/15 text-white shadow-[0_0_10px_rgba(236,34,44,0.22)]' : 'border-gray-800 bg-gray-900/40 text-gray-500 opacity-50'}`}>Presença</span>
-              <span className={`text-[10px] uppercase font-oswald tracking-widest px-2.5 py-1 rounded-md border ${modules?.operacoes ? 'border-[#EC222C]/60 bg-[#EC222C]/15 text-white shadow-[0_0_10px_rgba(236,34,44,0.22)]' : 'border-gray-800 bg-gray-900/40 text-gray-500 opacity-50'}`}>Operações</span>
-              <span className={`text-[10px] uppercase font-oswald tracking-widest px-2.5 py-1 rounded-md border ${modules?.retencao ? 'border-[#EC222C]/60 bg-[#EC222C]/15 text-white shadow-[0_0_10px_rgba(236,34,44,0.22)]' : 'border-gray-800 bg-gray-900/40 text-gray-500 opacity-50'}`}>Retenção</span>
-              <span className={`text-[10px] uppercase font-oswald tracking-widest px-2.5 py-1 rounded-md border ${modules?.expansao ? 'border-[#EC222C]/60 bg-[#EC222C]/15 text-white shadow-[0_0_10px_rgba(236,34,44,0.22)]' : 'border-gray-800 bg-gray-900/40 text-gray-500 opacity-50'}`}>Expansão</span>
+              <button type="button" onClick={() => setAdminCategory("presenca")} className={`text-[10px] uppercase font-oswald tracking-widest px-2.5 py-1 rounded-md border cursor-pointer transition-all hover:brightness-125 ${modules?.presenca ? 'border-[#EC222C]/60 bg-[#EC222C]/15 text-white shadow-[0_0_10px_rgba(236,34,44,0.22)]' : 'border-gray-800 bg-gray-900/40 text-gray-500 opacity-50'}`}>Presença</button>
+              <button type="button" onClick={() => setAdminCategory("operacoes")} className={`text-[10px] uppercase font-oswald tracking-widest px-2.5 py-1 rounded-md border cursor-pointer transition-all hover:brightness-125 ${modules?.operacoes ? 'border-[#EC222C]/60 bg-[#EC222C]/15 text-white shadow-[0_0_10px_rgba(236,34,44,0.22)]' : 'border-gray-800 bg-gray-900/40 text-gray-500 opacity-50'}`}>Operações</button>
+              <button type="button" onClick={() => setAdminCategory("retencao")} className={`text-[10px] uppercase font-oswald tracking-widest px-2.5 py-1 rounded-md border cursor-pointer transition-all hover:brightness-125 ${modules?.retencao ? 'border-[#EC222C]/60 bg-[#EC222C]/15 text-white shadow-[0_0_10px_rgba(236,34,44,0.22)]' : 'border-gray-800 bg-gray-900/40 text-gray-500 opacity-50'}`}>Retenção</button>
+              <button type="button" onClick={() => setAdminCategory("expansao")} className={`text-[10px] uppercase font-oswald tracking-widest px-2.5 py-1 rounded-md border cursor-pointer transition-all hover:brightness-125 ${modules?.expansao ? 'border-[#EC222C]/60 bg-[#EC222C]/15 text-white shadow-[0_0_10px_rgba(236,34,44,0.22)]' : 'border-gray-800 bg-gray-900/40 text-gray-500 opacity-50'}`}>Expansão</button>
             </div>
             
             <h1 className="font-oswald md:font-alfa font-bold text-2xl md:text-3xl uppercase mb-3 flex items-center gap-3">
@@ -785,15 +785,15 @@ export function AdminDashboard() {
           />
         ) : (
           <div className="space-y-12">
-            {/* CHIPS DE NAVEGAÇÃO RÁPIDA (TOUCH FRIENDLY) */}
+            {/* CHIPS DE NAVEGAÇÃO RÁPIDA ALINHADOS AOS MÓDULOS COMERCIAIS */}
             <div className="shrink-0 custom-scrollbar overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0">
               <div className="flex gap-2 min-w-max">
                 {[
                   { id: "todos", label: "TODOS OS MÓDULOS" },
-                  { id: "operacoes", label: "OPERAÇÕES & PDV" },
-                  { id: "servicos", label: "SERVIÇOS & FESTAS" },
-                  { id: "fluxos", label: "FLUXOS & INTEGRAÇÕES" },
-                  { id: "paginas", label: "PÁGINAS DO SITE" },
+                  { id: "operacoes", label: "OPERAÇÕES" },
+                  { id: "retencao", label: "RETENÇÃO" },
+                  { id: "expansao", label: "EXPANSÃO" },
+                  { id: "presenca", label: "PRESENÇA" },
                   ...(isSuporte ? [{ id: "personalizacao", label: "PERSONALIZAÇÃO" }] : [])
                 ].map((cat) => (
                   <button
@@ -811,7 +811,7 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            {/* OPERAÇÕES */}
+            {/* MÓDULO: OPERAÇÕES */}
             {(adminCategory === "todos" || adminCategory === "operacoes") && (
             <div>
               <h2 className="font-oswald md:font-alfa font-bold text-xl md:text-2xl uppercase mb-6 border-b border-white/10 pb-2">
@@ -819,7 +819,7 @@ export function AdminDashboard() {
                   Operações
                 </span>
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <AdminCard
                   onClick={handleCardClick("pdv", true)}
                   title="BALCÃO PDV"
@@ -839,24 +839,123 @@ export function AdminDashboard() {
                   inactive={!modules?.operacoes}
                 />
                 <AdminCard
+                  onClick={handleCardClick("bar")}
+                  title="BAR"
+                  icon="brandy"
+                  color="#3b4cff"
+                  description="Gerencie as opções de vendas do Bar."
+                  variant="large"
+                  inactive={!modules?.operacoes}
+                />
+                <AdminCard
+                  onClick={handleCardClick("tributacaoConfig")}
+                  title="TRIBUTAÇÃO"
+                  icon="receipt"
+                  color="#3b4cff"
+                  description="Regras fiscais e exibição para todas categorias."
+                  variant="large"
+                  inactive={!modules?.operacoes}
+                />
+              </div>
+            </div>
+            )}
+
+            {/* MÓDULO: RETENÇÃO */}
+            {(adminCategory === "todos" || adminCategory === "retencao") && (
+            <div className="mt-12">
+              <h2 className="font-oswald md:font-alfa font-bold text-xl md:text-2xl uppercase mb-6 border-b border-white/10 pb-2">
+                <span className="bg-gradient-to-r from-[#F69315] via-[#EC222C] to-[#C81143] bg-clip-text text-transparent">
+                  Retenção
+                </span>
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <AdminCard
                   onClick={handleCardClick("crm")}
                   title="CADASTROS"
                   icon="users"
                   color="#3b4cff"
                   description="Visualizar e gerenciar cadastros, tags e histórico."
-                  variant="large"
+                  inactive={!modules?.retencao}
+                />
+                <AdminCard
+                  onClick={handleCardClick("voucherConfig")}
+                  title="MENSAGENS"
+                  icon="chats-circle"
+                  color="#3b4cff"
+                  description="WhatsApp, Voucher, Tags e Número Central."
+                  inactive={!modules?.retencao}
+                />
+                <AdminCard
+                  onClick={handleCardClick("emailConfig")}
+                  title="AUTOMAÇÕES"
+                  icon="envelope"
+                  color="#3b4cff"
+                  description="Edite fluxos de automações e e-mails."
                   inactive={!modules?.retencao}
                 />
               </div>
             </div>
             )}
 
-            {/* SERVIÇOS */}
-            {(adminCategory === "todos" || adminCategory === "servicos") && (
+            {/* MÓDULO: EXPANSÃO */}
+            {(adminCategory === "todos" || adminCategory === "expansao") && (
             <div className="mt-12">
               <h2 className="font-oswald md:font-alfa font-bold text-xl md:text-2xl uppercase mb-6 border-b border-white/10 pb-2">
                 <span className="bg-gradient-to-r from-[#F69315] via-[#EC222C] to-[#C81143] bg-clip-text text-transparent">
-                  Serviços
+                  Expansão
+                </span>
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <AdminCard
+                  onClick={handleCardClick("produtos")}
+                  title="LOJA"
+                  icon="package"
+                  color="#3b4cff"
+                  description="Gerencie opções da Loja Oficial."
+                  inactive={!modules?.expansao}
+                />
+                <AdminCard
+                  onClick={handleCardClick("massageConfig")}
+                  title="MASSAGEM"
+                  icon="hands-praying"
+                  color="#3b4cff"
+                  description="Gerencie as massagens cadastradas, valores e agenda (seg. a qui.)."
+                  inactive={!modules?.expansao}
+                />
+                <AdminCard
+                  onClick={handleCardClick("locationConfig")}
+                  title="LOCAÇÕES"
+                  icon="map-pin"
+                  color="#3b4cff"
+                  description="Configuração de reservas, parcerias e gravação."
+                  inactive={!modules?.expansao}
+                />
+                <AdminCard
+                  onClick={handleCardClick("pageBanners")}
+                  title="BANNERS"
+                  icon="flag"
+                  color="#3b4cff"
+                  description="Configure banners no topo/final das 15 páginas."
+                  inactive={!modules?.expansao}
+                />
+                <AdminCard
+                  onClick={handleCardClick("shippingConfig")}
+                  title="FRETE"
+                  icon="truck"
+                  color="#3b4cff"
+                  description="Configure Correios e Entrega no local."
+                  inactive={!modules?.expansao}
+                />
+              </div>
+            </div>
+            )}
+
+            {/* MÓDULO: PRESENÇA */}
+            {(adminCategory === "todos" || adminCategory === "presenca") && (
+            <div className="mt-12">
+              <h2 className="font-oswald md:font-alfa font-bold text-xl md:text-2xl uppercase mb-6 border-b border-white/10 pb-2">
+                <span className="bg-gradient-to-r from-[#F69315] via-[#EC222C] to-[#C81143] bg-clip-text text-transparent">
+                  Presença
                 </span>
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -877,135 +976,13 @@ export function AdminDashboard() {
                   inactive={!modules?.presenca}
                 />
                 <AdminCard
-                  onClick={handleCardClick("locationConfig")}
-                  title="LOCAÇÕES"
-                  icon="map-pin"
+                  onClick={handleCardClick("membersConfig")}
+                  title="PROMOÇÕES"
+                  icon="tag"
                   color="#3b4cff"
-                  description="Configuração de reservas, parcerias e gravação."
-                  inactive={!modules?.expansao}
-                />
-                <AdminCard
-                  onClick={handleCardClick("massageConfig")}
-                  title="MASSAGEM"
-                  icon="hands-praying"
-                  color="#3b4cff"
-                  description="Gerencie as massagens cadastradas, valores e agenda (seg. a qui.)."
-                  inactive={!modules?.expansao}
-                />
-                <AdminCard
-                  onClick={handleCardClick("bar")}
-                  title="BAR"
-                  icon="brandy"
-                  color="#3b4cff"
-                  description="Gerencie as opções de vendas do Bar."
-                  inactive={!modules?.operacoes}
-                />
-                <AdminCard
-                  onClick={handleCardClick("produtos")}
-                  title="LOJA"
-                  icon="package"
-                  color="#3b4cff"
-                  description="Gerencie opções da Loja Oficial."
-                  inactive={!modules?.expansao}
-                />
-              </div>
-            </div>
-            )}
-
-            {/* FLUXOS */}
-            {(adminCategory === "todos" || adminCategory === "fluxos") && (
-            <div className="mt-12">
-              <h2 className="font-oswald md:font-alfa font-bold text-xl md:text-2xl uppercase mb-6 border-b border-white/10 pb-2">
-                <span className="bg-gradient-to-r from-[#F69315] via-[#EC222C] to-[#C81143] bg-clip-text text-transparent">
-                  Fluxos
-                </span>
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <AdminCard
-                  onClick={handleCardClick("voucherConfig")}
-                  title="MENSAGENS"
-                  icon="chats-circle"
-                  color="#3b4cff"
-                  description="WhatsApp, Voucher, Tags e Número Central."
-                  inactive={!modules?.retencao}
-                />
-                <AdminCard
-                  onClick={handleCardClick("emailConfig")}
-                  title="AUTOMAÇÕES"
-                  icon="envelope"
-                  color="#3b4cff"
-                  description="Edite fluxos de automações e e-mails."
-                  inactive={!modules?.retencao}
-                />
-                <AdminCard
-                  onClick={handleCardClick("pageBanners")}
-                  title="BANNERS"
-                  icon="flag"
-                  color="#3b4cff"
-                  description="Configure banners no topo/final das 15 páginas."
-                  inactive={!modules?.expansao}
-                />
-                <AdminCard
-                  onClick={handleCardClick("shippingConfig")}
-                  title="FRETE"
-                  icon="truck"
-                  color="#3b4cff"
-                  description="Configure Correios e Entrega no local."
-                  inactive={!modules?.expansao}
-                />
-                <AdminCard
-                  onClick={handleCardClick("mercadopago")}
-                  title="PAGAMENTO"
-                  icon="credit-card"
-                  color="#3b4cff"
-                  description="Configurar chaves do Mercado Pago e Taxas."
+                  description="Configurar promoções vigentes, benefícios, vouchers e tags."
                   inactive={!modules?.presenca}
                 />
-                <AdminCard
-                  onClick={handleCardClick("tributacaoConfig")}
-                  title="TRIBUTAÇÃO"
-                  icon="receipt"
-                  color="#3b4cff"
-                  description="Regras fiscais e exibição para todas categorias."
-                  inactive={!modules?.operacoes}
-                />
-                <AdminCard
-                  onClick={handleCardClick("trackingConfig")}
-                  title="VINCULAÇÕES"
-                  icon="trend-up"
-                  color="#3b4cff"
-                  description="Google Analytics, Meta, TikTok e Catálogos XML."
-                  inactive={!modules?.presenca}
-                />
-                <AdminCard
-                  onClick={handleCardClick("acessos")}
-                  title="ACESSOS"
-                  icon="users-three"
-                  color="#3b4cff"
-                  description="Gerenciar logins, senhas e níveis de permissão."
-                  inactive={!modules?.presenca}
-                />
-                <AdminCard
-                  onClick={handleCardClick("media")}
-                  title="DRIVE"
-                  icon="hard-drives"
-                  color="#3b4cff"
-                  description="Banco de Imagens, Vídeos e Arquivos."
-                  inactive={!modules?.presenca}
-                />
-              </div>
-            </div>
-            )}
-
-            {/* PÁGINAS */}
-            {(adminCategory === "todos" || adminCategory === "paginas") && (
-            <div className="mt-12">
-              <h2 className="font-oswald md:font-alfa font-bold text-xl md:text-2xl uppercase mb-6 border-b border-white/10 pb-2">
-                <span className="bg-gradient-to-r from-[#F69315] via-[#EC222C] to-[#C81143] bg-clip-text text-transparent">
-                  Páginas
-                </span>
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <AdminCard
                   onClick={handleCardClick("homeConfig")}
                   title="INÍCIO"
@@ -1047,14 +1024,6 @@ export function AdminDashboard() {
                   inactive={!modules?.presenca}
                 />
                 <AdminCard
-                  onClick={handleCardClick("membersConfig")}
-                  title="PROMOÇÕES"
-                  icon="tag"
-                  color="#3b4cff"
-                  description="Configurar promoções vigentes, benefícios, vouchers e tags."
-                  inactive={!modules?.presenca}
-                />
-                <AdminCard
                   onClick={handleCardClick("compras")}
                   title="POLÍTICA"
                   icon="ticket"
@@ -1076,6 +1045,38 @@ export function AdminDashboard() {
                   icon="eye"
                   color="#3b4cff"
                   description="Ligar ou desligar o acesso público às páginas."
+                  inactive={!modules?.presenca}
+                />
+                <AdminCard
+                  onClick={handleCardClick("mercadopago")}
+                  title="PAGAMENTO"
+                  icon="credit-card"
+                  color="#3b4cff"
+                  description="Configurar chaves do Mercado Pago e Taxas."
+                  inactive={!modules?.presenca}
+                />
+                <AdminCard
+                  onClick={handleCardClick("trackingConfig")}
+                  title="VINCULAÇÕES"
+                  icon="trend-up"
+                  color="#3b4cff"
+                  description="Google Analytics, Meta, TikTok e Catálogos XML."
+                  inactive={!modules?.presenca}
+                />
+                <AdminCard
+                  onClick={handleCardClick("acessos")}
+                  title="ACESSOS"
+                  icon="users-three"
+                  color="#3b4cff"
+                  description="Gerenciar logins, senhas e níveis de permissão."
+                  inactive={!modules?.presenca}
+                />
+                <AdminCard
+                  onClick={handleCardClick("media")}
+                  title="DRIVE"
+                  icon="hard-drives"
+                  color="#3b4cff"
+                  description="Banco de Imagens, Vídeos e Arquivos."
                   inactive={!modules?.presenca}
                 />
               </div>
