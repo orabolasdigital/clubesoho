@@ -212,6 +212,7 @@ const SCHEMAS: Record<string, CrudSchema> = {
 
 import { PDVProdutosConsolidado } from "./pdv/tabs/PDVProdutosConsolidado";
 import { PDVRelatorios } from "./pdv/tabs/PDVRelatorios";
+import { PDVRecadoManager } from "./pdv/tabs/PDVRecadoManager";
 import { AdminAcessosConfig } from "../components/admin/AdminAcessosConfig";
 import { AdminPageVisibility } from "../components/admin/AdminPageVisibility";
 import { AdminCommercialModulesConfig } from "../components/admin/AdminCommercialModulesConfig";
@@ -234,12 +235,13 @@ const ITEM_MODULES: Record<string, { module: 'presenca' | 'operacoes' | 'retenca
   trackingConfig: { module: 'presenca', label: 'Presença' },
   media: { module: 'presenca', label: 'Presença' },
 
-  // OPERAÇÕES — Balcão PDV, Eventos, Bar, Tributação, Acessos
+  // OPERAÇÕES — Balcão PDV, Eventos, Bar, Tributação, Acessos, Comunicado
   pdv: { module: 'operacoes', label: 'Operações' },
   events: { module: 'operacoes', label: 'Operações' },
   bar: { module: 'operacoes', label: 'Operações' },
   tributacaoConfig: { module: 'operacoes', label: 'Operações' },
   acessos: { module: 'operacoes', label: 'Operações' },
+  comunicadoConfig: { module: 'operacoes', label: 'Operações' },
 
   // RETENÇÃO — Relatórios, Cadastros, Mensagens, Automações, Banners
   relatorios: { module: 'retencao', label: 'Retenção' },
@@ -746,6 +748,12 @@ export function AdminDashboard() {
           <AdminMassagemConfig onBack={() => setActiveTab(null)} />
         ) : activeTab === "barbeariaConfig" ? (
           <AdminBarbeariaConfig onBack={() => setActiveTab(null)} />
+        ) : activeTab === "comunicadoConfig" ? (
+          <PDVRecadoManager
+            theme="dark"
+            title="Comunicado — Banner de Aviso na Home"
+            onBack={() => setActiveTab(null)}
+          />
         ) : activeTab === "interativosConfig" ? (
           <AdminInterativosConfig onBack={() => setActiveTab(null)} />
         ) : activeTab === "membersConfig" ? (
@@ -1034,6 +1042,14 @@ export function AdminDashboard() {
                       description="Central de links de fotos, vídeos e mídias oficiais do Clube Soho."
                       locked={!isGroupUnlocked("presenca")}
                     />
+                    <AdminCard
+                      onClick={handleCardClick("comunicadoConfig")}
+                      title="COMUNICADO"
+                      icon="megaphone"
+                      color="#3b4cff"
+                      description="Ativar recado urgente na Home (substitui o Evento do Dia por prazo definido)."
+                      locked={!isGroupUnlocked("operacoes")}
+                    />
                   </div>
                 </div>
 
@@ -1285,6 +1301,14 @@ export function AdminDashboard() {
                   icon="users-three"
                   color="#3b4cff"
                   description="Gerenciar logins, senhas e níveis de permissão."
+                  locked={!isGroupUnlocked("operacoes")}
+                />
+                <AdminCard
+                  onClick={handleCardClick("comunicadoConfig")}
+                  title="COMUNICADO"
+                  icon="megaphone"
+                  color="#3b4cff"
+                  description="Ativar recado urgente na Home (substitui o Evento do Dia por prazo definido)."
                   locked={!isGroupUnlocked("operacoes")}
                 />
               </div>

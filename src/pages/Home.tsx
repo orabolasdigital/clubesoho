@@ -64,11 +64,23 @@ export function Home() {
       return false;
     }
 
-    // Regra: comunicado permanece ativo por 24 horas a partir da ativação
-    if (mCfg.activatedAt) {
+    // Controle de janela de exibição (startsAt / expiresAt ou durationHours)
+    const nowMs = Date.now();
+    if (mCfg.startsAt) {
+      const startTime = new Date(mCfg.startsAt).getTime();
+      if (!isNaN(startTime) && nowMs < startTime) {
+        return false;
+      }
+    }
+    if (mCfg.expiresAt) {
+      const endTime = new Date(mCfg.expiresAt).getTime();
+      if (!isNaN(endTime) && nowMs > endTime) {
+        return false;
+      }
+    } else if (mCfg.activatedAt) {
       const actTime = new Date(mCfg.activatedAt).getTime();
       const durationMs = (Number(mCfg.durationHours) || 24) * 60 * 60 * 1000;
-      if (!isNaN(actTime) && Date.now() - actTime > durationMs) {
+      if (!isNaN(actTime) && nowMs - actTime > durationMs) {
         return false;
       }
     }
@@ -136,21 +148,21 @@ export function Home() {
 
     return {
       theme: mCfg.theme || 'amber',
-      badgeDate: `COMUNICADO • ${spDay}`,
+      badgeDate: mCfg.badgeDate !== undefined ? mCfg.badgeDate : `COMUNICADO • ${spDay}`,
       badgeStatus: mCfg.badgeStatus !== undefined ? mCfg.badgeStatus : 'AVISO ESPECIAL',
-      title: mCfg.title || 'COMUNICADO',
+      title: mCfg.title !== undefined ? mCfg.title : 'COMUNICADO',
       subtitle: mCfg.subtitle || '',
       highlightWord: mCfg.highlightWord !== undefined ? mCfg.highlightWord : '',
       showStarOutline: mCfg.showStarOutline ?? false,
       message: mCfg.message || '',
       bgImage: mCfg.bgImage || '',
       returnBadge: mCfg.returnBadge || 'RETORNO EM BREVE',
-      agendaButtonText: mCfg.agendaButtonText || 'VER AGENDA DA SEMANA →',
-      whatsappButtonText: mCfg.whatsappButtonText || 'DÚVIDAS NO WHATSAPP',
+      agendaButtonText: mCfg.agendaButtonText !== undefined ? mCfg.agendaButtonText : 'VER PRÓXIMA AGENDA →',
+      whatsappButtonText: mCfg.whatsappButtonText !== undefined ? mCfg.whatsappButtonText : 'CANAL / WHATSAPP OFICIAL',
       whatsappNumber: mCfg.whatsappNumber || '+5561981630364',
-      agendaUrl: '/agenda',
-      footerLine1: mCfg.footerLine1 || 'CLUBE SOHO — BRASÍLIA • ABERTO TODOS OS DIAS',
-      footerLine2: mCfg.footerLine2 || 'AGUARDAMOS VOCÊ A TODO VAPOR!'
+      agendaUrl: mCfg.agendaUrl || '/agenda',
+      footerLine1: mCfg.footerLine1 !== undefined ? mCfg.footerLine1 : 'CLUBE SOHO — BRASÍLIA • ABERTO TODOS OS DIAS',
+      footerLine2: mCfg.footerLine2 !== undefined ? mCfg.footerLine2 : 'AGUARDAMOS VOCÊ A TODO VAPOR!'
     };
   }, [config]);
 

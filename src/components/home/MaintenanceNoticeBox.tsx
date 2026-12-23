@@ -153,28 +153,34 @@ export function MaintenanceNoticeBox({
       )}
 
       {/* Botões de Ação */}
-      <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto relative z-10">
-        <Link 
-          to={agendaUrl} 
-          className={`w-full sm:w-auto font-oswald font-bold text-base md:text-lg uppercase tracking-widest px-8 py-4 transition-all flex items-center justify-center gap-2 cursor-pointer ${
-            isRed
-              ? 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_25px_rgba(220,38,38,0.45)]'
-              : 'bg-[#d10a0a] hover:bg-red-600 text-white shadow-[0_0_25px_rgba(209,10,10,0.35)]'
-          }`}
-        >
-          {agendaButtonText}
-        </Link>
-        <a 
-          href={`https://wa.me/${cleanWhatsappNumber}`} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className={`w-full sm:w-auto font-oswald text-sm md:text-base uppercase tracking-widest px-6 py-4 border border-white/20 text-gray-300 hover:text-white transition-all bg-white/5 hover:bg-white/10 flex items-center justify-center gap-2 cursor-pointer ${
-            isRed ? 'hover:border-red-500' : 'hover:border-amber-400'
-          }`}
-        >
-          <i className="ph ph-whatsapp-logo text-lg text-green-400"></i> {whatsappButtonText}
-        </a>
-      </div>
+      {(agendaButtonText || whatsappButtonText) && (
+        <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto relative z-10">
+          {agendaButtonText && (
+            <Link
+              to={agendaUrl || '/agenda'}
+              className={`w-full sm:w-auto font-oswald font-bold text-base md:text-lg uppercase tracking-widest px-8 py-4 transition-all flex items-center justify-center gap-2 cursor-pointer no-neon ${
+                isRed
+                  ? 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_25px_rgba(220,38,38,0.45)]'
+                  : 'bg-amber-500 hover:bg-amber-400 text-black shadow-[0_0_25px_rgba(245,158,11,0.35)]'
+              }`}
+            >
+              {agendaButtonText}
+            </Link>
+          )}
+          {whatsappButtonText && (
+            <a
+              href={`https://wa.me/${cleanWhatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`w-full sm:w-auto font-oswald text-sm md:text-base uppercase tracking-widest px-6 py-4 border border-white/20 text-gray-300 hover:text-white transition-all bg-white/5 hover:bg-white/10 flex items-center justify-center gap-2 cursor-pointer no-neon ${
+                isRed ? 'hover:border-red-500' : 'hover:border-amber-400'
+              }`}
+            >
+              <i className="ph ph-whatsapp-logo text-lg text-green-400"></i> {whatsappButtonText}
+            </a>
+          )}
+        </div>
+      )}
 
       {/* Rodapé institucional */}
       {(footerLine1 || footerLine2) && (

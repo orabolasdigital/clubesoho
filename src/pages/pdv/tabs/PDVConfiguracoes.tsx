@@ -13,6 +13,7 @@ import {
 } from '../../../utils/pdvSeedHelper';
 
 import { PDVPromocoesManager } from './PDVPromocoesManager';
+import { PDVRecadoManager } from './PDVRecadoManager';
 
 export function PDVConfiguracoes({ theme = "light" }: any) {
   const isLight = theme === "light";
@@ -341,6 +342,7 @@ export function PDVConfiguracoes({ theme = "light" }: any) {
   const isSupport = user === 'suporte' || user === 'orabolasdigital' || user.includes('orabolas');
 
   const configs = [
+     { id: 'recado', title: 'Recado', desc: 'Ativar banner de comunicado na página inicial (substitui o Evento do Dia pelo prazo escolhido).' },
      { id: 'produtos', title: 'Produtos & Estoque', desc: 'Gerenciar itens do bar, doses, cervejas, drinks, combos e controle de estoque.' },
      { id: 'entradas', title: 'Ingressos', desc: 'Configurar ingressos de eventos e valores.' },
      { id: 'armarios', title: 'Armários', desc: 'Configurar categorias e quantidades.' },
@@ -763,6 +765,8 @@ Ingressos Especiais</h3>
                   </div>
                </div>
             );
+          case 'recado':
+             return <PDVRecadoManager theme={theme} title="Recado — Comunicado na Página Inicial" />;
           case 'produtos':
              return <PDVProdutosConsolidado />;
           case 'drive':
