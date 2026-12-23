@@ -1022,7 +1022,7 @@ export function PDV() {
     <div className={`flex flex-col h-screen w-full overflow-hidden relative z-[99999] fixed top-0 left-0 right-0 bottom-0 painel-controle ${
       theme === 'light' ? "font-['Arial',sans-serif] bg-[#f4f5f7] text-slate-900 pdv-light-mode" : 'font-roboto bg-[var(--theme-bg-primary,#000000)] text-[var(--theme-text-primary,#ffffff)]'
     }`}>
-      <TrialDegustacaoGuard />
+      <TrialDegustacaoGuard activeTab="pdv" />
       {/* HEADER PADRÃO CADASTROS */}
       <div className={`flex-none p-4 md:p-6 lg:p-7 border-b w-full animate-in fade-in slide-in-from-top-2 ${
         theme === 'light' ? 'bg-white border-b-2 border-[#d10a0a]/30 text-slate-900 shadow-sm' : 'bg-[var(--theme-bg-secondary,#050505)] border-[var(--theme-color-lines,#333333)] text-white'

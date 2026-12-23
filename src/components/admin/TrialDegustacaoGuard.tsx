@@ -120,12 +120,16 @@ function isBlockedActionButton(btn: HTMLElement): boolean {
 interface TrialDegustacaoGuardProps {
   username?: string | null;
   displayName?: string | null;
+  activeTab?: string | null;
   onLogout?: () => void;
 }
+
+const TAB_BROWSE_POPUP_DELAY_MS = 5000; // 5 segundos explorando qualquer guia
 
 export function TrialDegustacaoGuard({
   username,
   displayName,
+  activeTab = null,
   onLogout,
 }: TrialDegustacaoGuardProps) {
   const activeIdentifier = useMemo(
@@ -186,6 +190,21 @@ export function TrialDegustacaoGuard({
 
     return () => window.clearInterval(interval);
   }, [activeIdentifier, todayKey]);
+
+  // Ao abrir qualquer guia/item, permite explorar livremente e exibe o pop-up de contratação após 5 segundos
+  useEffect(() => {
+    if (!activeIdentifier || !activeTab) {
+      setShowWriteBlockedModal(false);
+      return;
+    }
+
+    setShowWriteBlockedModal(false);
+    const timer = window.setTimeout(() => {
+      setShowWriteBlockedModal(true);
+    }, TAB_BROWSE_POPUP_DELAY_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [activeIdentifier, activeTab]);
 
   // Intercepta qualquer tentativa de modificação (eventos da camada de dados + submit + botões de ação)
   useEffect(() => {
