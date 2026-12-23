@@ -64,79 +64,6 @@ export function AdminMidiasConfig() {
     }
   };
 
-  const handleImportLegacy = () => {
-    // ... logic is unchanged ...
-    const legacyLinks = [
-      { title: 'Vídeo 1', platform: 'XVIDEOS', img: 'https://thumb-cdn77.xvideos-cdn.com/da7d3f28-1798-484c-aee6-a7928c39af7d/0/xv_30_t.jpg', url: 'https://www.xvideos.com/video.hbtioao073d/perdido_na_zona_xxx' },
-      { title: 'Vídeo 2', platform: 'XVIDEOS', img: 'https://static.wixstatic.com/media/02c8e0_721825a8629b47ab9605890832545426~mv2.png', url: 'https://www.xvideos.com/video.hcdmdohe579/um_nerd_na_zona_xxx' },
-      { title: 'Vídeo 3', platform: 'XVIDEOS', img: 'https://thumb-cdn77.xvideos-cdn.com/cae5d841-3a53-4684-b9fb-e83f79188859/0/xv_10_t.jpg', url: 'https://www.xvideos.com/video.kucocmb21d1/danilo_prates_encontra_novinho_nerd_na_zona_e_faz_ele_chupar_seu_pau' },
-      { title: 'Vídeo 4', platform: 'XVIDEOS', img: 'https://thumbs-gcore.xvideos-cdn.com/f42bc3de-f79a-493f-97fc-752a40ff9c53/0/xv_12_t.jpg', url: 'https://www.xvideos.com/video.hfkhkhme4a5/o_peao_e_o_chefe_de_seguranca' },
-      { title: 'Vídeo 5', platform: 'XVIDEOS', img: 'https://thumb-cdn77.xvideos-cdn.com/e1aa91c0-00a4-48c4-bfc6-c3990327efb3/0/xv_7_t.jpg', url: 'https://www.xvideos.com/video.kouleuva837/dominic_e_junio_fodendo_no_meio_da_zona' },
-      { title: 'Vídeo 6', platform: 'XVIDEOS', img: 'https://static.wixstatic.com/media/02c8e0_1c69752008da4d7881259c144517fb82~mv2.png', url: 'https://www.xvideos.com/video.kucocbkb1db/felipe_escorpiao_sendo_chupado_por_j._colaco_no_rg_bar' },
-      { title: 'Vídeo 7', platform: 'XVIDEOS', img: 'https://thumb-cdn77.xvideos-cdn.com/a831c51d-638f-49d8-bde1-03e9a09bbed7/0/xv_11_t.jpg', url: 'https://www.xvideos.com/video.idokdib4b09/felipe_escorpiao_num_sexo_gay_solo_muito_quente' },
-      { title: 'Vídeo 8', platform: 'XVIDEOS', img: 'https://static.wixstatic.com/media/02c8e0_2fb0db76e43c4895a48a66a2f3b5aa6e~mv2.png', url: 'https://www.xvideos.com/video.hmbivko538b/na_zona_xxx' },
-      { title: 'Vídeo 9', platform: 'XVIDEOS', img: 'https://static.wixstatic.com/media/02c8e0_22d67b31907e4feea645409b7d37dfad~mv2.png', url: 'https://www.xvideos.com/video.hofavhk4fa1/sexo_gay_com_bdsm_e_sacanagens_entre_um_macho_dominador_e_outro_submisso' },
-      { title: 'Vídeo 10', platform: 'XVIDEOS', img: 'https://thumb-cdn77.xvideos-cdn.com/e83a8966-c6b5-4359-a848-36186be3182a/0/xv_5_t.jpg', url: 'https://www.xvideos.com/video.uaoaiahe664/lucas_rocha_socando_com_forca_no_brutto' },
-      { title: 'Vídeo 11', platform: 'XVIDEOS', img: 'https://thumb-cdn77.xvideos-cdn.com/01eaa5b3-f24a-41ce-aed4-47a353fd7a64/0/xv_19_t.jpg', url: 'https://www.xvideos.com/video.ucovupoff29/lucao_metendo_na_passivinha_fetichista' },
-      { title: 'Vídeo 12', platform: 'XVIDEOS', img: 'https://thumb-cdn77.xvideos-cdn.com/38a170da-1ae7-4798-ad82-f97cad6f8b76/0/xv_30_t.jpg', url: 'https://www.xvideos.com/video.ubhciuv99d2/lucao_tocando_uma_e_falando_putaria' },
-      { title: 'Vídeo 13', platform: 'XVIDEOS', img: 'https://thumb-cdn77.xvideos-cdn.com/8503a8d7-5bd7-4336-827c-094e8d814eec/0/xv_13_t.jpg', url: 'https://www.xvideos.com/video.uaaaueva6f9/lucao_metendo_e_fistando' },
-      { title: 'Vídeo 14', platform: 'XVIDEOS', img: 'https://thumb-cdn77.xvideos-cdn.com/2cab7c60-c6eb-49cd-b8b3-d9092a32dcfb/0/xv_13_t.jpg', url: 'https://www.xvideos.com/video.uamkfavba95/motoqueiro_lucas_rocha_numa_pegacao_gostosa' },
-      { title: 'Vídeo 15', platform: 'XVIDEOS', img: 'https://static.wixstatic.com/media/02c8e0_8ae87e6a29f241dd8404b42d4bea499f~mv2.png', url: 'https://scatbook.com/site/post/ab20cc59-93a1-4399-829c-fce955909dff' },
-
-      { title: 'Cena TT 1', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1318287683710496771' },
-      { title: 'Cena TT 2', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1715036401006252111' },
-      { title: 'Cena TT 3', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1704243045531582736' },
-      { title: 'Cena TT 4', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1704210023197393303' },
-      { title: 'Cena TT 5', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1692312567664808055' },
-      { title: 'Cena TT 6', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1692229929742606604' },
-      { title: 'Cena TT 7', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1692148551315345811' },
-      { title: 'Cena TT 8', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1691954070792155490' },
-      { title: 'Cena TT 9', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1691196170683469824' },
-      { title: 'Cena TT 10', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1689114675365974017' },
-      { title: 'Cena TT 11', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/i/status/1676989557760204800' },
-      { title: 'Cena TT 12', platform: 'TWITTER / X', img: '', url: 'https://x.com/smokerOtter/status/1875268112490360871/video/1' },
-      { title: 'Cena TT 13', platform: 'TWITTER / X', img: '', url: 'https://x.com/smokerOtter/status/1858205654290186480/video/1' },
-      { title: 'Cena TT 14', platform: 'TWITTER / X', img: '', url: 'https://x.com/freewolfxxx/status/1875272587695296726/video/1' },
-      { title: 'Cena TT 15', platform: 'TWITTER / X', img: '', url: 'https://x.com/freewolfxxx/status/1874620252904100246/video/1' },
-      { title: 'Cena TT 16', platform: 'TWITTER / X', img: '', url: 'https://x.com/freewolfxxx/status/1891614457308029155' },
-      { title: 'Cena TT 17', platform: 'TWITTER / X', img: '', url: 'https://x.com/LuccaDeFisten/status/1882957465161285931/video/1' },
-      { title: 'Foto TT 1', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1716185885065060462/photo/1' },
-      { title: 'Foto TT 2', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1715866486235897911/photo/1' },
-      { title: 'Foto TT 3', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1715245087196598394/photo/1' },
-      { title: 'Foto TT 4', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1714972584318472519/photo/1' },
-      { title: 'Foto TT 5', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1714622008363725236/photo/1' },
-      { title: 'Foto TT 6', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1713210135504363701/photo/1' },
-      { title: 'Foto TT 7', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1712790561420181792/photo/1' },
-      { title: 'Foto TT 8', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1712162379478266243/photo/1' },
-      { title: 'Foto TT 9', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1690244227395952640/photo/1' },
-      { title: 'Foto TT 10', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1688958352045355016/photo/1' },
-      { title: 'Foto TT 11', platform: 'TWITTER / X', img: '', url: 'https://twitter.com/fernando_brutto/status/1666927729093009408/photo/1' },
-      { title: 'Foto TT 12', platform: 'TWITTER / X', img: '', url: 'https://x.com/smokerOtter/status/1855639183898927518/photo/1' },
-      { title: 'Foto TT 13', platform: 'TWITTER / X', img: '', url: 'https://x.com/freewolfxxx/status/1877811365068358115/photo/1' },
-
-      { title: 'Insta 1', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/Cye0WferaSS/?img_index=1' },
-      { title: 'Insta 2', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CyUHQDpPVIU/?img_index=4' },
-      { title: 'Insta 3', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CyPZyiNOFWH/' },
-      { title: 'Insta 4', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CytHGwprmuU/' },
-      { title: 'Insta 5', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CQbEscWH4zG/' },
-      { title: 'Insta 6', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CQYa501HPk4/' },
-      { title: 'Insta 7', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CylgLvZv9Eu/' },
-      { title: 'Insta 8', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CyijdQiO0wm/' },
-      { title: 'Insta 9', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CyRG6z9vbC_/' },
-      { title: 'Insta 10', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CwYqAhKPj5M/' },
-      { title: 'Insta 11', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CwDDcGfOM1T/' },
-      { title: 'Insta 12', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CvKfmarvAKj/' },
-      { title: 'Insta 13', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CtsWNEcL2xu/' },
-      { title: 'Insta 14', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/CtCIDZnuWJt/' },
-      { title: 'Insta 15', platform: 'INSTAGRAM', img: '', url: 'https://www.instagram.com/p/Cp-8b-SuOLw/' }
-    ];
-
-    setFormData({
-       ...formData,
-       links: [...formData.links, ...legacyLinks]
-    });
-  };
-
   const handleAddField = () => {
     setFormData({
       ...formData,
@@ -166,15 +93,8 @@ export function AdminMidiasConfig() {
     <form onSubmit={handleSave} className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#0A0A0A] p-4 border border-white/5 rounded">
         <div className="text-gray-400 font-barlow text-sm">
-          Acompanhe os códigos de vídeos já importados de redes sociais ou adicione novos registros no sistema.
+          Gerencie os links de vídeos e mídias oficiais do Clube Soho exibidos no sistema.
         </div>
-        <button 
-          type="button" 
-          onClick={handleImportLegacy} 
-          className="text-xs bg-white/10 hover:bg-[#d10a0a] hover:text-white hover:border-[#d10a0a] text-white font-oswald border border-white/15 px-3 py-1.5 uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer"
-        >
-          <i className="ph ph-download-simple"></i> Importar Mídias Antigas da Galeria
-        </button>
       </div>
 
       <div className="mb-6 p-4 border border-white/10 bg-[#0a0a0a]">

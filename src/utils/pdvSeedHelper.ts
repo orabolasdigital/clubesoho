@@ -80,28 +80,18 @@ export const CUSTOS_SEED_DATA = [
   { id: 'custo_seed_09_manutencao', categoria: 'INSUMOS', nome: 'MANUTENÇÃO', valor: 3000.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: true },
   { id: 'custo_seed_10_ecommerce', categoria: 'INSUMOS', nome: 'ECOMMERCE', valor: 1500.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: true },
   // ESTRATÉGICOS
-  { id: 'custo_seed_11_prolabore', categoria: 'ESTRATÉGICOS', nome: 'PROLABORE', valor: 5120.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: 'Anderson', ativo: true },
-  { id: 'custo_seed_12_produtor', categoria: 'ESTRATÉGICOS', nome: 'PRODUTOR', valor: 640.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: 'Cristiano', ativo: true },
-  { id: 'custo_seed_13_marketing', categoria: 'ESTRATÉGICOS', nome: 'MARKETING', valor: 1230.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: 'Cristiano (15% Venda Online)', ativo: true },
-  { id: 'custo_seed_14_midia', categoria: 'ESTRATÉGICOS', nome: 'MÍDIA', valor: 500.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: 'Meta Ads', ativo: true },
+  { id: 'custo_seed_11_prolabore', categoria: 'ESTRATÉGICOS', nome: 'PROLABORE', valor: 0.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: false },
+  { id: 'custo_seed_12_produtor', categoria: 'ESTRATÉGICOS', nome: 'PRODUÇÃO', valor: 0.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: false },
+  { id: 'custo_seed_13_marketing', categoria: 'ESTRATÉGICOS', nome: 'MARKETING', valor: 0.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: false },
+  { id: 'custo_seed_14_midia', categoria: 'ESTRATÉGICOS', nome: 'MÍDIA', valor: 0.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: false },
   // OPERACIONAIS
-  { id: 'custo_seed_15_gerente', categoria: 'OPERACIONAIS', nome: 'GERENTE', valor: 2400.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: 'Anderson', ativo: true },
-  { id: 'custo_seed_16_barman', categoria: 'OPERACIONAIS', nome: 'BARMAN', valor: 2000.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: 'Colaço / Marcelo', ativo: true },
-  { id: 'custo_seed_17_limpeza', categoria: 'OPERACIONAIS', nome: 'LIMPEZA', valor: 1600.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: 'Anderson', ativo: true },
-  { id: 'custo_seed_18_interativo', categoria: 'OPERACIONAIS', nome: 'INTERATIVO', valor: 960.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: 'Freela', ativo: true },
+  { id: 'custo_seed_15_gerente', categoria: 'OPERACIONAIS', nome: 'GERÊNCIA', valor: 0.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: false },
+  { id: 'custo_seed_16_barman', categoria: 'OPERACIONAIS', nome: 'BAR', valor: 0.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: false },
+  { id: 'custo_seed_17_limpeza', categoria: 'OPERACIONAIS', nome: 'LIMPEZA', valor: 0.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: false },
+  { id: 'custo_seed_18_interativo', categoria: 'OPERACIONAIS', nome: 'INTERATIVOS & DJS', valor: 0.0, frequencia: 'Mensal', duracaoMeses: 12, vencimento: '10', observacao: '', ativo: false },
 ];
 
-const TOYS_SEED_ITEMS = [
-  { nome: 'Chicotes, Floggers e Cordas', venda: 20.0, descricao: 'Chicotes e floggers de couro legítimo para práticas sensoriais e jogos de dominação.' },
-  { nome: 'Dildos Médios e Plugs', venda: 30.0, descricao: 'Dildos de silicone premium totalmente higienizados e plugs ergonômicos de alta qualidade.' },
-  { nome: 'Dildos Grandes (Vários Calibres)', venda: 40.0, descricao: 'Brinquedos de maior porte com texturas intensas e formatos de alta performance.' },
-  { nome: 'Quepes, Luvas e Vendas', venda: 20.0, descricao: 'Quepes militares, luvas de verniz de alto cano e vendas opacas para privação sensorial.' },
-  { nome: 'Coletes de Couro', venda: 30.0, descricao: 'Coletes de couro estruturados para montagem de looks fetichistas.' },
-  { nome: 'Harness ou Jockstrap', venda: 30.0, descricao: 'Harness elásticos peitorais ajustáveis e jockstraps de caimento exclusivo para fetiche.' },
-  { nome: 'Botas de Couro e Militar', venda: 30.0, descricao: 'Botas pesadas de couro no melhor estilo combat militar, com sola de alta durabilidade.' },
-  { nome: 'Calças de Couro', venda: 40.0, descricao: 'Calças slim-fit pretas em material couro-fetiche com caimento sob medida.' },
-  { nome: 'Jaquetas de Couro', venda: 40.0, descricao: 'Jaquetas pretas encorpadas com metais cromados e zíperes esportivos pesados.' },
-];
+const TOYS_SEED_ITEMS: Array<{ nome: string; venda: number; descricao: string }> = [];
 
 function slugifyId(val: string): string {
   return String(val || '')

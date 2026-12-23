@@ -284,7 +284,7 @@ export const DEFAULT_PUBLIC_USERS = [
 const getInitialPublicUsers = (): any[] => {
   // Garante sempre exatamente os 3 usuários oficiais (Suporte, Sérgio e Evaldo) sem resquícios em cache local
   try {
-    localStorage.setItem("upgrade_admin_public_users", JSON.stringify(DEFAULT_PUBLIC_USERS));
+    localStorage.setItem("soho_admin_public_users", JSON.stringify(DEFAULT_PUBLIC_USERS));
   } catch {
     // ignore storage errors
   }
@@ -360,7 +360,7 @@ export function AdminDashboard() {
             if (data?.success && Array.isArray(data.users) && data.users.length > 0) {
                setPublicUsers(data.users);
                try {
-                 localStorage.setItem('upgrade_admin_public_users', JSON.stringify(data.users));
+                 localStorage.setItem('soho_admin_public_users', JSON.stringify(data.users));
                } catch (err) {}
                setUsername(prev => {
                   if (prev && data.users.some((u: any) => u.email === prev || u.name === prev)) {

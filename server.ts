@@ -622,112 +622,8 @@ const getMPConfigAsync = async (db: any) => {
 const app = express();
 app.use(compression());
 
-// MAPEAMENTO DE REDIRECIONAMENTOS 301 — LINKS ANTIGOS DOS POSTS PARA OS NOVOS LINKS DO PROJETO
-const legacyRedirectsMap: Record<string, string> = {
-  // 1. trocatrocadecuecas
-  "trocatrocadecuecas": "/guias/codigo-das-cuecas-rg-bar-club-fetiche-stank-room",
-
-  // 2. codigohankydorgbar
-  "codigohankydorgbar": "/guias/codigo-hanky-linguagem-secreta-rgbarclub-fetiche-cruising",
-
-  // 3. grupos-de-whatsapp-do-brasil
-  "grupos-de-whatsapp-do-brasil": "/guias/grupos-whatsapp-fetiches-rg-bar-club-sp",
-
-  // 4. scat-raw-o-que-você-precisa-saber
-  "scat-raw-o-que-você-precisa-saber": "/guias/scat-raw-rg-bar-club-fetiche-escatologico-sao-paulo",
-  "scat-raw-o-que-voc%c3%aa-precisa-saber": "/guias/scat-raw-rg-bar-club-fetiche-escatologico-sao-paulo",
-  "scat-raw-o-que-voc%C3%AA-precisa-saber": "/guias/scat-raw-rg-bar-club-fetiche-escatologico-sao-paulo",
-  "scat-raw-o-que-voce-precisa-saber": "/guias/scat-raw-rg-bar-club-fetiche-escatologico-sao-paulo",
-
-  // 5. aluguel-de-toys-e-acessórios-no-rg
-  "aluguel-de-toys-e-acessórios-no-rg": "/guias/aluguel-brinquedos-eroticos-acessorios-fetiche-rg-bar-club-sp",
-  "aluguel-de-toys-e-acess%c3%b3rios-no-rg": "/guias/aluguel-brinquedos-eroticos-acessorios-fetiche-rg-bar-club-sp",
-  "aluguel-de-toys-e-acess%C3%B3rios-no-rg": "/guias/aluguel-brinquedos-eroticos-acessorios-fetiche-rg-bar-club-sp",
-  "aluguel-de-toys-e-acessorios-no-rg": "/guias/aluguel-brinquedos-eroticos-acessorios-fetiche-rg-bar-club-sp",
-
-  // 6. benefícios-membros-do-rg-bar-club
-  "benefícios-membros-do-rg-bar-club": "/guias/beneficios-membros-rg-bar-club-sp",
-  "benef%c3%adcios-membros-do-rg-bar-club": "/guias/beneficios-membros-rg-bar-club-sp",
-  "benef%C3%ADcios-membros-do-rg-bar-club": "/guias/beneficios-membros-rg-bar-club-sp",
-  "beneficios-membros-do-rg-bar-club": "/guias/beneficios-membros-rg-bar-club-sp",
-
-  // 7. sabado-rgbarclub
-  "sabado-rgbarclub": "/guias/festas-fetiche-sabado-rg-bar-club-sao-paulo",
-
-  // 8. sextas-rgbarclub
-  "sextas-rgbarclub": "/guias/sextas-fetiche-cruising-rg-bar-club-sp",
-
-  // 9. semana-rgbarclub
-  "semana-rgbarclub": "/guias/eventos-semanais-rg-bar-club-fetiche-cruising-sp",
-
-  // 10. blindbottomrgbarclub
-  "blindbottomrgbarclub": "/guias/blind-bottom-rg-bar-club-experiencia-sensorial-fetiche-sp",
-
-  // 11. como-funciona-o-rg-bar-club-o-guia-completo-para-sua-primeira-experiência
-  "como-funciona-o-rg-bar-club-o-guia-completo-para-sua-primeira-experiência": "/guias/rg-bar-club-guia-primeira-vez-fetiche-cruising-naturismo-sp",
-  "como-funciona-o-rg-bar-club-o-guia-completo-para-sua-primeira-experi%c3%aancia": "/guias/rg-bar-club-guia-primeira-vez-fetiche-cruising-naturismo-sp",
-  "como-funciona-o-rg-bar-club-o-guia-completo-para-sua-primeira-experi%C3%AAncia": "/guias/rg-bar-club-guia-primeira-vez-fetiche-cruising-naturismo-sp",
-  "como-funciona-o-rg-bar-club-o-guia-completo-para-sua-primeira-experiencia": "/guias/rg-bar-club-guia-primeira-vez-fetiche-cruising-naturismo-sp",
-
-  // 12. melhoresdiasnorgbarclub
-  "melhoresdiasnorgbarclub": "/guias/melhores-dias-horarios-rgbarclub-sp",
-
-  // 13. o-público-do-rg-bar-club-diversidade-e-fraternidade
-  "o-público-do-rg-bar-club-diversidade-e-fraternidade": "/guias/rg-bar-club-publico-diversidade-fetiche-cruising-sp",
-  "o-p%c3%babilico-do-rg-bar-club-diversidade-e-fraternidade": "/guias/rg-bar-club-publico-diversidade-fetiche-cruising-sp",
-  "o-p%C3%BAblico-do-rg-bar-club-diversidade-e-fraternidade": "/guias/rg-bar-club-publico-diversidade-fetiche-cruising-sp",
-  "o-publico-do-rg-bar-club-diversidade-e-fraternidade": "/guias/rg-bar-club-publico-diversidade-fetiche-cruising-sp",
-
-  // 14. o-universo-do-fetiche-e-bdsm-para-o-público-gay-em-são-paulo
-  "o-universo-do-fetiche-e-bdsm-para-o-público-gay-em-são-paulo": "/guias/rg-bar-club-fetiche-bdsm-cruising-gay-sao-paulo",
-  "o-universo-do-fetiche-e-bdsm-para-o-p%c3%babilico-gay-em-s%c3%a3o-paulo": "/guias/rg-bar-club-fetiche-bdsm-cruising-gay-sao-paulo",
-  "o-universo-do-fetiche-e-bdsm-para-o-p%C3%BAblico-gay-em-s%C3%A3o-paulo": "/guias/rg-bar-club-fetiche-bdsm-cruising-gay-sao-paulo",
-  "o-universo-do-fetiche-e-bdsm-para-o-publico-gay-em-sao-paulo": "/guias/rg-bar-club-fetiche-bdsm-cruising-gay-sao-paulo",
-
-  // 15. comparação-entre-fetiches-no-mundo-heterossexual-liberal-e-no-mundo-lgbtqiapn
-  "comparação-entre-fetiches-no-mundo-heterossexual-liberal-e-no-mundo-lgbtqiapn": "/guias/fetiches-comunidade-gay-rg-bar-club-sao-paulo",
-  "compara%c3%a7%c3%a3o-entre-fetiches-no-mundo-heterossexual-liberal-e-no-mundo-lgbtqiapn": "/guias/fetiches-comunidade-gay-rg-bar-club-sao-paulo",
-  "compara%C3%A7%C3%A3o-entre-fetiches-no-mundo-heterossexual-liberal-e-no-mundo-lgbtqiapn": "/guias/fetiches-comunidade-gay-rg-bar-club-sao-paulo",
-  "comparacao-entre-fetiches-no-mundo-heterossexual-liberal-e-no-mundo-lgbtqiapn": "/guias/fetiches-comunidade-gay-rg-bar-club-sao-paulo",
-
-  // 16. o-que-é-fetiche-origem-ramificações-e-relação-com-o-mundo-bdsm
-  "o-que-é-fetiche-origem-ramificações-e-relação-com-o-mundo-bdsm": "/guias/fetiche-bdsm-tipos-exploracao-rg-bar-club",
-  "o-que-%c3%a9-fetiche-origem-ramifica%c3%a7%c3%b5es-e-rela%c3%a7%a3o-com-o-mundo-bdsm": "/guias/fetiche-bdsm-tipos-exploracao-rg-bar-club",
-  "o-que-%C3%A9-fetiche-origem-ramifica%C3%A7%C3%B5es-e-rela%C3%A7%C3%A3o-com-o-mundo-bdsm": "/guias/fetiche-bdsm-tipos-exploracao-rg-bar-club",
-  "o-que-e-fetiche-origem-ramificacoes-e-relacao-com-o-mundo-bdsm": "/guias/fetiche-bdsm-tipos-exploracao-rg-bar-club"
-};
-
-app.get(["/rgbarclub/post/:slug", "/post/:slug"], (req, res) => {
-  const slug = req.params.slug;
-  if (!slug) {
-    return res.redirect(301, "/guias");
-  }
-
-  const cleanSlug = slug.toLowerCase().trim();
-  const decodedSlug = (() => {
-    try {
-      return decodeURIComponent(slug).toLowerCase().trim();
-    } catch (e) {
-      return cleanSlug;
-    }
-  })();
-  
-  const normalizedSlug = decodedSlug
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-
-  const targetPath = 
-    legacyRedirectsMap[cleanSlug] || 
-    legacyRedirectsMap[decodedSlug] || 
-    legacyRedirectsMap[normalizedSlug];
-
-  if (targetPath) {
-    const queryStr = req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : '';
-    console.log(`[301 REDIRECT] Redirecting old slug "${slug}" to "${targetPath + queryStr}"`);
-    return res.redirect(301, targetPath + queryStr);
-  }
-
-  console.log(`[301 REDIRECT] Old slug "${slug}" not found in redirects map. Falling back to /guias`);
+// Redirecionamento genérico de /post/:slug para /guias
+app.get("/post/:slug", (_req, res) => {
   return res.redirect(301, "/guias");
 });
 
@@ -824,10 +720,10 @@ app.get("/api/fix-config", async (req, res) => {
       let needsUpdate = false;
       const updates: any = {};
 
-      const OFFICIAL_HORIZONTAL_WHITE_LOGO = 'https://static.wixstatic.com/media/02c8e0_8339ee70c1ac42998413ce3e243ac3fb~mv2.png';
-      const OFFICIAL_SQUARE_COLOR_LOGO = 'https://static.wixstatic.com/media/02c8e0_5ae9bb780eba446bb4f91e6dcd1f550b~mv2.png';
+      const OFFICIAL_HORIZONTAL_WHITE_LOGO = 'https://static.wixstatic.com/media/02c8e0_e200cc549b5544b18c489de012e9bb65~mv2.png';
+      const OFFICIAL_SQUARE_COLOR_LOGO = 'https://static.wixstatic.com/media/02c8e0_827767fb2fad49289a2f2533ed345909~mv2.png';
 
-      const isLegacy = (val: any) => !val || String(val).includes('wixstatic.com/media/02c8e0_c9') || String(val).includes('@rgbarclub-geral-logo');
+      const isLegacy = (val: any) => !val || String(val).includes('wixstatic.com/media/02c8e0_c9') || String(val).includes('02c8e0_8339ee70c1ac42998413ce3e243ac3fb') || String(val).includes('02c8e0_5ae9bb780eba446bb4f91e6dcd1f550b');
 
       if (isLegacy(homeData.logo)) {
         updates.logo = OFFICIAL_HORIZONTAL_WHITE_LOGO;
@@ -2111,13 +2007,13 @@ const executeCrmConsolidation = async (db: any) => {
     if (!eventStr) return [];
     const ev = String(eventStr).toUpperCase();
     const tags: string[] = [];
-    if (ev.includes('HOT MAN') || ev.includes('STANK GEAR') || ev.includes('HARD PLAY')) tags.push('FRQ');
-    if (ev.includes('FULL FISTERS') || ev.includes('FISTING NIGHT') || ev.includes('FIST')) tags.push('FIST');
-    if (ev.includes('ALL LEATHER') || ev.includes('LEATHER')) tags.push('LEATHER');
-    if (ev.includes('PISS PARTY') || ev.includes('PIG RUSH') || ev.includes('PISS')) tags.push('PISS');
-    if (ev.includes('SCAT RAW') || ev.includes('SCAT')) tags.push('SCAT');
-    if (ev.includes('BLIND CONTROL') || ev.includes('THE HUNTERS') || ev.includes('BDSM')) tags.push('BDSM');
-    if (ev.includes('TRUCK BEERS') || ev.includes('BEAR')) tags.push('BEAR');
+    if (ev.includes('CLUBE DOS CUECAS') || ev.includes('CUECA')) tags.push('CLUBE DOS CUECAS');
+    if (ev.includes('KARALHOKE')) tags.push('KARALHOKE');
+    if (ev.includes('DOMINGAYRA')) tags.push('DOMINGAYRA');
+    if (ev.includes('SEXTA HOT')) tags.push('SEXTA HOT');
+    if (ev.includes('SEGUNDONA')) tags.push('SEGUNDONA');
+    if (ev.includes('RELAXXX')) tags.push('RELAXXX');
+    if (ev.includes('QUINTAS')) tags.push('QUINTAS INTENÇÕES');
     return tags;
   };
 
@@ -3771,68 +3667,11 @@ async function scrapeWixPost(url: string) {
   return { title, image, contentHtml, dateStr };
 }
 
-app.post("/api/admin/scrape-guides", async (req, res) => {
-  try {
-    const admin = await getFirebaseAdmin();
-    const db = await getFirestoreDB(admin);
-
-    const urls = [
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/trocatrocadecuecas",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/codigohankydorgbar",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/grupos-de-whatsapp-do-brasil",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/scat-raw-o-que-voc%C3%AA-precisa-saber",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/aluguel-de-toys-e-acess%C3%B3rios-no-rg",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/benef%C3%ADcios-membros-do-rg-bar-club",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/sabado-rgbarclub",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/sextas-rgbarclub",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/semana-rgbarclub",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/blindbottomrgbarclub",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/como-funciona-o-rg-bar-club-o-guia-completo-para-sua-primeira-experi%C3%AAncia",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/melhoresdiasnorgbarclub",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/o-p%C3%BAblico-do-rg-bar-club-diversidade-e-fraternidade",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/o-universo-do-fetiche-e-bdsm-para-o-p%C3%BAblico-gay-em-s%C3%A3o-paulo",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/compara%C3%A7%C3%A3o-entre-fetiches-no-mundo-heterossexual-liberal-e-no-mundo-lgbtqiapn",
-      "https://orabolasdigital.wixsite.com/rgbarclub/post/o-que-%C3%A9-fetiche-origem-ramifica%C3%A7%C3%B5es-e-rela%C3%A7%C3%A3o-com-o-mundo-bdsm"
-    ];
-
-    // Delete existing
-    const snapshot = await db.collection("guides").get();
-    const batch = db.batch();
-    snapshot.docs.forEach((doc: any) => {
-      batch.delete(doc.ref);
-    });
-    await batch.commit();
-
-    const results = [];
-    for (const url of urls) {
-      try {
-        const { title, image, contentHtml, dateStr } = await scrapeWixPost(url);
-        const timeMs = new Date(dateStr).getTime();
-        const newDoc = {
-          title,
-          image,
-          content: contentHtml,
-          category: 'Curiosidades',
-          author: 'Rick Guerra',
-          createdAt: timeMs,
-          dataPublicacaoOriginal: timeMs,
-          dataUltimaAtualizacao: timeMs,
-          status: 'PUBLICADO',
-          slug: url.split('/').pop() || '',
-          views: 0,
-          likes: 0,
-        };
-        await db.collection("guides").add(newDoc);
-        results.push({ url, status: 'success', title });
-      } catch (err: any) {
-        results.push({ url, status: 'error', error: err.message });
-      }
-    }
-
-    res.json({ success: true, results });
-  } catch(e: any) {
-    res.status(500).json({ error: e.message, stack: e.stack });
-  }
+app.post("/api/admin/scrape-guides", async (_req, res) => {
+  res.status(410).json({
+    success: false,
+    error: "Importação legada desativada. Gerencie os guias diretamente pelo painel do Clube Soho.",
+  });
 });
 
 app.post("/api/admin/consolidate-crm", async (req, res) => {
@@ -4003,7 +3842,7 @@ app.post("/api/public/shipping-calc", async (req, res) => {
     // '04014' = SEDEX
     // '04790' = SEDEX 10
     const args = {
-      sCepOrigem: "04018000",
+      sCepOrigem: "70305919",
       sCepDestino: cleanCep,
       nVlPeso: "0.3", // 300 gramas
       nCdFormato: "2", // 2 = Rolo/Cilindro
@@ -5139,7 +4978,7 @@ app.post("/api/resend-ticket-email", async (req, res) => {
           <li>O ingresso é pessoal, intransferível e possui validade de 7 dias a partir da data do evento.</li>
         </ul>
         <br/>
-        <p style="font-size: 12px; color: #888888;">Clube Soho — <a href="https://clubesoho.com.br" style="color: #d10a0a;">upgradeclub.com.br</a></p>
+        <p style="font-size: 12px; color: #888888;">Clube Soho — <a href="https://clubesoho.com.br" style="color: #EC222C;">clubesoho.com.br</a></p>
       </div>
     `;
 
@@ -5719,11 +5558,11 @@ function generateSaturdayEventHtml(event: any, recipientName: string, saturdayDa
   if (imageUrl.startsWith("/")) {
     imageUrl = `https://clubesoho.com.br${imageUrl}`;
   }
-  if (!imageUrl || imageUrl.includes("@rgbarclub-agenda-pissparty.webp")) {
-    imageUrl = "https://static.wixstatic.com/media/02c8e0_7d8df224e8ab4d4a896ca6b81b9b6a23~mv2.jpeg";
+  if (!imageUrl) {
+    imageUrl = "https://static.wixstatic.com/media/02c8e0_920333e9155c46859e2ca2530f4373fb~mv2.png";
   }
 
-  const logoUrl = "https://static.wixstatic.com/media/02c8e0_5ae9bb780eba446bb4f91e6dcd1f550b~mv2.png";
+  const logoUrl = "https://static.wixstatic.com/media/02c8e0_827767fb2fad49289a2f2533ed345909~mv2.png";
   const dataExtenso = saturdayDate.toLocaleDateString("pt-BR", { day: "numeric", month: "long" }).toUpperCase();
   const badgeTexto = event.infoFrequencia || `${weekNumber}º SÁBADO DO MÊS • ${dataExtenso}`;
 
@@ -5747,13 +5586,13 @@ function generateSaturdayEventHtml(event: any, recipientName: string, saturdayDa
               <table border="0" cellspacing="0" cellpadding="0">
                 <tr>
                   <td align="center" style="padding-bottom: 10px;">
-                    <img src="${logoUrl}" alt="RG Logo" width="56" height="56" style="display: block; object-fit: contain; border: 0;" />
+                    <img src="${logoUrl}" alt="Clube Soho" width="56" height="56" style="display: block; object-fit: contain; border: 0;" />
                   </td>
                 </tr>
                 <tr>
                   <td align="center">
                     <span style="font-size: 24px; font-weight: 900; letter-spacing: 3px; color: #ffffff; text-transform: uppercase;">CLUBE SOHO</span>
-                    <div style="font-size: 11px; color: ${corEvento}; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin-top: 4px;">Leather • Fetish • Freedom • São Paulo</div>
+                    <div style="font-size: 11px; color: ${corEvento}; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin-top: 4px;">Sauna • Bar • Cruising • Brasília - DF</div>
                   </td>
                 </tr>
               </table>
@@ -5840,25 +5679,25 @@ function generateSaturdayEventHtml(event: any, recipientName: string, saturdayDa
                     <div style="font-size: 13px; color: #9ca3af; margin-bottom: 10px; font-weight: 600;">
                       🎬 VEJA O VÍDEO OFICIAL DO EVENTO NO INSTAGRAM:
                     </div>
-                    <a href="https://www.instagram.com/rgbarclub/" target="_blank" style="display: inline-block; background-color: #e1306c; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 8px;">
-                      Assistir Teaser no Instagram (@rgbarclub) ➔
+                    <a href="https://www.instagram.com/clube_soho/" target="_blank" style="display: inline-block; background-color: #e1306c; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 8px;">
+                      Assistir Teaser no Instagram (@clube_soho) ➔
                     </a>
                   </td>
                 </tr>
               </table>
 
-              <!-- Bloco Grupo WhatsApp -->
+              <!-- Bloco Atendimento WhatsApp -->
               <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: rgba(16, 185, 129, 0.08); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 20px;">
                 <tr>
                   <td style="padding: 18px 20px; text-align: center;">
                     <div style="font-size: 14px; color: #34d399; font-weight: 700; margin-bottom: 6px;">
-                      💬 Quer entrar no clima antes de chegar?
+                      💬 Dúvidas sobre o evento de hoje?
                     </div>
                     <p style="font-size: 13px; color: #9ca3af; margin: 0 0 12px 0;">
-                      Participe do nosso grupo de confraternização no WhatsApp e conheça quem vai hoje:
+                      Fale diretamente com o atendimento oficial do Clube Soho no WhatsApp:
                     </p>
-                    <a href="https://chat.whatsapp.com/JJJ69o2yeVmDHljtbNDQD5" target="_blank" style="display: inline-block; background-color: #059669; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 10px 22px; border-radius: 8px;">
-                      Entrar no Grupo VIP do WhatsApp ➔
+                    <a href="https://wa.me/5561981630364" target="_blank" style="display: inline-block; background-color: #059669; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 10px 22px; border-radius: 8px;">
+                      Falar no WhatsApp do Clube Soho ➔
                     </a>
                   </td>
                 </tr>
@@ -5874,8 +5713,8 @@ function generateSaturdayEventHtml(event: any, recipientName: string, saturdayDa
                 CLUBE SOHO
               </p>
               <p style="color: #6b7280; font-size: 12px; margin: 0 0 14px 0; line-height: 1.5;">
-                Rua Rio Grande, 33 • Vila Mariana • São Paulo - SP<br/>
-                Próximo às estações Ana Rosa e Vila Mariana do Metrô
+                SCS Qd 5, Bloco A, Loja 18 (Subsolo) • Asa Sul • Brasília - DF<br/>
+                CEP 70305-919 • Setor Comercial Sul
               </p>
               <p style="color: #4b5563; font-size: 11px; margin: 0; line-height: 1.4;">
                 Você está recebendo este convite exclusivo porque faz parte da base de membros do Clube Soho.<br/>
@@ -10010,13 +9849,13 @@ async function syncPurchaseToCRM(
     if (type === "evento") {
       implicitTags.push("SITE");
       const evUpper = String(itemTitle || "").toUpperCase();
-      if (evUpper.includes('HOT MAN') || evUpper.includes('STANK GEAR') || evUpper.includes('HARD PLAY')) implicitTags.push('FRQ');
-      if (evUpper.includes('FULL FISTERS') || evUpper.includes('FISTING NIGHT') || evUpper.includes('FIST')) implicitTags.push('FIST');
-      if (evUpper.includes('ALL LEATHER') || evUpper.includes('LEATHER')) implicitTags.push('LEATHER');
-      if (evUpper.includes('PISS PARTY') || evUpper.includes('PIG RUSH') || evUpper.includes('PISS')) implicitTags.push('PISS');
-      if (evUpper.includes('SCAT RAW') || evUpper.includes('SCAT')) implicitTags.push('SCAT');
-      if (evUpper.includes('BLIND CONTROL') || evUpper.includes('THE HUNTERS') || evUpper.includes('BDSM')) implicitTags.push('BDSM');
-      if (evUpper.includes('TRUCK BEERS') || evUpper.includes('BEAR')) implicitTags.push('BEAR');
+      if (evUpper.includes('CLUBE DOS CUECAS') || evUpper.includes('CUECA')) implicitTags.push('CLUBE DOS CUECAS');
+      if (evUpper.includes('KARALHOKE')) implicitTags.push('KARALHOKE');
+      if (evUpper.includes('DOMINGAYRA')) implicitTags.push('DOMINGAYRA');
+      if (evUpper.includes('SEXTA HOT')) implicitTags.push('SEXTA HOT');
+      if (evUpper.includes('SEGUNDONA')) implicitTags.push('SEGUNDONA');
+      if (evUpper.includes('RELAXXX')) implicitTags.push('RELAXXX');
+      if (evUpper.includes('QUINTAS')) implicitTags.push('QUINTAS INTENÇÕES');
     } else {
       implicitTags.push("LOJA");
     }
